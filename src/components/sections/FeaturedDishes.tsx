@@ -4,6 +4,7 @@ import Image from 'next/image';
 import { motion } from 'framer-motion';
 import StaggerContainer, { staggerItem } from '@/components/ui/StaggerContainer';
 import Button from '@/components/ui/Button';
+import SectionHeader from '@/components/ui/SectionHeader';
 
 interface Dish {
   image: string;
@@ -50,21 +51,11 @@ export default function FeaturedDishes() {
   return (
     <section className="bg-baba-black py-20 md:py-28">
       <div className="mx-auto max-w-6xl px-6">
-        <div className="text-center">
-          <p
-            dir="rtl"
-            lang="fa"
-            className="font-nastaliq text-2xl text-baba-gold"
-          >
-            طعم اصیل
-          </p>
-          <h2 className="mt-2 font-cormorant text-5xl italic text-baba-cream">
-            Signature Dishes
-          </h2>
-          <p className="mt-3 font-inter text-baba-cream/60">
-            A curated selection of our most beloved Persian classics.
-          </p>
-        </div>
+        <SectionHeader
+          persian="غذاهای محبوب"
+          title="Signature Dishes"
+          subtitle="A curated selection of our most beloved Persian classics."
+        />
 
         <StaggerContainer className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {dishes.map((dish) => (

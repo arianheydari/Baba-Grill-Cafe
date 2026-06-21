@@ -8,7 +8,7 @@ interface SectionDividerProps {
  */
 export default function SectionDivider({ className = '' }: SectionDividerProps) {
   return (
-    <div className={`flex items-center justify-center py-4 ${className}`}>
+    <div className={`flex items-center justify-center py-6 md:py-8 ${className}`}>
       <svg
         aria-hidden="true"
         width="240"

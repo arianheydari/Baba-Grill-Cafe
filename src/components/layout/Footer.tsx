@@ -33,7 +33,7 @@ export default function Footer() {
           <p
             dir="rtl"
             lang="fa"
-            className="mt-4 font-nastaliq text-lg text-baba-gold/80"
+            className="mt-4 font-nastaliq text-base italic text-baba-gold/70"
           >
             طعم اصیل
           </p>

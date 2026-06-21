@@ -2,6 +2,7 @@
 
 import { Mail, MapPin, Phone } from 'lucide-react';
 import FadeInUp from '@/components/ui/FadeInUp';
+import SectionHeader from '@/components/ui/SectionHeader';
 import { useBooking } from '@/lib/hooks/useBooking';
 import { contactInfo, hours } from '@/lib/data/hours';
 
@@ -10,7 +11,16 @@ export default function HoursLocation() {
   const today = new Date().getDay();
 
   return (
-    <section className="bg-baba-charcoal py-20 md:py-28">
+    <section
+      className="bg-baba-charcoal py-20 md:py-28"
+      aria-label="Hours and location"
+    >
+      <div className="mx-auto max-w-6xl px-6">
+        <FadeInUp>
+          <SectionHeader persian="پیدایمان کنید" className="mb-12 md:mb-16" />
+        </FadeInUp>
+      </div>
+
       <div className="mx-auto grid max-w-6xl gap-12 px-6 md:grid-cols-2 md:gap-16">
         {/* Opening Hours */}
         <FadeInUp>

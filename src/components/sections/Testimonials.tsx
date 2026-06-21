@@ -3,6 +3,7 @@
 import { motion } from 'framer-motion';
 import { Star } from 'lucide-react';
 import PersianPattern from '@/components/ui/PersianPattern';
+import SectionHeader from '@/components/ui/SectionHeader';
 import StaggerContainer, { staggerItem } from '@/components/ui/StaggerContainer';
 import { testimonials } from '@/lib/data/testimonials';
 
@@ -11,9 +12,10 @@ export default function Testimonials() {
     <section className="relative overflow-hidden bg-baba-burgundy py-20 md:py-28">
       <PersianPattern opacity={0.08} />
       <div className="relative mx-auto max-w-6xl px-6">
-        <h2 className="text-center font-cormorant text-4xl italic text-baba-cream">
-          What Our Guests Say
-        </h2>
+        <SectionHeader
+          persian="نظرات مهمانان"
+          title="What Our Guests Say"
+        />
 
         <StaggerContainer className="mt-14 grid gap-6 md:grid-cols-3">
           {testimonials.map((t) => (

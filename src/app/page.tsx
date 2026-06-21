@@ -20,6 +20,7 @@ export default function Home() {
       <GalleryStrip />
       <SectionDivider />
       <Testimonials />
+      <SectionDivider />
       <HoursLocation />
     </>
   );

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import FadeInUp from '@/components/ui/FadeInUp';
 import Button from '@/components/ui/Button';
 import PersianPattern from '@/components/ui/PersianPattern';
+import SectionHeader from '@/components/ui/SectionHeader';
 import MenuExplorerPanel from '@/components/menu/MenuExplorerPanel';
 import { menu } from '@/lib/data/menu';
 
@@ -12,27 +13,18 @@ export default function MenuGrillSection() {
 
   return (
     <section
-      className="relative overflow-hidden bg-baba-black py-16 md:py-20 lg:py-24"
+      className="relative overflow-hidden bg-baba-black py-20 md:py-28"
       aria-label="Explore our menu"
     >
       <PersianPattern opacity={0.05} />
 
       <div className="relative mx-auto max-w-6xl px-4 text-center sm:px-6">
         <FadeInUp>
-          <p
-            dir="rtl"
-            lang="fa"
-            className="font-nastaliq text-xl text-baba-gold"
-          >
-            طعم اصیل
-          </p>
-          <h2 className="mt-2 font-cormorant text-4xl italic text-baba-cream md:text-5xl">
-            Explore Our Menu
-          </h2>
-          <p className="mx-auto mt-3 max-w-md font-inter text-sm text-baba-cream/50">
-            Browse our signatures — from charcoal grills to slow-cooked Persian
-            classics.
-          </p>
+          <SectionHeader
+            persian="منوی ما"
+            title="Explore Our Menu"
+            subtitle="Browse our signatures — from charcoal grills to slow-cooked Persian classics."
+          />
         </FadeInUp>
       </div>
 
