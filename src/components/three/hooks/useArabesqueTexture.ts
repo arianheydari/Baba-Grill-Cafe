@@ -44,10 +44,10 @@ export function useArabesqueTexture(): THREE.CanvasTexture {
     canvas.height = 512;
     const ctx = canvas.getContext('2d')!;
     ctx.clearRect(0, 0, 512, 512);
-    ctx.strokeStyle = '#C4973A';
+    ctx.strokeStyle = '#D4A843';
 
     // Border frames
-    ctx.globalAlpha = 0.8;
+    ctx.globalAlpha = 0.85;
     ctx.lineWidth = 1;
     ctx.strokeRect(20, 20, 512 - 40, 512 - 40);
     ctx.globalAlpha = 0.5;

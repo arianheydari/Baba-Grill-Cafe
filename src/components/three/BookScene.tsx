@@ -1,73 +1,89 @@
 'use client';
 
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { OrbitControls } from '@react-three/drei';
 import BookLighting from './BookLighting';
 import BookGroup from './BookGroup';
 import { useBookAnimation, type AnimationState } from './hooks/useBookAnimation';
+import { BOOK_LAYOUT_SCALE, CAMERA } from './constants';
 
-const OPEN_CAM = new THREE.Vector3(0, 0.5, 4.5);
-
-function CameraRig({ state }: { state: AnimationState }) {
+function CameraRig({
+  state,
+  isMobile,
+  instant,
+}: {
+  state: AnimationState;
+  isMobile: boolean;
+  instant: boolean;
+}) {
   const { camera } = useThree();
-  const target = useRef(new THREE.Vector3(0, 0.8, 5));
+  const config = isMobile ? CAMERA.mobile : CAMERA.desktop;
+  const target = useRef(
+    new THREE.Vector3(
+      config.present.x,
+      config.present.y,
+      config.present.z,
+    ),
+  );
+  const snapped = useRef(instant);
+
+  useEffect(() => {
+    if (instant && (state === 'open' || state === 'opening')) {
+      camera.position.set(config.open.x, config.open.y, config.open.z);
+      camera.lookAt(0, 0.05, 0);
+      snapped.current = true;
+    }
+  }, [instant, state, camera, config.open.x, config.open.y, config.open.z]);
 
   useFrame(() => {
     if (state === 'open' || state === 'opening') {
-      target.current.copy(OPEN_CAM);
+      target.current.set(config.open.x, config.open.y, config.open.z);
+    } else {
+      target.current.set(config.present.x, config.present.y, config.present.z);
     }
-    camera.position.lerp(target.current, 0.04);
-    camera.lookAt(0, 0, 0);
+    const lerpFactor = instant || snapped.current ? 1 : 0.06;
+    camera.position.lerp(target.current, lerpFactor);
+    camera.lookAt(0, 0.05, 0);
   });
 
   return null;
 }
 
 function Scene({
+  isMobile,
   start,
-  enableControls,
-  swayScale,
-  selectedCategory,
-  setSelectedCategory,
+  instant,
+  onStateChange,
 }: {
+  isMobile: boolean;
   start: boolean;
-  enableControls: boolean;
-  swayScale: number;
-  selectedCategory: string;
-  setSelectedCategory: (id: string) => void;
+  instant: boolean;
+  onStateChange?: (state: AnimationState) => void;
 }) {
-  const { state, coverRotation, bookY, bookScale, isContentVisible } =
-    useBookAnimation(start);
+  const { state, coverRotation, bookY, bookScale } = useBookAnimation(start, {
+    instant,
+  });
+  const layoutScale = isMobile
+    ? BOOK_LAYOUT_SCALE.mobile
+    : BOOK_LAYOUT_SCALE.desktop;
+
+  useEffect(() => {
+    onStateChange?.(state);
+  }, [state, onStateChange]);
 
   return (
     <>
       <BookLighting />
-      <CameraRig state={state} />
+      <CameraRig state={state} isMobile={isMobile} instant={instant} />
       <BookGroup
         state={state}
         coverRotation={coverRotation}
         bookY={bookY}
         bookScale={bookScale}
-        isContentVisible={isContentVisible}
-        swayScale={swayScale}
-        selectedCategory={selectedCategory}
-        setSelectedCategory={setSelectedCategory}
+        layoutScale={layoutScale}
+        swayScale={instant ? 0 : isMobile ? 0.5 : 1}
       />
-      {enableControls && (
-        <OrbitControls
-          enableZoom={false}
-          enablePan={false}
-          minAzimuthAngle={-Math.PI / 6}
-          maxAzimuthAngle={Math.PI / 6}
-          minPolarAngle={Math.PI / 3}
-          maxPolarAngle={Math.PI / 2.2}
-          enableDamping
-          dampingFactor={0.05}
-          enabled={state === 'open'}
-        />
-      )}
     </>
   );
 }
@@ -75,28 +91,49 @@ function Scene({
 export default function BookScene({
   start,
   isMobile,
-  selectedCategory,
-  setSelectedCategory,
+  instant = false,
+  onStateChange,
 }: {
   start: boolean;
   isMobile: boolean;
-  selectedCategory: string;
-  setSelectedCategory: (id: string) => void;
+  instant?: boolean;
+  onStateChange?: (state: AnimationState) => void;
 }) {
+  const [pageVisible, setPageVisible] = useState(true);
+  const cameraConfig = isMobile ? CAMERA.mobile : CAMERA.desktop;
+
+  useEffect(() => {
+    const onVisibility = () => {
+      setPageVisible(document.visibilityState === 'visible');
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => document.removeEventListener('visibilitychange', onVisibility);
+  }, []);
+
   return (
     <Canvas
       shadows
-      camera={{ position: [0, 0.8, 5], fov: 38 }}
+      frameloop={pageVisible ? 'always' : 'never'}
+      camera={{
+        position: [
+          cameraConfig.present.x,
+          cameraConfig.present.y,
+          cameraConfig.present.z,
+        ],
+        fov: cameraConfig.fov,
+      }}
       style={{ background: 'transparent' }}
-      gl={{ antialias: true, alpha: true }}
+      gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
       dpr={isMobile ? [1, 1] : [1, 1.5]}
+      onCreated={({ gl }) => {
+        gl.shadowMap.type = THREE.PCFSoftShadowMap;
+      }}
     >
       <Scene
+        isMobile={isMobile}
         start={start}
-        enableControls={!isMobile}
-        swayScale={isMobile ? 0.5 : 1}
-        selectedCategory={selectedCategory}
-        setSelectedCategory={setSelectedCategory}
+        instant={instant}
+        onStateChange={onStateChange}
       />
     </Canvas>
   );

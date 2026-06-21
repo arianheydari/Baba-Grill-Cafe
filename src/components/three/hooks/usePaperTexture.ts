@@ -11,12 +11,12 @@ export function usePaperTexture(): THREE.CanvasTexture {
     canvas.height = 256;
     const ctx = canvas.getContext('2d')!;
 
-    // Base cream
-    ctx.fillStyle = '#F0E3C8';
+    // Base cream — slightly brighter for open-page readability
+    ctx.fillStyle = '#F5EAD4';
     ctx.fillRect(0, 0, 256, 256);
 
     // Horizontal page lines every 8px
-    ctx.strokeStyle = 'rgba(180,160,120,0.08)';
+    ctx.strokeStyle = 'rgba(180,160,120,0.1)';
     ctx.lineWidth = 1;
     for (let y = 0; y < 256; y += 8) {
       ctx.beginPath();

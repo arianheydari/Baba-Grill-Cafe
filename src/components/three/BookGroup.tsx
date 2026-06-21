@@ -15,19 +15,15 @@ export default function BookGroup({
   coverRotation,
   bookY,
   bookScale,
-  isContentVisible,
+  layoutScale = 1,
   swayScale = 1,
-  selectedCategory,
-  setSelectedCategory,
 }: {
   state: AnimationState;
   coverRotation: SpringValue<number>;
   bookY: SpringValue<number>;
   bookScale: SpringValue<number>;
-  isContentVisible: boolean;
+  layoutScale?: number;
   swayScale?: number;
-  selectedCategory: string;
-  setSelectedCategory: (id: string) => void;
 }) {
   const groupRef = useRef<THREE.Group>(null);
 
@@ -40,13 +36,13 @@ export default function BookGroup({
     if (!g) return;
     const t = s.clock.elapsedTime;
 
-    // Entry transform (spring) blended with a gentle idle float.
-    g.position.y = bookY.get() + Math.sin(t * 0.6) * 0.04;
-    g.scale.setScalar(bookScale.get());
+    const floatAmp = state === 'open' ? 0.012 : 0.022;
+    g.position.y = bookY.get() + Math.sin(t * 0.5) * floatAmp * swayScale;
+    g.scale.setScalar(bookScale.get() * layoutScale);
 
-    g.rotation.x = Math.sin(t * 0.4) * 0.018 * swayScale;
-    const swayAmp = (state === 'open' ? 0.006 : 0.012) * swayScale;
-    g.rotation.y = Math.sin(t * 0.25) * swayAmp;
+    g.rotation.x = Math.sin(t * 0.35) * 0.008 * swayScale;
+    const swayAmp = (state === 'open' ? 0.003 : 0.006) * swayScale;
+    g.rotation.y = Math.sin(t * 0.22) * swayAmp;
   });
 
   return (
@@ -56,9 +52,6 @@ export default function BookGroup({
         arabesque={arabesque}
         paper={paper}
         coverRotation={coverRotation}
-        isContentVisible={isContentVisible}
-        selectedCategory={selectedCategory}
-        setSelectedCategory={setSelectedCategory}
       />
     </group>
   );

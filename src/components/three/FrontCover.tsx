@@ -33,7 +33,7 @@ export default function FrontCover({
           <boxGeometry args={[BOOK_W, BOOK_H, COVER_D]} />
           <meshStandardMaterial
             map={leather}
-            color="#1A0B06"
+            color="#1E1008"
             roughness={0.82}
             metalness={0.04}
           />

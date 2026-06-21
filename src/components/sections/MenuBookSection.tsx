@@ -5,21 +5,11 @@ import dynamic from 'next/dynamic';
 import FadeInUp from '@/components/ui/FadeInUp';
 import Button from '@/components/ui/Button';
 import PersianPattern from '@/components/ui/PersianPattern';
-
-function BookLoadingFallback() {
-  return (
-    <div className="flex h-[75vh] flex-col items-center justify-center gap-4">
-      <div className="h-10 w-10 animate-spin rounded-full border-2 border-baba-gold/25 border-t-baba-gold" />
-      <p className="font-inter text-xs text-baba-cream/40">
-        Loading experience...
-      </p>
-    </div>
-  );
-}
+import MenuBookSkeleton from '@/components/menu/MenuBookSkeleton';
 
 const MenuBook = dynamic(() => import('@/components/three/MenuBook'), {
   ssr: false,
-  loading: () => <BookLoadingFallback />,
+  loading: () => <MenuBookSkeleton />,
 });
 
 export default function MenuBookSection() {
@@ -45,11 +35,12 @@ export default function MenuBookSection() {
   return (
     <section
       ref={ref}
-      className="relative overflow-hidden bg-baba-black py-20 md:py-24"
+      className="relative overflow-hidden bg-baba-black py-16 md:py-20 lg:py-24"
+      aria-label="Explore our menu"
     >
       <PersianPattern opacity={0.05} />
 
-      <div className="relative mx-auto max-w-6xl px-6 text-center">
+      <div className="relative mx-auto max-w-6xl px-4 text-center sm:px-6">
         <FadeInUp>
           <p
             dir="rtl"
@@ -62,17 +53,17 @@ export default function MenuBookSection() {
             Explore Our Menu
           </h2>
           <p className="mx-auto mt-3 max-w-md font-inter text-sm text-baba-cream/50">
-            Leaf through our handcrafted menu — from charcoal grills to
-            slow-cooked Persian classics.
+            Discover our signatures — from charcoal grills to slow-cooked
+            Persian classics.
           </p>
         </FadeInUp>
       </div>
 
-      <div className="relative mt-8">
+      <div className="relative mt-6 md:mt-8">
         <MenuBook inView={inView} />
       </div>
 
-      <div className="relative mt-8 flex justify-center">
+      <div className="relative mt-6 flex justify-center md:mt-8">
         <Button href="/menu" variant="outline">
           View Full Menu
         </Button>

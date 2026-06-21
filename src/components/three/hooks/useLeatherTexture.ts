@@ -11,19 +11,19 @@ export function useLeatherTexture(): THREE.CanvasTexture {
     canvas.height = 512;
     const ctx = canvas.getContext('2d')!;
 
-    // Base fill
-    ctx.fillStyle = '#120A06';
+    // Base fill — slightly lifted for contrast on dark section bg
+    ctx.fillStyle = '#1A0E08';
     ctx.fillRect(0, 0, 512, 512);
 
     // Grain noise
     for (let i = 0; i < 60000; i++) {
       const x = Math.random() * 512;
       const y = Math.random() * 512;
-      const brightness = Math.random() * 16 - 8;
-      const alpha = Math.abs(brightness) / 80;
+      const brightness = Math.random() * 18 - 8;
+      const alpha = Math.abs(brightness) / 75;
       ctx.fillStyle =
         brightness > 0
-          ? `rgba(180,120,60,${alpha})`
+          ? `rgba(196,151,58,${alpha * 0.9})`
           : `rgba(0,0,0,${alpha})`;
       ctx.fillRect(x, y, 1, 1);
     }

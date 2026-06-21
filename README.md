@@ -40,14 +40,32 @@ src/
     layout/         Navbar, Footer, Logo
     ui/             BookingModal, Button, PersianPattern, SectionDivider, animation wrappers
     sections/       Homepage sections
-    menu/           Menu page + category/item components
+    menu/           Menu page, MenuExplorerPanel, category/item components
+    three/          3D menu book (Three.js / React Three Fiber)
     about/          About page
     contact/        Contact page
   lib/
     data/           menu, testimonials, hours data
-    hooks/          useBooking, useScrolled
+    hooks/          useBooking, useScrolled, useMenuBookDevice
+    menu/           getTeaserItems helper
     context/        BookingContext
 ```
+
+## Homepage menu section
+
+The "Explore Our Menu" block combines a **3D leather-bound book** (WebGL) with a
+**2D menu explorer panel** for readable category browsing:
+
+- Book auto-opens on scroll (~1.8s); the panel fades in when open.
+- Category tabs show a hero image and up to 4 teaser items per category.
+- Links to `/menu#category-id` jump to the matching section on the full menu page.
+- **Low-power devices** (≤2 CPU cores) skip WebGL and show the 2D panel only.
+- **`prefers-reduced-motion`** skips the book animation and shows the open state
+  immediately.
+- The Three.js bundle is lazy-loaded (`dynamic`, `ssr: false`) with a layout
+  skeleton to limit CLS.
+
+See `IMPLEMENTATION_3D_MENU.md` for the full refinement plan and checklist.
 
 ## Notes
 

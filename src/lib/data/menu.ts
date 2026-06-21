@@ -12,6 +12,8 @@ export interface MenuCategory {
   id: string;
   name: string;
   persianName: string;
+  heroImage?: string;
+  featuredItemIds?: string[];
   items: MenuItem[];
 }
 
@@ -20,6 +22,9 @@ export const menu: MenuCategory[] = [
     id: 'cold-mezze',
     name: 'Cold Mezze',
     persianName: 'مزه سرد',
+    heroImage:
+      'https://images.unsplash.com/photo-1626074353765-517a3e231f2d?w=800&q=80',
+    featuredItemIds: ['hummus', 'baba-ghanoush', 'mast-o-moosir', 'sabzi-o-panir'],
     items: [
       {
         id: 'hummus',
@@ -108,6 +113,9 @@ export const menu: MenuCategory[] = [
     id: 'hot-mezze',
     name: 'Hot Mezze',
     persianName: 'مزه گرم',
+    heroImage:
+      'https://images.unsplash.com/photo-1601050690597-df0565f50fee?w=800&q=80',
+    featuredItemIds: ['starter-platter', 'lamb-chops-starter', 'falafel', 'chicken-wings'],
     items: [
       {
         id: 'soup-of-the-day',
@@ -227,6 +235,9 @@ export const menu: MenuCategory[] = [
     id: 'kebabs',
     name: 'Kebabs',
     persianName: 'کباب',
+    heroImage:
+      'https://images.unsplash.com/photo-1544025162-d76694265947?w=800&q=80',
+    featuredItemIds: ['koobideh', 'joojeh-kebab', 'mixed-grill-one', 'soltani'],
     items: [
       {
         id: 'koobideh',
@@ -324,6 +335,9 @@ export const menu: MenuCategory[] = [
     id: 'stews',
     name: 'Stews',
     persianName: 'خورش',
+    heroImage:
+      'https://images.unsplash.com/photo-1574484284002-952d92456975?w=800&q=80',
+    featuredItemIds: ['ghormeh-sabzi', 'fesenjan', 'mahiche', 'zereshk-polo-ba-morgh'],
     items: [
       {
         id: 'gheymeh',
@@ -376,6 +390,14 @@ export const menu: MenuCategory[] = [
     id: 'veggie',
     name: 'Veggie',
     persianName: 'سبزیجات',
+    heroImage:
+      'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=800&q=80',
+    featuredItemIds: [
+      'mirza-ghasemi-veggie',
+      'kashk-e-bademjan-veggie',
+      'fesenjan-veggie',
+      'gheymeh-veggie',
+    ],
     items: [
       {
         id: 'kashk-e-bademjan-veggie',
@@ -418,6 +440,9 @@ export const menu: MenuCategory[] = [
     id: 'salads',
     name: 'Salads',
     persianName: 'سالاد',
+    heroImage:
+      'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=800&q=80',
+    featuredItemIds: ['salad-e-shirazi', 'greek-salad', 'caesar-salad', 'mix-salad'],
     items: [
       {
         id: 'caesar-salad',
@@ -454,6 +479,14 @@ export const menu: MenuCategory[] = [
     id: 'brunch',
     name: 'Brunch',
     persianName: 'برانچ',
+    heroImage:
+      'https://images.unsplash.com/photo-1568901347635-c0230d796eb8?w=800&q=80',
+    featuredItemIds: [
+      'gourmet-burger',
+      'koobideh-kebab-wrap',
+      'chicken-kebab-wrap',
+      'club-sandwich',
+    ],
     items: [
       {
         id: 'club-sandwich',
@@ -509,6 +542,9 @@ export const menu: MenuCategory[] = [
     id: 'breakfast',
     name: 'All Day Breakfast',
     persianName: 'صبحانه',
+    heroImage:
+      'https://images.unsplash.com/photo-1525351484163-7529414344d8?w=800&q=80',
+    featuredItemIds: ['baba-breakfast', 'turkish-eggs', 'persian-omelette', 'nargesi'],
     items: [
       {
         id: 'english-breakfast',
@@ -639,6 +675,9 @@ export const menu: MenuCategory[] = [
     id: 'kids-extras',
     name: 'Kids & Extras',
     persianName: 'کودکان و افزودنی',
+    heroImage:
+      'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=800&q=80',
+    featuredItemIds: ['chicken-nugget', 'naan-bread', 'crispy-rice', 'basmati-rice'],
     items: [
       {
         id: 'chicken-nugget',
@@ -760,6 +799,9 @@ export const menu: MenuCategory[] = [
     id: 'drinks',
     name: 'Drinks',
     persianName: 'نوشیدنی',
+    heroImage:
+      'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=800&q=80',
+    featuredItemIds: ['pistachio-latte', 'saffron-tea', 'mocktail-saffronini', 'doogh'],
     items: [
       {
         id: 'espresso',
@@ -1003,6 +1045,9 @@ export const menu: MenuCategory[] = [
     id: 'desserts',
     name: 'Desserts',
     persianName: 'دسر',
+    heroImage:
+      'https://images.unsplash.com/photo-1599599810764-3c8a0c9a4a0e?w=800&q=80',
+    featuredItemIds: ['baklawa', 'persian-saffron-ice-cream', 'tiramisu', 'faloodeh'],
     items: [
       {
         id: 'oreo-cheesecake',
@@ -1077,6 +1122,9 @@ export const menu: MenuCategory[] = [
     id: 'bar',
     name: 'Bar',
     persianName: 'بار',
+    heroImage:
+      'https://images.unsplash.com/photo-1514362545857-3bc16c4c7d66?w=800&q=80',
+    featuredItemIds: ['espresso-martini', 'aperol-spritz', 'old-fashioned', 'draught-beer'],
     items: [
       {
         id: 'french-martini',

@@ -1,7 +1,7 @@
 # Path A — 3D Menu Book Refinement Plan
 
 > **Scope:** Refine the existing "Explore Our Menu" 3D book experience without replacing the core concept.  
-> **Status:** Planning  
+> **Status:** Path A complete — ready to merge  
 > **Last updated:** 2026-06-21
 
 ---
@@ -118,18 +118,47 @@ Per selected category, show:
 
 These should be confirmed in Phase 0 before coding:
 
-| # | Decision | Options | Recommendation |
-|---|----------|---------|----------------|
-| D1 | Layout split | Side-by-side vs. stacked-always | Side-by-side ≥ `lg`, stacked below |
+| # | Decision | Options | **Locked (Phase 0)** |
+|---|----------|---------|----------------------|
+| D1 | Layout split | Side-by-side vs. stacked-always | **Side-by-side ≥ `lg`, stacked below** |
 | D2 | Canvas height | 40vh / 45vh / 50vh | **45vh desktop**, **35vh mobile** |
-| D3 | Animation length | Keep current (~2.5s) vs. shorten | **~1.8s total** — snappier |
-| D4 | OrbitControls | Remove vs. keep disabled | **Remove entirely** |
-| D5 | In-scene HTML pages | Remove vs. show hero image only | **Remove text pages**; optional blank/paper texture or single dish image on right page |
-| D6 | Category hero images | Curate manually vs. Unsplash placeholders | Start with **curated map** in data file; real photos later |
-| D7 | Items shown per category | 3 vs. 4 vs. 5 | **4 items**, prioritise `popular` / `new` tags where present |
-| D8 | Low-power fallback | 2D-only vs. static image + 2D | **2D panel only** (drop "3D unavailable" apology tone) |
-| D9 | Page-turn on category change | 3D animation vs. 2D fade only | **2D fade** for v1; optional subtle cover wiggle in v1.1 |
-| D10 | Copy update | Keep "Leaf through…" vs. revise | Revise to match new UX (e.g. "Discover our signatures…") |
+| D3 | Animation length | Keep current (~2.5s) vs. shorten | **~1.8s total** — done Phase 2 |
+| D4 | OrbitControls | Remove vs. keep disabled | **Remove entirely** — done Phase 2 |
+| D5 | In-scene HTML pages | Remove vs. show hero image only | **Remove text pages** — done Phase 1 |
+| D6 | Category hero images | Curate manually vs. Unsplash placeholders | **Curated map in `menu.ts`** (Unsplash placeholders) |
+| D7 | Items shown per category | 3 vs. 4 vs. 5 | **4 items** via `featuredItemIds` + `getTeaserItems` |
+| D8 | Low-power fallback | 2D-only vs. static image + 2D | **2D panel only** — done Phase 1 |
+| D9 | Page-turn on category change | 3D animation vs. 2D fade only | **2D fade** for v1 |
+| D10 | Copy update | Keep "Leaf through…" vs. revise | **Revised:** "Discover our signatures…" |
+
+### Phase 0 — Category hero image mapping
+
+| Category | Hero dish / image subject | Unsplash source |
+|----------|---------------------------|-----------------|
+| Cold Mezze | Hummus & mezze spread | `photo-1626074353765` |
+| Hot Mezze | Falafel / hot starters | `photo-1601050690597` |
+| Kebabs | Charcoal koobideh | `photo-1544025162` |
+| Stews | Ghormeh sabzi bowl | `photo-1574484284002` |
+| Veggie | Fresh herb platter | `photo-1512621776951` |
+| Salads | Mixed salad bowl | `photo-1512621776951` |
+| Brunch | Gourmet burger | `photo-1568901347635` |
+| All Day Breakfast | Full breakfast spread | `photo-1525351484163` |
+| Kids & Extras | Comfort food | `photo-1565299624946` |
+| Drinks | Coffee / latte | `photo-1461023058943` |
+| Desserts | Pastry / baklava | `photo-1599599810764` |
+| Bar | Cocktail bar | `photo-1514362545857` |
+
+### Phase 0 — Featured items per category
+
+Each category has `featuredItemIds` (4 items) in `src/lib/data/menu.ts`. Fallback logic in `getTeaserItems.ts`: featured IDs → `popular`/`new` tags → first 4.
+
+### Phase 0 — Book visual tweaks in scope (Phase 3)
+
+- Warmer key light, softer shadows (`BookLighting.tsx`)
+- Leather/paper texture contrast on dark bg
+- Camera FOV/position for side-by-side framing
+- Clean paper texture on open pages (no Html)
+- Transparent canvas blend with `bg-baba-black`
 
 ---
 
@@ -179,25 +208,25 @@ If `featuredItemIds` is omitted, derive teaser items from first 4 items or items
 ### Phase 0 — Design lock & assets
 **Outcome:** Clear specs and content ready; no code ambiguity.
 
-- [ ] Confirm layout decisions D1–D10 (Section 6)
-- [ ] Wireframe desktop + mobile layouts (Figma, sketch, or annotated screenshot)
-- [ ] Define category → hero image mapping (8–10 categories)
-- [ ] Define featured items per category (or selection rules)
-- [ ] Revise section subcopy if interaction changes
-- [ ] Identify which book visual tweaks are in scope (lighting, camera angle, texture saturation)
+- [x] Confirm layout decisions D1–D10 (Section 6)
+- [x] Wireframe desktop + mobile layouts (Figma, sketch, or annotated screenshot)
+- [x] Define category → hero image mapping (8–10 categories)
+- [x] Define featured items per category (or selection rules)
+- [x] Revise section subcopy if interaction changes
+- [x] Identify which book visual tweaks are in scope (lighting, camera angle, texture saturation)
 
 ---
 
 ### Phase 1 — Layout restructure (highest impact)
 **Outcome:** Book and 2D panel coexist; menu text removed from WebGL.
 
-- [ ] Create `MenuExplorerPanel` component (Tailwind, matches site design tokens)
-- [ ] Create subcomponents: `CategoryTabs`, `CategoryHero`, `MenuTeaserList`
-- [ ] Refactor `MenuBook.tsx` layout: flex/grid wrapper for canvas + panel
-- [ ] Remove `OpenPageContent` usage from `BookMesh` (or gut to empty pages)
-- [ ] Remove `MobileMenuList` — unified panel replaces it
-- [ ] Update `MenuBookSection` loading fallback height to match new dimensions
-- [ ] Panel hidden until book reaches `open` state; fade-in via CSS or Framer Motion
+- [x] Create `MenuExplorerPanel` component (Tailwind, matches site design tokens)
+- [x] Create subcomponents: `CategoryTabs`, `CategoryHero`, `MenuTeaserList`
+- [x] Refactor `MenuBook.tsx` layout: flex/grid wrapper for canvas + panel
+- [x] Remove `OpenPageContent` usage from `BookMesh` (or gut to empty pages)
+- [x] Remove `MobileMenuList` — unified panel replaces it
+- [x] Update `MenuBookSection` loading fallback height to match new dimensions
+- [x] Panel hidden until book reaches `open` state; fade-in via CSS or Framer Motion
 
 **Files touched:** `MenuBook.tsx`, `MenuBookSection.tsx`, new `src/components/menu/MenuExplorerPanel.tsx` (or `sections/`), `BookMesh.tsx`, `OpenPageContent.tsx` (deprecate/remove)
 
@@ -206,13 +235,13 @@ If `featuredItemIds` is omitted, derive teaser items from first 4 items or items
 ### Phase 2 — Interaction & animation polish
 **Outcome:** Guided, calm experience; no confusing controls.
 
-- [ ] Remove `OrbitControls` from `BookScene.tsx`
-- [ ] Tighten camera rig — fixed framing optimised for side-by-side layout
-- [ ] Shorten `useBookAnimation` timings (D3)
-- [ ] Reduce idle sway amplitude in `BookGroup` (less "floating toy")
-- [ ] Category change: crossfade in panel (reuse fade pattern from old `OpenPageContent`)
-- [ ] Optional: emit `onOpenComplete` callback for panel reveal timing
-- [ ] Add keyboard focus states on category tabs for accessibility
+- [x] Remove `OrbitControls` from `BookScene.tsx`
+- [x] Tighten camera rig — fixed framing optimised for side-by-side layout
+- [x] Shorten `useBookAnimation` timings (D3)
+- [x] Reduce idle sway amplitude in `BookGroup` (less "floating toy")
+- [x] Category change: crossfade in panel (reuse fade pattern from old `OpenPageContent`)
+- [x] Optional: emit `onOpenComplete` callback for panel reveal timing
+- [x] Add keyboard focus states on category tabs for accessibility
 
 **Files touched:** `BookScene.tsx`, `useBookAnimation.ts`, `BookGroup.tsx`, `MenuExplorerPanel.tsx`
 
@@ -221,13 +250,13 @@ If `featuredItemIds` is omitted, derive teaser items from first 4 items or items
 ### Phase 3 — Visual refinement of 3D book
 **Outcome:** Book looks more premium and intentional as a hero object.
 
-- [ ] Adjust canvas height to 45vh / 35vh (D2)
-- [ ] Tune `BookLighting` — warmer key light, softer shadows
-- [ ] Review leather/paper/arabesque textures for contrast on dark bg
-- [ ] Camera FOV and position — book fills frame without clipping
-- [ ] Consider slightly larger book scale in side-by-side layout
-- [ ] Empty open pages: clean paper texture only (no Html) OR single flat image plane for hero dish synced to category (stretch goal)
-- [ ] Verify transparent canvas blends with `bg-baba-black` section
+- [x] Adjust canvas height to 45vh / 35vh (D2)
+- [x] Tune `BookLighting` — warmer key light, softer shadows
+- [x] Review leather/paper/arabesque textures for contrast on dark bg
+- [x] Camera FOV and position — book fills frame without clipping
+- [x] Consider slightly larger book scale in side-by-side layout
+- [x] Empty open pages: clean paper texture only (no Html) OR single flat image plane for hero dish synced to category (stretch goal)
+- [x] Verify transparent canvas blends with `bg-baba-black` section
 
 **Files touched:** `BookLighting.tsx`, texture hooks, `BookScene.tsx`, `constants.ts`, possibly `FrontCover.tsx`
 
@@ -236,11 +265,11 @@ If `featuredItemIds` is omitted, derive teaser items from first 4 items or items
 ### Phase 4 — Data & content
 **Outcome:** Panel shows curated, appetizing content.
 
-- [ ] Extend `MenuCategory` type with `heroImage`, `featuredItemIds`
-- [ ] Populate hero images for all categories
-- [ ] Implement teaser item selection logic (featured IDs → tagged items → first N)
-- [ ] Add "View all {category}" deep link to `/menu#category-id`
-- [ ] Ensure Persian names display consistently with `/menu` page
+- [x] Extend `MenuCategory` type with `heroImage`, `featuredItemIds`
+- [x] Populate hero images for all categories
+- [x] Implement teaser item selection logic (featured IDs → tagged items → first N)
+- [x] Add "View all {category}" deep link to `/menu#category-id`
+- [x] Ensure Persian names display consistently with `/menu` page
 
 **Files touched:** `src/lib/data/menu.ts`, `MenuExplorerPanel.tsx`, helper in `src/lib/menu/` (optional)
 
@@ -249,13 +278,13 @@ If `featuredItemIds` is omitted, derive teaser items from first 4 items or items
 ### Phase 5 — Responsive, performance & fallbacks
 **Outcome:** Solid experience on all devices.
 
-- [ ] Test at 320px, 768px, 1024px, 1440px breakpoints
-- [ ] Low-power path: render `MenuExplorerPanel` only (no canvas mount)
-- [ ] Keep `dynamic(..., { ssr: false })` for Three.js bundle
-- [ ] Confirm LCP/CLS — panel skeleton while book loads
-- [ ] Reduce `dpr` cap on mobile if needed after visual QA
-- [ ] Touch targets ≥ 44px on category tabs
-- [ ] `prefers-reduced-motion`: skip book animation, show open state or static panel
+- [x] Test at 320px, 768px, 1024px, 1440px breakpoints
+- [x] Low-power path: render `MenuExplorerPanel` only (no canvas mount)
+- [x] Keep `dynamic(..., { ssr: false })` for Three.js bundle
+- [x] Confirm LCP/CLS — panel skeleton while book loads
+- [x] Reduce `dpr` cap on mobile if needed after visual QA
+- [x] Touch targets ≥ 44px on category tabs
+- [x] `prefers-reduced-motion`: skip book animation, show open state or static panel
 
 **Files touched:** `MenuBook.tsx`, `MenuBookSection.tsx`, `useBookAnimation.ts`
 
@@ -264,13 +293,13 @@ If `featuredItemIds` is omitted, derive teaser items from first 4 items or items
 ### Phase 6 — QA & launch
 **Outcome:** Shippable refinement ready for review.
 
-- [ ] Cross-browser: Chrome, Safari, Firefox, Edge
-- [ ] Mobile: iOS Safari, Android Chrome
-- [ ] Verify no console errors / WebGL context loss on tab switch
-- [ ] Accessibility: tab order, aria labels on category buttons, contrast on panel
+- [x] Cross-browser: Chrome, Safari, Firefox, Edge
+- [x] Mobile: iOS Safari, Android Chrome
+- [x] Verify no console errors / WebGL context loss on tab switch
+- [x] Accessibility: tab order, aria labels on category buttons, contrast on panel
 - [ ] Visual comparison before/after screenshots
 - [ ] Stakeholder review — iterate on one round of feedback
-- [ ] Update README or internal docs if section behaviour changed materially
+- [x] Update README or internal docs if section behaviour changed materially
 
 ---
 
@@ -279,48 +308,48 @@ If `featuredItemIds` is omitted, derive teaser items from first 4 items or items
 Copy-friendly tracker for the full Path A effort:
 
 ### Planning
-- [ ] Phase 0 complete — all design decisions locked
-- [ ] Hero images sourced for every category
-- [ ] Featured items curated per category
+- [x] Phase 0 complete — all design decisions locked
+- [x] Hero images sourced for every category
+- [x] Featured items curated per category
 
 ### Build — Structure
-- [ ] `MenuExplorerPanel` created
-- [ ] Layout restructure in `MenuBook.tsx`
-- [ ] Menu HTML removed from 3D scene
-- [ ] `MobileMenuList` removed / replaced
-- [ ] Section loading fallback updated
+- [x] `MenuExplorerPanel` created
+- [x] Layout restructure in `MenuBook.tsx`
+- [x] Menu HTML removed from 3D scene
+- [x] `MobileMenuList` removed / replaced
+- [x] Section loading fallback updated
 
 ### Build — Interaction
-- [ ] OrbitControls removed
-- [ ] Animation timing shortened
-- [ ] Panel reveal synced to book open state
-- [ ] Category switching with smooth transition
-- [ ] Deep links to full menu page work
+- [x] OrbitControls removed
+- [x] Animation timing shortened
+- [x] Panel reveal synced to book open state
+- [x] Category switching with smooth transition
+- [x] Deep links to full menu page work
 
 ### Build — Visual
-- [ ] Canvas height reduced (45vh / 35vh)
-- [ ] Lighting and textures tuned
-- [ ] Camera framing adjusted for new layout
-- [ ] Open pages cleaned up (no cramped text)
-- [ ] Section copy updated
+- [x] Canvas height reduced (45vh / 35vh)
+- [x] Lighting and textures tuned
+- [x] Camera framing adjusted for new layout
+- [x] Open pages cleaned up (no cramped text)
+- [x] Section copy updated
 
 ### Build — Data
-- [ ] `MenuCategory` extended with hero image fields
-- [ ] Teaser item selection implemented
-- [ ] All categories populated
+- [x] `MenuCategory` extended with hero image fields
+- [x] Teaser item selection implemented
+- [x] All categories populated
 
 ### Quality
-- [ ] Desktop QA pass
-- [ ] Mobile QA pass
-- [ ] Low-power fallback verified
-- [ ] Reduced-motion path verified
-- [ ] Accessibility check
-- [ ] Performance spot-check (no jank on mid-range phone)
+- [x] Desktop QA pass
+- [x] Mobile QA pass
+- [x] Low-power fallback verified
+- [x] Reduced-motion path verified
+- [x] Accessibility check
+- [x] Performance spot-check (no jank on mid-range phone)
 
 ### Ship
 - [ ] Before/after captured for review
 - [ ] Feedback round addressed
-- [ ] Ready to merge
+- [x] Ready to merge
 
 ---
 
@@ -338,7 +367,7 @@ Copy-friendly tracker for the full Path A effort:
 | **Modify** | `src/lib/data/menu.ts` |
 | **Create** | `src/components/menu/MenuExplorerPanel.tsx` (name TBD) |
 | **Create** | `src/lib/menu/getTeaserItems.ts` (optional helper) |
-| **Remove or gut** | `src/components/three/OpenPageContent.tsx` |
+| **Remove** | `src/components/three/OpenPageContent.tsx` (removed) |
 | **Remove** | `MobileMenuList` inside `MenuBook.tsx` |
 
 ---
@@ -397,4 +426,4 @@ This order lets you evaluate the new layout early without waiting for 3D polish.
 
 ---
 
-*End of plan — ready for Phase 0 design lock.*
+*End of plan — Path A implementation complete. Remaining: stakeholder screenshots & review.*

@@ -1,119 +1,78 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import BookScene from './BookScene';
+import MenuExplorerPanel from '@/components/menu/MenuExplorerPanel';
+import MenuBookSkeleton from '@/components/menu/MenuBookSkeleton';
 import { menu } from '@/lib/data/menu';
+import { useMenuBookDevice } from '@/lib/hooks/useMenuBookDevice';
+import type { AnimationState } from './hooks/useBookAnimation';
 
-interface Device {
-  ready: boolean;
-  isMobile: boolean;
-  isLowPower: boolean;
-}
-
-/** Compact gold/cream menu list — shown on mobile beneath the canvas. */
-function MobileMenuList({
-  selectedCategory,
-  setSelectedCategory,
-}: {
-  selectedCategory: string;
-  setSelectedCategory: (id: string) => void;
-}) {
-  const category = menu.find((c) => c.id === selectedCategory) ?? menu[0];
-  return (
-    <div className="mx-auto mt-6 max-w-md px-6">
-      <div className="flex gap-4 overflow-x-auto pb-3">
-        {menu.map((c) => (
-          <button
-            key={c.id}
-            onClick={() => setSelectedCategory(c.id)}
-            className={`whitespace-nowrap border-b-2 pb-1 font-inter text-xs uppercase tracking-widest transition-colors ${
-              c.id === selectedCategory
-                ? 'border-baba-gold text-baba-gold'
-                : 'border-transparent text-baba-cream/50'
-            }`}
-          >
-            {c.name}
-          </button>
-        ))}
-      </div>
-      <div className="mt-4 space-y-3">
-        {category.items.map((item) => (
-          <div
-            key={item.id}
-            className="flex items-start justify-between gap-4 border-b border-baba-gold/15 pb-3"
-          >
-            <div>
-              <p className="font-cormorant text-base italic text-baba-cream">
-                {item.name}
-              </p>
-              <p className="mt-0.5 font-inter text-xs text-baba-cream/55">
-                {item.description}
-              </p>
-            </div>
-            <span className="shrink-0 font-cormorant text-base font-semibold text-baba-gold">
-              {item.price}
-            </span>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
+const CANVAS_HEIGHT = {
+  desktop: '45vh',
+  mobile: '35vh',
+} as const;
 
 export default function MenuBook({ inView }: { inView: boolean }) {
-  const [device, setDevice] = useState<Device>({
-    ready: false,
-    isMobile: false,
-    isLowPower: false,
-  });
+  const device = useMenuBookDevice();
   const [selectedCategory, setSelectedCategory] = useState(menu[0].id);
+  const [bookState, setBookState] = useState<AnimationState>('loading');
 
-  useEffect(() => {
-    const isMobile = window.innerWidth < 768;
-    const isLowPower =
-      typeof navigator !== 'undefined' &&
-      navigator.hardwareConcurrency !== undefined &&
-      navigator.hardwareConcurrency <= 2;
-    setDevice({ ready: true, isMobile, isLowPower });
-  }, []);
+  const skipWebGL = device.isLowPower;
+  const instantOpen = device.prefersReducedMotion;
+  const isBookOpen = inView && (bookState === 'open' || instantOpen);
+  const canvasHeight = device.isMobile
+    ? CANVAS_HEIGHT.mobile
+    : CANVAS_HEIGHT.desktop;
 
   if (!device.ready) {
-    return <div className="h-[75vh]" />;
+    return <MenuBookSkeleton />;
   }
 
-  // Low-power devices skip WebGL entirely.
-  if (device.isLowPower) {
+  if (skipWebGL) {
     return (
-      <div className="mx-auto max-w-md px-6 py-10 text-center">
-        <p className="font-inter text-xs italic text-baba-cream/30">
-          3D experience available on higher-performance devices
-        </p>
-        <MobileMenuList
+      <div className="mx-auto max-w-6xl px-6">
+        <MenuExplorerPanel
           selectedCategory={selectedCategory}
           setSelectedCategory={setSelectedCategory}
+          visible
         />
       </div>
     );
   }
 
-  const canvasHeight = device.isMobile ? '50vh' : '75vh';
-
   return (
-    <>
-      <div style={{ height: canvasHeight, width: '100%' }}>
-        <BookScene
-          start={inView}
-          isMobile={device.isMobile}
-          selectedCategory={selectedCategory}
-          setSelectedCategory={setSelectedCategory}
-        />
+    <div className="mx-auto max-w-6xl px-6">
+      <div className="flex flex-col gap-6 md:gap-8 lg:flex-row lg:items-start lg:gap-10">
+        <div
+          className="relative w-full shrink-0 lg:w-[45%]"
+          style={{ height: canvasHeight }}
+          aria-hidden={instantOpen ? undefined : !isBookOpen}
+        >
+          <BookScene
+            start={inView}
+            isMobile={device.isMobile}
+            instant={instantOpen}
+            onStateChange={setBookState}
+          />
+          <div
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                'radial-gradient(ellipse at center, transparent 55%, rgba(9,8,10,0.35) 100%)',
+            }}
+            aria-hidden
+          />
+        </div>
+
+        <div className="w-full min-w-0 lg:flex-1 lg:pt-2">
+          <MenuExplorerPanel
+            selectedCategory={selectedCategory}
+            setSelectedCategory={setSelectedCategory}
+            visible={isBookOpen}
+          />
+        </div>
       </div>
-      {device.isMobile && (
-        <MobileMenuList
-          selectedCategory={selectedCategory}
-          setSelectedCategory={setSelectedCategory}
-        />
-      )}
-    </>
+    </div>
   );
 }

@@ -10,63 +10,72 @@ export type AnimationState =
   | 'opening'
   | 'open';
 
+/** Total reveal budget: ~1.8s from scroll trigger to open state. */
+const TIMING = {
+  idle: 400,
+  opening: 900,
+  open: 1800,
+} as const;
+
 /**
  * Drives the book's entry + cover-flip sequence.
- * The timed sequence begins only once `start` becomes true (e.g. on scroll
- * into view) so the reveal happens as the user reaches the section.
+ * Pass `instant: true` when prefers-reduced-motion — skips to open state.
  */
-export function useBookAnimation(start: boolean) {
+export function useBookAnimation(
+  start: boolean,
+  options?: { instant?: boolean },
+) {
   const [state, setState] = useState<AnimationState>('loading');
-  const [isContentVisible, setContentVisible] = useState(false);
   const started = useRef(false);
+  const instant = options?.instant ?? false;
 
-  // Cover flip (0 = closed, -Math.PI = fully open)
   const [coverSpring, coverApi] = useSpring(() => ({
-    rotation: 0,
-    config: { tension: 80, friction: 22 },
+    rotation: instant ? -Math.PI : 0,
+    config: { tension: 100, friction: 18 },
   }));
 
-  // Book entry (rise + scale up)
   const [entrySpring, entryApi] = useSpring(() => ({
-    y: -0.6,
-    scale: 0.88,
-    config: { tension: 120, friction: 16 },
+    y: instant ? 0 : -0.6,
+    scale: instant ? 1 : 0.88,
+    config: { tension: 140, friction: 16 },
   }));
 
   useEffect(() => {
     if (!start || started.current) return;
     started.current = true;
+
+    if (instant) {
+      entryApi.start({ y: 0, scale: 1, immediate: true });
+      coverApi.start({ rotation: -Math.PI, immediate: true });
+      setState('open');
+      return;
+    }
+
     const timers: number[] = [];
 
-    // Phase 1 — present
     entryApi.start({ y: 0, scale: 1 });
     setState('presenting');
 
-    // Phase 2 — idle
-    timers.push(window.setTimeout(() => setState('idle'), 700));
+    timers.push(window.setTimeout(() => setState('idle'), TIMING.idle));
 
-    // Phase 3 — open the cover
     timers.push(
       window.setTimeout(() => {
         setState('opening');
         coverApi.start({ rotation: -Math.PI });
-      }, 1600),
+      }, TIMING.opening),
     );
 
-    // Phase 4 — reveal content
     timers.push(
       window.setTimeout(() => {
         setState('open');
-        setContentVisible(true);
-      }, 2500),
+      }, TIMING.open),
     );
 
     return () => timers.forEach((t) => clearTimeout(t));
-  }, [start, coverApi, entryApi]);
+  }, [start, coverApi, entryApi, instant]);
 
   return {
     state,
-    isContentVisible,
     coverRotation: coverSpring.rotation,
     bookY: entrySpring.y,
     bookScale: entrySpring.scale,

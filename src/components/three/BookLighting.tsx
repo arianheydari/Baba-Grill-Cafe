@@ -3,31 +3,33 @@
 export default function BookLighting() {
   return (
     <>
-      <ambientLight intensity={0.28} color="#FFF5E6" />
+      <ambientLight intensity={0.32} color="#FFF8EE" />
 
       <directionalLight
-        intensity={1.1}
-        color="#FFF0D6"
-        position={[-3, 4, 3]}
+        intensity={0.9}
+        color="#FFE8C8"
+        position={[-2.5, 5, 3.5]}
         castShadow
         shadow-mapSize={[1024, 1024]}
+        shadow-bias={-0.0004}
+        shadow-radius={4}
       />
 
-      {/* Gold accent — catches the embossed cover details */}
+      {/* Warm fill — lifts leather detail on the cover */}
       <pointLight
-        intensity={2.4}
+        intensity={1.8}
         color="#E8C47A"
-        position={[0.6, 2.2, 1.8]}
-        distance={9}
+        position={[0.8, 1.8, 2.2]}
+        distance={8}
         decay={2}
       />
 
-      {/* Cool rim — separates the book from the dark background */}
+      {/* Subtle gold rim — separates book from dark background */}
       <pointLight
-        intensity={0.35}
-        color="#5060AA"
-        position={[-2.5, 0.5, -1.5]}
-        distance={6}
+        intensity={0.45}
+        color="#C4973A"
+        position={[-2, 0.4, -1.2]}
+        distance={7}
         decay={2}
       />
     </>

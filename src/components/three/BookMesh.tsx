@@ -6,24 +6,18 @@ import BackCover from './BackCover';
 import PageBlock from './PageBlock';
 import BookSpine from './BookSpine';
 import FrontCover from './FrontCover';
-import OpenPageContent from './OpenPageContent';
+import OpenPages from './OpenPages';
 
 export default function BookMesh({
   leather,
   arabesque,
   paper,
   coverRotation,
-  isContentVisible,
-  selectedCategory,
-  setSelectedCategory,
 }: {
   leather: THREE.CanvasTexture;
   arabesque: THREE.CanvasTexture;
   paper: THREE.CanvasTexture;
   coverRotation: SpringValue<number>;
-  isContentVisible: boolean;
-  selectedCategory: string;
-  setSelectedCategory: (id: string) => void;
 }) {
   return (
     <group>
@@ -35,11 +29,7 @@ export default function BookMesh({
         arabesque={arabesque}
         coverRotation={coverRotation}
       />
-      <OpenPageContent
-        visible={isContentVisible}
-        selectedCategory={selectedCategory}
-        setSelectedCategory={setSelectedCategory}
-      />
+      <OpenPages paper={paper} />
     </group>
   );
 }

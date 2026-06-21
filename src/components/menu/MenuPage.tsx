@@ -13,6 +13,19 @@ export default function MenuPage() {
   const { openModal } = useBooking();
   const [active, setActive] = useState(menu[0].id);
 
+  // Scroll to category when arriving via hash link (e.g. /menu#kebabs).
+  useEffect(() => {
+    const hash = window.location.hash.slice(1);
+    if (!hash || !menu.some((c) => c.id === hash)) return;
+
+    const timer = window.setTimeout(() => {
+      document.getElementById(hash)?.scrollIntoView({ behavior: 'smooth' });
+      setActive(hash);
+    }, 150);
+
+    return () => window.clearTimeout(timer);
+  }, []);
+
   // Highlight the category tab currently in view.
   useEffect(() => {
     const observer = new IntersectionObserver(

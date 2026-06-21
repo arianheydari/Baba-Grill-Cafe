@@ -13,7 +13,7 @@ export default function PageBlock({
       <boxGeometry args={[BOOK_W * 0.94, BOOK_H * 0.96, PAGE_D]} />
       <meshStandardMaterial
         map={paper}
-        color="#F0E3C8"
+        color="#F5EAD4"
         roughness={0.92}
         metalness={0}
       />
