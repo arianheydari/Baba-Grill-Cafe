@@ -1,10 +1,9 @@
 'use client';
 
-import Image from 'next/image';
+import { useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
 import { useBooking } from '@/lib/hooks/useBooking';
-import PersianPattern from '@/components/ui/PersianPattern';
 
 const item = {
   hidden: { opacity: 0, y: 30 },
@@ -13,22 +12,46 @@ const item = {
 
 export default function Hero() {
   const { openModal } = useBooking();
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    const motionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    const syncPlayback = () => {
+      if (motionMq.matches) {
+        video.pause();
+        return;
+      }
+      video.play().catch(() => {});
+    };
+
+    syncPlayback();
+    motionMq.addEventListener('change', syncPlayback);
+    return () => motionMq.removeEventListener('change', syncPlayback);
+  }, []);
 
   return (
-    <section className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-6 text-center">
-      {/* Background image */}
-      <Image
-        src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1920&q=80"
-        alt="Baba Cafe & Grill dining ambiance"
-        fill
-        priority
-        sizes="100vw"
-        className="object-cover"
-      />
-      {/* Gradient overlay */}
-      <div className="absolute inset-0 bg-gradient-to-b from-baba-black/80 via-baba-black/40 to-baba-black/90" />
-      {/* Persian pattern overlay */}
-      <PersianPattern opacity={0.08} />
+    <section className="relative flex min-h-screen min-h-[100dvh] flex-col items-center justify-center overflow-hidden px-6 text-center">
+      {/* Looping video background — full quality from /public */}
+      <video
+        ref={videoRef}
+        autoPlay
+        muted
+        loop
+        playsInline
+        preload="auto"
+        aria-hidden
+        tabIndex={-1}
+        className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
+      >
+        <source src="/Hero.mp4" type="video/mp4" />
+      </video>
+
+      {/* Gradient overlay — keeps text readable on all screen sizes */}
+      <div className="absolute inset-0 bg-gradient-to-b from-baba-black/80 via-baba-black/45 to-baba-black/90" />
 
       {/* Content */}
       <motion.div

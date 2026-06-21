@@ -22,8 +22,7 @@ export const menu: MenuCategory[] = [
     id: 'cold-mezze',
     name: 'Cold Mezze',
     persianName: 'مزه سرد',
-    heroImage:
-      'https://images.unsplash.com/photo-1572442388796-11668a67e53d?w=800&q=80',
+    heroImage: '/images/cold-meze.jpg',
     featuredItemIds: ['hummus', 'baba-ghanoush', 'mast-o-moosir', 'sabzi-o-panir'],
     items: [
       {
@@ -113,8 +112,7 @@ export const menu: MenuCategory[] = [
     id: 'hot-mezze',
     name: 'Hot Mezze',
     persianName: 'مزه گرم',
-    heroImage:
-      'https://images.unsplash.com/photo-1601050690597-df0565f50fee?w=800&q=80',
+    heroImage: '/images/hot-meze.jpg',
     featuredItemIds: ['starter-platter', 'lamb-chops-starter', 'falafel', 'chicken-wings'],
     items: [
       {
