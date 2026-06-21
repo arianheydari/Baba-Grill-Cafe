@@ -1,0 +1,156 @@
+'use client';
+
+import { useState } from 'react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { AnimatePresence, motion } from 'framer-motion';
+import { Menu, X } from 'lucide-react';
+import { useScrolled } from '@/lib/hooks/useScrolled';
+import { useBooking } from '@/lib/hooks/useBooking';
+import Logo, { BeeMark } from './Logo';
+
+const links = [
+  { href: '/', label: 'Home' },
+  { href: '/menu', label: 'Menu' },
+  { href: '/about', label: 'About' },
+  { href: '/contact', label: 'Contact' },
+];
+
+export default function Navbar() {
+  const scrolled = useScrolled(80);
+  const pathname = usePathname();
+  const { openModal } = useBooking();
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  const isActive = (href: string) =>
+    href === '/' ? pathname === '/' : pathname.startsWith(href);
+
+  return (
+    <motion.header
+      className="fixed inset-x-0 top-0 z-50"
+      initial={false}
+      animate={{
+        backgroundColor: scrolled ? 'rgba(9,8,10,0.95)' : 'rgba(9,8,10,0)',
+      }}
+      transition={{ duration: 0.3 }}
+      style={{
+        backdropFilter: scrolled ? 'blur(12px)' : 'none',
+        borderBottom: scrolled
+          ? '1px solid rgba(196,151,58,0.3)'
+          : '1px solid transparent',
+      }}
+    >
+      <nav className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
+        <Logo />
+
+        {/* Desktop links */}
+        <ul className="hidden items-center gap-8 md:flex">
+          {links.map((link) => (
+            <li key={link.href}>
+              <Link
+                href={link.href}
+                className={`group relative font-inter text-sm uppercase tracking-widest transition-colors ${
+                  isActive(link.href)
+                    ? 'text-baba-gold'
+                    : 'text-baba-cream/80 hover:text-baba-gold'
+                }`}
+              >
+                {link.label}
+                <span
+                  className={`absolute -bottom-1 left-1/2 h-px -translate-x-1/2 bg-baba-gold transition-all duration-300 ${
+                    isActive(link.href)
+                      ? 'w-full'
+                      : 'w-0 group-hover:w-full'
+                  }`}
+                />
+              </Link>
+            </li>
+          ))}
+        </ul>
+
+        {/* Desktop CTA */}
+        <button
+          onClick={openModal}
+          className="hidden min-h-[44px] border border-baba-gold px-5 py-2 font-cormorant text-base italic text-baba-gold transition-colors hover:bg-baba-gold hover:text-baba-black md:inline-flex md:items-center"
+        >
+          Book a Table
+        </button>
+
+        {/* Mobile hamburger */}
+        <button
+          onClick={() => setMobileOpen(true)}
+          aria-label="Open menu"
+          className="text-baba-cream md:hidden"
+        >
+          <Menu size={26} />
+        </button>
+      </nav>
+
+      {/* Mobile drawer */}
+      <AnimatePresence>
+        {mobileOpen && (
+          <>
+            <motion.div
+              className="fixed inset-0 z-40 bg-baba-black/70 md:hidden"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setMobileOpen(false)}
+            />
+            <motion.aside
+              className="fixed right-0 top-0 z-50 flex h-full w-72 max-w-[80%] flex-col bg-baba-charcoal p-6 md:hidden"
+              initial={{ x: '100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '100%' }}
+              transition={{ type: 'tween', duration: 0.3, ease: 'easeOut' }}
+            >
+              <div className="mb-10 flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <BeeMark />
+                  <span className="font-cormorant text-2xl font-bold italic text-baba-cream">
+                    Baba
+                  </span>
+                </div>
+                <button
+                  onClick={() => setMobileOpen(false)}
+                  aria-label="Close menu"
+                  className="text-baba-cream transition-colors hover:text-baba-gold"
+                >
+                  <X size={24} />
+                </button>
+              </div>
+
+              <ul className="flex flex-col gap-6">
+                {links.map((link) => (
+                  <li key={link.href}>
+                    <Link
+                      href={link.href}
+                      onClick={() => setMobileOpen(false)}
+                      className={`font-cormorant text-3xl italic transition-colors ${
+                        isActive(link.href)
+                          ? 'text-baba-gold'
+                          : 'text-baba-cream hover:text-baba-gold'
+                      }`}
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+
+              <button
+                onClick={() => {
+                  setMobileOpen(false);
+                  openModal();
+                }}
+                className="mt-auto min-h-[44px] w-full bg-baba-gold py-3 font-cormorant text-xl italic text-baba-black transition-colors hover:bg-baba-gold-light"
+              >
+                Book a Table
+              </button>
+            </motion.aside>
+          </>
+        )}
+      </AnimatePresence>
+    </motion.header>
+  );
+}
