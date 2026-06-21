@@ -41,31 +41,34 @@ src/
     ui/             BookingModal, Button, PersianPattern, SectionDivider, animation wrappers
     sections/       Homepage sections
     menu/           Menu page, MenuExplorerPanel, category/item components
-    three/          3D menu book (Three.js / React Three Fiber)
+    three/          3D charcoal grill (Three.js / React Three Fiber)
+    _archive/       Retired components (Path A book rollback)
     about/          About page
     contact/        Contact page
   lib/
     data/           menu, testimonials, hours data
-    hooks/          useBooking, useScrolled, useMenuBookDevice
+    hooks/          useBooking, useScrolled, useMenuSectionDevice
     menu/           getTeaserItems helper
     context/        BookingContext
 ```
 
 ## Homepage menu section
 
-The "Explore Our Menu" block combines a **3D leather-bound book** (WebGL) with a
+The "Explore Our Menu" block combines a **3D Persian charcoal grill (manghal)** with a
 **2D menu explorer panel** for readable category browsing:
 
-- Book auto-opens on scroll (~1.8s); the panel fades in when open.
+- Coals ignite on scroll (~1.2s); smoke, embers, and category-synced skewers follow.
 - Category tabs show a hero image and up to 4 teaser items per category.
 - Links to `/menu#category-id` jump to the matching section on the full menu page.
-- **Low-power devices** (≤2 CPU cores) skip WebGL and show the 2D panel only.
-- **`prefers-reduced-motion`** skips the book animation and shows the open state
-  immediately.
-- The Three.js bundle is lazy-loaded (`dynamic`, `ssr: false`) with a layout
-  skeleton to limit CLS.
+- **Quality tiers:** high / medium / low based on device; adaptive particle reduction if FPS drops.
+- **Fallback** (≤2 CPU cores): 2D panel only with a subtle ember glow — no WebGL.
+- **`prefers-reduced-motion`:** instant steady fire, no ignition sequence.
+- Loading copy: "Lighting the fire…" (`MenuGrillSkeleton`).
+- The Three.js bundle is lazy-loaded (`dynamic`, `ssr: false`).
 
-See `IMPLEMENTATION_3D_MENU.md` for the full refinement plan and checklist.
+**Rollback to the archived 3D book:** set `NEXT_PUBLIC_MENU_HERO=book` in `.env.local` (see `.env.example`).
+
+See `IMPLEMENTATION_GRILL.md` for the full build plan and `IMPLEMENTATION_3D_MENU.md` for the archived book path.
 
 ## Notes
 

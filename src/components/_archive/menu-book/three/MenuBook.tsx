@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import BookScene from './BookScene';
 import MenuExplorerPanel from '@/components/menu/MenuExplorerPanel';
-import MenuBookSkeleton from '@/components/menu/MenuBookSkeleton';
+import MenuBookSkeleton from '@/components/_archive/menu-book/menu/MenuBookSkeleton';
 import { menu } from '@/lib/data/menu';
 import { useMenuBookDevice } from '@/lib/hooks/useMenuBookDevice';
 import type { AnimationState } from './hooks/useBookAnimation';
@@ -18,7 +18,7 @@ export default function MenuBook({ inView }: { inView: boolean }) {
   const [selectedCategory, setSelectedCategory] = useState(menu[0].id);
   const [bookState, setBookState] = useState<AnimationState>('loading');
 
-  const skipWebGL = device.isLowPower;
+  const skipWebGL = device.tier === 'fallback';
   const instantOpen = device.prefersReducedMotion;
   const isBookOpen = inView && (bookState === 'open' || instantOpen);
   const canvasHeight = device.isMobile

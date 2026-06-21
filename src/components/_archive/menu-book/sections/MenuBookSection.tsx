@@ -5,12 +5,15 @@ import dynamic from 'next/dynamic';
 import FadeInUp from '@/components/ui/FadeInUp';
 import Button from '@/components/ui/Button';
 import PersianPattern from '@/components/ui/PersianPattern';
-import MenuBookSkeleton from '@/components/menu/MenuBookSkeleton';
+import MenuBookSkeleton from '@/components/_archive/menu-book/menu/MenuBookSkeleton';
 
-const MenuBook = dynamic(() => import('@/components/three/MenuBook'), {
-  ssr: false,
-  loading: () => <MenuBookSkeleton />,
-});
+const MenuBook = dynamic(
+  () => import('@/components/_archive/menu-book/three/MenuBook'),
+  {
+    ssr: false,
+    loading: () => <MenuBookSkeleton />,
+  },
+);
 
 export default function MenuBookSection() {
   const ref = useRef<HTMLElement>(null);

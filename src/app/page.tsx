@@ -1,5 +1,5 @@
 import Hero from '@/components/sections/Hero';
-import MenuBookSection from '@/components/sections/MenuBookSection';
+import MenuHeroSection from '@/components/sections/MenuHeroSection';
 import AboutTeaser from '@/components/sections/AboutTeaser';
 import FeaturedDishes from '@/components/sections/FeaturedDishes';
 import GalleryStrip from '@/components/sections/GalleryStrip';
@@ -12,7 +12,7 @@ export default function Home() {
     <>
       <Hero />
       <SectionDivider />
-      <MenuBookSection />
+      <MenuHeroSection />
       <SectionDivider />
       <AboutTeaser />
       <SectionDivider />

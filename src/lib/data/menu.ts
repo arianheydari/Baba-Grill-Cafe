@@ -23,7 +23,7 @@ export const menu: MenuCategory[] = [
     name: 'Cold Mezze',
     persianName: 'مزه سرد',
     heroImage:
-      'https://images.unsplash.com/photo-1626074353765-517a3e231f2d?w=800&q=80',
+      'https://images.unsplash.com/photo-1572442388796-11668a67e53d?w=800&q=80',
     featuredItemIds: ['hummus', 'baba-ghanoush', 'mast-o-moosir', 'sabzi-o-panir'],
     items: [
       {

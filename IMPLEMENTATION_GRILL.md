@@ -1,9 +1,9 @@
 # Path B — 3D Charcoal Grill (Manghal) Implementation Plan
 
 > **Scope:** Replace the homepage 3D book hero with a cinematic Persian charcoal grill — glowing coals, smoke, and category-synced skewers — paired with the existing 2D `MenuExplorerPanel`.  
-> **Status:** Planning  
+> **Status:** Shipped — Phases 0–8 complete (2026-06-21)  
 > **Last updated:** 2026-06-21  
-> **Companion doc:** `IMPLEMENTATION_3D_MENU.md` (Path A — completed; panel + fallbacks reusable)
+> **Companion doc:** `IMPLEMENTATION_3D_MENU.md` (Path A — archived; rollback via env flag)
 
 ---
 

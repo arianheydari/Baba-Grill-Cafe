@@ -1,7 +1,7 @@
 # Path A — 3D Menu Book Refinement Plan
 
 > **Scope:** Refine the existing "Explore Our Menu" 3D book experience without replacing the core concept.  
-> **Status:** Path A complete — ready to merge  
+> **Status:** Path A complete — **superseded on homepage by Path B grill** (2026-06-21). Book code archived under `src/components/_archive/menu-book/`; rollback via `NEXT_PUBLIC_MENU_HERO=book`.  
 > **Last updated:** 2026-06-21
 
 ---
