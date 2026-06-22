@@ -13,6 +13,7 @@ export interface ViewportProfile {
   maxTextParticles?: number;
   brushRadius: number;
   shockwaveRadius: number;
+  shockwaveStrength: number;
   targetThreadSizePx: number;
   textTargetThreadSizePx: number;
   textParticleBudgetRatio: number;
@@ -28,6 +29,7 @@ const DESKTOP = {
   particleDensity: 0.000017,
   brushRadius: 60,
   shockwaveRadius: 190,
+  shockwaveStrength: 22,
   targetThreadSizePx: 11,
   textTargetThreadSizePx: 11,
   textMapOptions: {
@@ -44,15 +46,17 @@ const MOBILE = {
   maxParticles: 7800,
   particleDensity: 0.000038,
   brushRadius: 60 * 1.4,
-  shockwaveRadius: 190 * 1.35,
+  shockwaveRadius: 100,
+  shockwaveStrength: 9,
   targetThreadSizePx: 10.5,
-  textTargetThreadSizePx: 12.5,
+  textTargetThreadSizePx: 9.5,
   textParticleBudgetRatio: 1,
   textHaloBackgroundRatio: 0,
   textHaloPaddingRatio: 0,
   enableBlendFeather: true,
   textMapOptions: {
     sampleStep: 1,
+    fontWeight: 500,
   },
 } as const;
 
@@ -99,6 +103,7 @@ export function getViewportProfile(width: number, height: number): ViewportProfi
     maxTextParticles: MOBILE.maxTextParticles,
     brushRadius: MOBILE.brushRadius,
     shockwaveRadius: MOBILE.shockwaveRadius,
+    shockwaveStrength: MOBILE.shockwaveStrength,
     targetThreadSizePx: MOBILE.targetThreadSizePx,
     textTargetThreadSizePx: MOBILE.textTargetThreadSizePx,
     textParticleBudgetRatio: MOBILE.textParticleBudgetRatio,

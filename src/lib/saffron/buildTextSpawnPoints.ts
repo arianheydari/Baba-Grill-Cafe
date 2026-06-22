@@ -17,6 +17,8 @@ export interface TextMapOptions {
   alphaThreshold?: number;
   isMobile?: boolean;
   isPortrait?: boolean;
+  /** Canvas font weight — lighter weights yield finer letterforms on mobile. */
+  fontWeight?: number;
 }
 
 const DEFAULT_TEXT_OPTIONS = {
@@ -25,7 +27,18 @@ const DEFAULT_TEXT_OPTIONS = {
   fontSizeRatio: 0.42,
   sampleStep: 3,
   alphaThreshold: 96,
+  fontWeight: 600,
 } as const;
+
+function fontCss(
+  fontWeight: number,
+  fontSize: number,
+  fontFamily: string,
+  italic = true,
+): string {
+  const style = italic ? 'italic ' : '';
+  return `${style}${fontWeight} ${fontSize}px ${fontFamily}`;
+}
 
 function alphaAt(data: Uint8ClampedArray, width: number, x: number, y: number): number {
   if (x < 0 || y < 0 || x >= width) return 0;
@@ -71,16 +84,17 @@ function computeResponsiveFontSize(
   height: number,
   fontFamily: string,
   fontSizeRatio: number,
+  fontWeight: number,
   isMobile: boolean,
 ): number {
   const maxCap = isMobile ? 168 : 320;
   let fontSize = Math.round(Math.min(Math.min(width, height) * fontSizeRatio, maxCap));
   const maxTextWidth = width * (isMobile ? 0.86 : 0.92);
 
-  ctx.font = `700 italic ${fontSize}px ${fontFamily}`;
+  ctx.font = fontCss(fontWeight, fontSize, fontFamily);
   while (fontSize > 28 && ctx.measureText(text).width > maxTextWidth) {
     fontSize -= 2;
-    ctx.font = `700 italic ${fontSize}px ${fontFamily}`;
+    ctx.font = fontCss(fontWeight, fontSize, fontFamily);
   }
 
   return fontSize;
@@ -103,7 +117,10 @@ export async function buildTextSpawnPoints(
     sampleStep,
     alphaThreshold,
     isMobile = false,
+    fontWeight,
   } = { ...DEFAULT_TEXT_OPTIONS, ...options };
+
+  const resolvedWeight = fontWeight ?? DEFAULT_TEXT_OPTIONS.fontWeight;
 
   if (typeof document !== 'undefined' && document.fonts?.ready) {
     await document.fonts.ready;
@@ -123,12 +140,13 @@ export async function buildTextSpawnPoints(
     height,
     fontFamily,
     fontSizeRatio,
+    resolvedWeight,
     isMobile,
   );
 
   ctx.clearRect(0, 0, width, height);
   ctx.fillStyle = '#ffffff';
-  ctx.font = `700 italic ${fontSize}px ${fontFamily}`;
+  ctx.font = fontCss(resolvedWeight, fontSize, fontFamily);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(text, width / 2, height / 2);

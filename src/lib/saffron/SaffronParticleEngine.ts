@@ -318,6 +318,7 @@ export class SaffronParticleEngine {
     this.particleDensity = profile.particleDensity;
     this.brushRadius = profile.brushRadius;
     this.shockwaveRadius = profile.shockwaveRadius;
+    this.shockwaveStrength = profile.shockwaveStrength;
     this.targetThreadSizePx = profile.targetThreadSizePx;
     this.textTargetThreadSizePx = profile.textTargetThreadSizePx;
     this.textMapOptions = profile.textMapOptions;
@@ -344,7 +345,9 @@ export class SaffronParticleEngine {
     layer: ParticleLayer = 'background',
   ) {
     const maxDim = Math.max(texture.width, texture.height);
-    const sizeJitter = 0.82 + Math.random() * 0.36;
+    const sizeJitter = layer === 'text'
+      ? 0.88 + Math.random() * 0.22
+      : 0.82 + Math.random() * 0.36;
     const depthBoost = 0.75 + depth * 0.45;
     const targetSize = layer === 'text' ? this.textTargetThreadSizePx : this.targetThreadSizePx;
     return (targetSize / maxDim) * sizeJitter * depthBoost;
@@ -372,7 +375,11 @@ export class SaffronParticleEngine {
     sprite.y = y;
     sprite.rotation = rotation;
     sprite.scale.set(scale);
-    sprite.alpha = opts.alpha ?? (0.82 + depth * 0.18);
+    sprite.alpha = opts.alpha ?? (
+      layer === 'text' && this.isMobileProfile
+        ? 0.9 + depth * 0.1
+        : 0.82 + depth * 0.18
+    );
     sprite.roundPixels = false;
 
     buckets[textureIndex]!.addChild(sprite);
@@ -581,7 +588,7 @@ export class SaffronParticleEngine {
     this.applyRadialImpulse(px, py, {
       radius: this.shockwaveRadius,
       strength: this.shockwaveStrength,
-      torqueScale: 1.35,
+      torqueScale: this.isMobileProfile ? 0.65 : 1.35,
     });
   }
 
