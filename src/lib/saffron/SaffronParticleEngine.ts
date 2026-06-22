@@ -1,9 +1,10 @@
 import {
+  buildTextBlendPoints,
   buildTextSpawnPoints,
+  evenBackgroundPoints,
   fitTextPointsToBudget,
-  getTextBounds,
-  randomPointInTextHalo,
   type TextMapOptions,
+  type TextSpawnPoint,
 } from './buildTextSpawnPoints';
 import { SAFFRON_THREAD_TEXTURES } from './threadTextures';
 import { getCappedDevicePixelRatio, getViewportProfile } from './viewportProfile';
@@ -24,6 +25,7 @@ export interface SaffronEngineOptions {
 
 interface Particle {
   sprite: import('pixi.js').Sprite;
+  textureIndex: number;
   homeX: number;
   homeY: number;
   x: number;
@@ -34,6 +36,8 @@ interface Particle {
   depth: number;
   gridKey: string;
 }
+
+type ParticleLayer = 'background' | 'text';
 
 const DEFAULTS = {
   brushRadius: 60,
@@ -69,6 +73,11 @@ function easeOutFalloff(dist: number, radius: number): number {
 export class SaffronParticleEngine {
   private app: import('pixi.js').Application | null = null;
   private root: import('pixi.js').Container | null = null;
+  private backgroundLayer: import('pixi.js').Container | null = null;
+  private textLayer: import('pixi.js').Container | null = null;
+  private backgroundBuckets: import('pixi.js').Container[] = [];
+  private textBuckets: import('pixi.js').Container[] = [];
+  private ContainerClass: typeof import('pixi.js').Container | null = null;
   private particles: Particle[] = [];
   private grid = new Map<string, number[]>();
   private textures: import('pixi.js').Texture[] = [];
@@ -86,12 +95,14 @@ export class SaffronParticleEngine {
   private maxParticles: number;
   private gridCell: number;
   private targetThreadSizePx: number;
+  private textTargetThreadSizePx: number;
   private interactive: boolean;
   private textMapOptions: TextMapOptions = {};
   private isMobileProfile = false;
+  private backgroundParticleCount: number | undefined;
+  private maxTextParticles: number | undefined;
   private textParticleBudgetRatio: number = DEFAULTS.textParticleBudgetRatio;
-  private textHaloBackgroundRatio = 0;
-  private textHaloPaddingRatio = 0;
+  private enableBlendFeather = false;
   private lastPointerX = -9999;
   private lastPointerY = -9999;
   private reducedMotion = false;
@@ -119,6 +130,7 @@ export class SaffronParticleEngine {
     this.maxParticles = options.maxParticles ?? DEFAULTS.maxParticles;
     this.gridCell = DEFAULTS.gridCell;
     this.targetThreadSizePx = DEFAULTS.targetThreadSizePx;
+    this.textTargetThreadSizePx = DEFAULTS.targetThreadSizePx;
     this.interactive = options.interactive ?? true;
 
     this.onPointerMove = (e) => {
@@ -187,7 +199,7 @@ export class SaffronParticleEngine {
       backgroundAlpha: 0,
       background: 0x000000,
       resizeTo: this.mountEl,
-      antialias: true,
+      antialias: !this.isMobileProfile,
       resolution: getCappedDevicePixelRatio(),
       autoDensity: true,
       preference: 'webgl',
@@ -213,7 +225,7 @@ export class SaffronParticleEngine {
     }
 
     this.root = new Container();
-    this.root.sortableChildren = true;
+    this.ContainerClass = Container;
     this.app.stage.addChild(this.root);
 
     await this.rebuildField(Sprite);
@@ -260,7 +272,31 @@ export class SaffronParticleEngine {
     }
     this.particles = [];
     this.grid.clear();
+    this.backgroundBuckets = [];
+    this.textBuckets = [];
+    this.backgroundLayer = null;
+    this.textLayer = null;
     this.root?.removeChildren();
+  }
+
+  /** Texture-batched layers — one WebGL batch per texture per layer (Pixi v8 batching). */
+  private initRenderLayers() {
+    if (!this.root || !this.ContainerClass) return;
+
+    const Container = this.ContainerClass;
+    this.backgroundLayer = new Container();
+    this.textLayer = new Container();
+    this.backgroundBuckets = this.textures.map(() => new Container());
+    this.textBuckets = this.textures.map(() => new Container());
+
+    for (const bucket of this.backgroundBuckets) {
+      this.backgroundLayer.addChild(bucket);
+    }
+    for (const bucket of this.textBuckets) {
+      this.textLayer.addChild(bucket);
+    }
+
+    this.root.addChild(this.backgroundLayer, this.textLayer);
   }
 
   private clientToLocal(clientX: number, clientY: number) {
@@ -283,11 +319,13 @@ export class SaffronParticleEngine {
     this.brushRadius = profile.brushRadius;
     this.shockwaveRadius = profile.shockwaveRadius;
     this.targetThreadSizePx = profile.targetThreadSizePx;
+    this.textTargetThreadSizePx = profile.textTargetThreadSizePx;
     this.textMapOptions = profile.textMapOptions;
     this.isMobileProfile = profile.isMobile;
+    this.backgroundParticleCount = profile.backgroundParticleCount;
+    this.maxTextParticles = profile.maxTextParticles;
     this.textParticleBudgetRatio = profile.textParticleBudgetRatio;
-    this.textHaloBackgroundRatio = profile.textHaloBackgroundRatio;
-    this.textHaloPaddingRatio = profile.textHaloPaddingRatio;
+    this.enableBlendFeather = profile.enableBlendFeather;
   }
 
   private particleCountForArea(area: number) {
@@ -300,11 +338,16 @@ export class SaffronParticleEngine {
     await this.rebuildField(Sprite);
   }
 
-  private threadScale(texture: import('pixi.js').Texture, depth: number) {
+  private threadScale(
+    texture: import('pixi.js').Texture,
+    depth: number,
+    layer: ParticleLayer = 'background',
+  ) {
     const maxDim = Math.max(texture.width, texture.height);
     const sizeJitter = 0.82 + Math.random() * 0.36;
     const depthBoost = 0.75 + depth * 0.45;
-    return (this.targetThreadSizePx / maxDim) * sizeJitter * depthBoost;
+    const targetSize = layer === 'text' ? this.textTargetThreadSizePx : this.targetThreadSizePx;
+    return (targetSize / maxDim) * sizeJitter * depthBoost;
   }
 
   private spawnParticleAt(
@@ -312,13 +355,16 @@ export class SaffronParticleEngine {
     x: number,
     y: number,
     rotation: number,
-    depthOverride?: number,
+    layer: ParticleLayer,
+    opts: { depth?: number; alpha?: number } = {},
   ) {
-    if (!this.root) return;
+    const buckets = layer === 'text' ? this.textBuckets : this.backgroundBuckets;
+    if (!buckets.length) return;
 
-    const texture = this.textures[Math.floor(Math.random() * this.textures.length)];
-    const depth = depthOverride ?? Math.random();
-    const scale = this.threadScale(texture, depth);
+    const textureIndex = Math.floor(Math.random() * this.textures.length);
+    const texture = this.textures[textureIndex]!;
+    const depth = opts.depth ?? Math.random();
+    const scale = this.threadScale(texture, depth, layer);
 
     const sprite = new Sprite(texture);
     sprite.anchor.set(0.5);
@@ -326,14 +372,14 @@ export class SaffronParticleEngine {
     sprite.y = y;
     sprite.rotation = rotation;
     sprite.scale.set(scale);
-    sprite.alpha = 0.82 + depth * 0.18;
+    sprite.alpha = opts.alpha ?? (0.82 + depth * 0.18);
     sprite.roundPixels = false;
-    sprite.zIndex = Math.floor(depth * 1000);
 
-    this.root.addChild(sprite);
+    buckets[textureIndex]!.addChild(sprite);
 
     const particle: Particle = {
       sprite,
+      textureIndex,
       homeX: x,
       homeY: y,
       x,
@@ -350,64 +396,80 @@ export class SaffronParticleEngine {
     this.addToGrid(idx, particle.gridKey);
   }
 
+  private spawnBackgroundField(Sprite: typeof import('pixi.js').Sprite, count: number) {
+    const points = evenBackgroundPoints(count, this.width, this.height);
+    for (const point of points) {
+      this.spawnParticleAt(
+        Sprite,
+        point.x,
+        point.y,
+        Math.random() * Math.PI * 2,
+        'background',
+      );
+    }
+  }
+
+  private spawnTextParticles(
+    Sprite: typeof import('pixi.js').Sprite,
+    points: TextSpawnPoint[],
+    depthMin = 0.62,
+    depthMax = 1,
+  ) {
+    for (const point of points) {
+      const depth = point.depth ?? (depthMin + Math.random() * (depthMax - depthMin));
+      const x = Math.min(this.width, Math.max(0, point.x));
+      const y = Math.min(this.height, Math.max(0, point.y));
+      this.spawnParticleAt(
+        Sprite,
+        x,
+        y,
+        point.rotation,
+        'text',
+        { depth, alpha: point.alpha },
+      );
+    }
+  }
+
   private async rebuildField(Sprite: typeof import('pixi.js').Sprite) {
     if (!this.app || !this.root) return;
 
     this.width = this.mountEl.clientWidth;
     this.height = this.mountEl.clientHeight;
     this.clearParticles();
-
-    const totalCount = this.particleCountForArea(this.width * this.height);
+    this.initRenderLayers();
 
     const textCandidates = await buildTextSpawnPoints(
       this.width,
       this.height,
       this.textMapOptions,
     );
+
+    if (this.isMobileProfile && this.backgroundParticleCount) {
+      this.spawnBackgroundField(Sprite, this.backgroundParticleCount);
+
+      const textCap = this.maxTextParticles ?? textCandidates.length;
+      const textPoints = textCandidates.length <= textCap
+        ? textCandidates
+        : fitTextPointsToBudget(textCandidates, textCap);
+
+      this.spawnTextParticles(Sprite, textPoints);
+
+      if (this.enableBlendFeather && textPoints.length > 0) {
+        const blendCount = Math.floor(textPoints.length * 0.38);
+        const blendPoints = buildTextBlendPoints(textPoints, blendCount);
+        this.spawnTextParticles(Sprite, blendPoints, 0.45, 0.68);
+      }
+
+      return;
+    }
+
+    const totalCount = this.particleCountForArea(this.width * this.height);
     const textBudget = Math.floor(totalCount * this.textParticleBudgetRatio);
     const textPoints = fitTextPointsToBudget(textCandidates, textBudget);
     const backgroundCount = Math.max(0, totalCount - textPoints.length);
 
-    for (const point of textPoints) {
-      const depth = 0.55 + Math.random() * 0.45;
-      this.spawnParticleAt(Sprite, point.x, point.y, point.rotation, depth);
-    }
-
-    if (this.isMobileProfile && this.textHaloBackgroundRatio > 0 && textCandidates.length > 0) {
-      const bounds = getTextBounds(
-        textCandidates,
-        this.width,
-        this.height,
-        this.textHaloPaddingRatio,
-      );
-      const haloCount = Math.floor(backgroundCount * this.textHaloBackgroundRatio);
-      const scatterCount = backgroundCount - haloCount;
-
-      for (let i = 0; i < haloCount; i++) {
-        const { x, y } = randomPointInTextHalo(bounds);
-        const clampedX = Math.min(this.width, Math.max(0, x));
-        const clampedY = Math.min(this.height, Math.max(0, y));
-        const rotation = Math.random() * Math.PI * 2;
-        this.spawnParticleAt(Sprite, clampedX, clampedY, rotation);
-      }
-
-      for (let i = 0; i < scatterCount; i++) {
-        const homeX = Math.random() * this.width;
-        const homeY = Math.random() * this.height;
-        const rotation = Math.random() * Math.PI * 2;
-        this.spawnParticleAt(Sprite, homeX, homeY, rotation);
-      }
-    } else {
-      for (let i = 0; i < backgroundCount; i++) {
-        const homeX = Math.random() * this.width;
-        const homeY = Math.random() * this.height;
-        const rotation = Math.random() * Math.PI * 2;
-        this.spawnParticleAt(Sprite, homeX, homeY, rotation);
-      }
-    }
-
-    this.root.sortableChildren = true;
-    this.root.sortChildren();
+    this.spawnBackgroundField(Sprite, backgroundCount);
+    this.spawnTextParticles(Sprite, textPoints);
   }
 
   private addToGrid(index: number, key: string) {

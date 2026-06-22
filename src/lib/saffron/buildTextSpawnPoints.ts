@@ -2,6 +2,9 @@ export interface TextSpawnPoint {
   x: number;
   y: number;
   rotation: number;
+  /** Optional overrides for blend-feather particles. */
+  alpha?: number;
+  depth?: number;
 }
 
 export interface TextMapOptions {
@@ -236,4 +239,58 @@ export function fitTextPointsToBudget(
 ): TextSpawnPoint[] {
   if (maxCount <= 0 || points.length === 0) return [];
   return subsamplePoints(points, Math.min(maxCount, points.length));
+}
+
+/** Stratified grid with jitter — fills the canvas evenly with no bare patches. */
+export function evenBackgroundPoints(
+  count: number,
+  width: number,
+  height: number,
+): Array<{ x: number; y: number }> {
+  if (count <= 0 || width <= 0 || height <= 0) return [];
+
+  const aspect = width / height;
+  const cols = Math.max(1, Math.round(Math.sqrt(count * aspect)));
+  const rows = Math.max(1, Math.ceil(count / cols));
+  const cellW = width / cols;
+  const cellH = height / rows;
+  const points: Array<{ x: number; y: number }> = [];
+
+  for (let row = 0; row < rows && points.length < count; row++) {
+    for (let col = 0; col < cols && points.length < count; col++) {
+      points.push({
+        x: col * cellW + Math.random() * cellW,
+        y: row * cellH + Math.random() * cellH,
+      });
+    }
+  }
+
+  return points;
+}
+
+/** Soft feather particles radiating from text strokes for a natural edge blend. */
+export function buildTextBlendPoints(
+  textPoints: TextSpawnPoint[],
+  count: number,
+  maxRadius = 14,
+): TextSpawnPoint[] {
+  if (textPoints.length === 0 || count <= 0) return [];
+
+  const blend: TextSpawnPoint[] = [];
+  for (let i = 0; i < count; i++) {
+    const source = textPoints[Math.floor(Math.random() * textPoints.length)]!;
+    const angle = Math.random() * Math.PI * 2;
+    const dist = 3 + Math.random() * maxRadius;
+    const falloff = 1 - dist / maxRadius;
+
+    blend.push({
+      x: source.x + Math.cos(angle) * dist,
+      y: source.y + Math.sin(angle) * dist,
+      rotation: source.rotation + (Math.random() - 0.5) * 0.8,
+      alpha: 0.72 + falloff * 0.18,
+      depth: 0.48 + falloff * 0.18,
+    });
+  }
+
+  return blend;
 }

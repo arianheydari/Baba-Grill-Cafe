@@ -8,14 +8,17 @@ export interface ViewportProfile {
   minParticles: number;
   maxParticles: number;
   particleDensity: number;
+  /** Fixed background count on mobile — overrides density-based calculation when set. */
+  backgroundParticleCount?: number;
+  maxTextParticles?: number;
   brushRadius: number;
   shockwaveRadius: number;
   targetThreadSizePx: number;
+  textTargetThreadSizePx: number;
   textParticleBudgetRatio: number;
-  /** Share of background particles placed in a plush halo around "Baba". */
   textHaloBackgroundRatio: number;
-  /** Extra padding around the text bbox, as a fraction of its width/height. */
   textHaloPaddingRatio: number;
+  enableBlendFeather: boolean;
   textMapOptions: TextMapOptions;
 }
 
@@ -26,6 +29,7 @@ const DESKTOP = {
   brushRadius: 60,
   shockwaveRadius: 190,
   targetThreadSizePx: 11,
+  textTargetThreadSizePx: 11,
   textMapOptions: {
     fontSizeRatio: 0.42,
     sampleStep: 3,
@@ -33,18 +37,22 @@ const DESKTOP = {
 } as const;
 
 const MOBILE = {
-  minParticles: 2200,
-  maxParticles: 2800,
-  /** Higher per-area density so the smaller field still feels full. */
+  /** Edge-to-edge background carpet — independent of text layer. */
+  backgroundParticleCount: 4800,
+  maxTextParticles: 2600,
+  minParticles: 4800,
+  maxParticles: 7800,
   particleDensity: 0.000038,
   brushRadius: 60 * 1.4,
   shockwaveRadius: 190 * 1.35,
-  targetThreadSizePx: 12,
-  textParticleBudgetRatio: 0.52,
-  textHaloBackgroundRatio: 0.62,
-  textHaloPaddingRatio: 0.65,
+  targetThreadSizePx: 10.5,
+  textTargetThreadSizePx: 12.5,
+  textParticleBudgetRatio: 1,
+  textHaloBackgroundRatio: 0,
+  textHaloPaddingRatio: 0,
+  enableBlendFeather: true,
   textMapOptions: {
-    sampleStep: 2,
+    sampleStep: 1,
   },
 } as const;
 
@@ -52,6 +60,7 @@ const DESKTOP_SPAWN = {
   textParticleBudgetRatio: 0.48,
   textHaloBackgroundRatio: 0,
   textHaloPaddingRatio: 0,
+  enableBlendFeather: false,
 } as const;
 
 export function isCoarsePointerDevice(): boolean {
@@ -86,12 +95,16 @@ export function getViewportProfile(width: number, height: number): ViewportProfi
     minParticles: MOBILE.minParticles,
     maxParticles: MOBILE.maxParticles,
     particleDensity: MOBILE.particleDensity,
+    backgroundParticleCount: MOBILE.backgroundParticleCount,
+    maxTextParticles: MOBILE.maxTextParticles,
     brushRadius: MOBILE.brushRadius,
     shockwaveRadius: MOBILE.shockwaveRadius,
     targetThreadSizePx: MOBILE.targetThreadSizePx,
+    textTargetThreadSizePx: MOBILE.textTargetThreadSizePx,
     textParticleBudgetRatio: MOBILE.textParticleBudgetRatio,
     textHaloBackgroundRatio: MOBILE.textHaloBackgroundRatio,
     textHaloPaddingRatio: MOBILE.textHaloPaddingRatio,
+    enableBlendFeather: MOBILE.enableBlendFeather,
     textMapOptions: {
       ...MOBILE.textMapOptions,
       fontSizeRatio: isPortrait ? 0.26 : 0.32,
