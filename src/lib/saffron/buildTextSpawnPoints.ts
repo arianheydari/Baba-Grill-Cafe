@@ -148,6 +148,87 @@ export async function buildTextSpawnPoints(
   return points;
 }
 
+export interface TextBounds {
+  minX: number;
+  minY: number;
+  maxX: number;
+  maxY: number;
+  cx: number;
+  cy: number;
+  width: number;
+  height: number;
+}
+
+/** Bounding box of text spawn points, expanded by padding for halo placement. */
+export function getTextBounds(
+  points: TextSpawnPoint[],
+  viewportWidth: number,
+  viewportHeight: number,
+  paddingRatio: number,
+): TextBounds {
+  if (points.length === 0) {
+    const cx = viewportWidth / 2;
+    const cy = viewportHeight / 2;
+    const padX = viewportWidth * 0.22;
+    const padY = viewportHeight * 0.12;
+    return {
+      minX: cx - padX,
+      minY: cy - padY,
+      maxX: cx + padX,
+      maxY: cy + padY,
+      cx,
+      cy,
+      width: padX * 2,
+      height: padY * 2,
+    };
+  }
+
+  let minX = Infinity;
+  let minY = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+
+  for (const point of points) {
+    minX = Math.min(minX, point.x);
+    minY = Math.min(minY, point.y);
+    maxX = Math.max(maxX, point.x);
+    maxY = Math.max(maxY, point.y);
+  }
+
+  const width = maxX - minX;
+  const height = maxY - minY;
+  const padX = width * paddingRatio;
+  const padY = height * paddingRatio;
+
+  minX = Math.max(0, minX - padX);
+  minY = Math.max(0, minY - padY);
+  maxX = Math.min(viewportWidth, maxX + padX);
+  maxY = Math.min(viewportHeight, maxY + padY);
+
+  return {
+    minX,
+    minY,
+    maxX,
+    maxY,
+    cx: (minX + maxX) / 2,
+    cy: (minY + maxY) / 2,
+    width: maxX - minX,
+    height: maxY - minY,
+  };
+}
+
+/** Bias placement toward the halo center for a plush pile around the wordmark. */
+export function randomPointInTextHalo(bounds: TextBounds): { x: number; y: number } {
+  const bias = 0.42;
+  const edgeX = bounds.minX + Math.random() * bounds.width;
+  const edgeY = bounds.minY + Math.random() * bounds.height;
+
+  return {
+    x: edgeX * (1 - bias) + bounds.cx * bias + (Math.random() - 0.5) * 6,
+    y: edgeY * (1 - bias) + bounds.cy * bias + (Math.random() - 0.5) * 6,
+  };
+}
+
 /** Evenly reduce a point list to fit a particle budget. */
 export function fitTextPointsToBudget(
   points: TextSpawnPoint[],

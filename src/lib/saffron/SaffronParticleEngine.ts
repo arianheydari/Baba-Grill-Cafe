@@ -1,4 +1,10 @@
-import { buildTextSpawnPoints, fitTextPointsToBudget, type TextMapOptions } from './buildTextSpawnPoints';
+import {
+  buildTextSpawnPoints,
+  fitTextPointsToBudget,
+  getTextBounds,
+  randomPointInTextHalo,
+  type TextMapOptions,
+} from './buildTextSpawnPoints';
 import { SAFFRON_THREAD_TEXTURES } from './threadTextures';
 import { getCappedDevicePixelRatio, getViewportProfile } from './viewportProfile';
 
@@ -45,7 +51,7 @@ const DEFAULTS = {
   targetThreadSizePx: 11,
   velocityEpsilon: 0.004,
   spinEpsilon: 0.0004,
-  /** Up to this fraction of the particle budget forms the "Baba" text layer. */
+  /** Up to this fraction of the particle budget forms the "Baba" text layer (desktop default). */
   textParticleBudgetRatio: 0.48,
 } as const;
 
@@ -82,6 +88,10 @@ export class SaffronParticleEngine {
   private targetThreadSizePx: number;
   private interactive: boolean;
   private textMapOptions: TextMapOptions = {};
+  private isMobileProfile = false;
+  private textParticleBudgetRatio: number = DEFAULTS.textParticleBudgetRatio;
+  private textHaloBackgroundRatio = 0;
+  private textHaloPaddingRatio = 0;
   private lastPointerX = -9999;
   private lastPointerY = -9999;
   private reducedMotion = false;
@@ -274,6 +284,10 @@ export class SaffronParticleEngine {
     this.shockwaveRadius = profile.shockwaveRadius;
     this.targetThreadSizePx = profile.targetThreadSizePx;
     this.textMapOptions = profile.textMapOptions;
+    this.isMobileProfile = profile.isMobile;
+    this.textParticleBudgetRatio = profile.textParticleBudgetRatio;
+    this.textHaloBackgroundRatio = profile.textHaloBackgroundRatio;
+    this.textHaloPaddingRatio = profile.textHaloPaddingRatio;
   }
 
   private particleCountForArea(area: number) {
@@ -350,7 +364,7 @@ export class SaffronParticleEngine {
       this.height,
       this.textMapOptions,
     );
-    const textBudget = Math.floor(totalCount * DEFAULTS.textParticleBudgetRatio);
+    const textBudget = Math.floor(totalCount * this.textParticleBudgetRatio);
     const textPoints = fitTextPointsToBudget(textCandidates, textBudget);
     const backgroundCount = Math.max(0, totalCount - textPoints.length);
 
@@ -359,11 +373,37 @@ export class SaffronParticleEngine {
       this.spawnParticleAt(Sprite, point.x, point.y, point.rotation, depth);
     }
 
-    for (let i = 0; i < backgroundCount; i++) {
-      const homeX = Math.random() * this.width;
-      const homeY = Math.random() * this.height;
-      const rotation = Math.random() * Math.PI * 2;
-      this.spawnParticleAt(Sprite, homeX, homeY, rotation);
+    if (this.isMobileProfile && this.textHaloBackgroundRatio > 0 && textCandidates.length > 0) {
+      const bounds = getTextBounds(
+        textCandidates,
+        this.width,
+        this.height,
+        this.textHaloPaddingRatio,
+      );
+      const haloCount = Math.floor(backgroundCount * this.textHaloBackgroundRatio);
+      const scatterCount = backgroundCount - haloCount;
+
+      for (let i = 0; i < haloCount; i++) {
+        const { x, y } = randomPointInTextHalo(bounds);
+        const clampedX = Math.min(this.width, Math.max(0, x));
+        const clampedY = Math.min(this.height, Math.max(0, y));
+        const rotation = Math.random() * Math.PI * 2;
+        this.spawnParticleAt(Sprite, clampedX, clampedY, rotation);
+      }
+
+      for (let i = 0; i < scatterCount; i++) {
+        const homeX = Math.random() * this.width;
+        const homeY = Math.random() * this.height;
+        const rotation = Math.random() * Math.PI * 2;
+        this.spawnParticleAt(Sprite, homeX, homeY, rotation);
+      }
+    } else {
+      for (let i = 0; i < backgroundCount; i++) {
+        const homeX = Math.random() * this.width;
+        const homeY = Math.random() * this.height;
+        const rotation = Math.random() * Math.PI * 2;
+        this.spawnParticleAt(Sprite, homeX, homeY, rotation);
+      }
     }
 
     this.root.sortableChildren = true;

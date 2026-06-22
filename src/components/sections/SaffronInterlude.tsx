@@ -21,19 +21,19 @@ export default function SaffronInterlude() {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, margin: '-80px' }}
         transition={{ duration: 0.8, ease: 'easeOut' }}
-        className="pointer-events-none relative z-10 flex h-full flex-col items-center justify-end px-6 pb-14 text-center md:pb-20"
+        className="pointer-events-none relative z-10 flex h-full flex-col items-center justify-end px-6 pb-12 text-center md:pb-20"
       >
         <p
           dir="rtl"
           lang="fa"
-          className="font-nastaliq text-2xl text-baba-gold md:text-3xl"
+          className="font-nastaliq text-3xl leading-relaxed text-baba-gold md:text-3xl"
         >
           رشته‌های زعفران
         </p>
-        <h2 className="mt-3 font-cormorant text-3xl font-light tracking-wide text-baba-cream md:text-4xl">
+        <h2 className="mt-3 hidden font-cormorant text-3xl font-light tracking-wide text-baba-cream md:block md:text-4xl">
           Trace the Threads
         </h2>
-        <p className="mt-3 max-w-md font-inter text-sm text-baba-cream/70 md:text-base">
+        <p className="mt-3 hidden max-w-md font-inter text-sm text-baba-cream/70 md:block md:text-base">
           Drag through the field — each stroke parts the saffron and leaves a
           lasting path beneath.
         </p>

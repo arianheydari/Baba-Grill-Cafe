@@ -11,6 +11,11 @@ export interface ViewportProfile {
   brushRadius: number;
   shockwaveRadius: number;
   targetThreadSizePx: number;
+  textParticleBudgetRatio: number;
+  /** Share of background particles placed in a plush halo around "Baba". */
+  textHaloBackgroundRatio: number;
+  /** Extra padding around the text bbox, as a fraction of its width/height. */
+  textHaloPaddingRatio: number;
   textMapOptions: TextMapOptions;
 }
 
@@ -28,16 +33,25 @@ const DESKTOP = {
 } as const;
 
 const MOBILE = {
-  minParticles: 1400,
-  maxParticles: 2000,
+  minParticles: 2200,
+  maxParticles: 2800,
   /** Higher per-area density so the smaller field still feels full. */
-  particleDensity: 0.000032,
+  particleDensity: 0.000038,
   brushRadius: 60 * 1.4,
   shockwaveRadius: 190 * 1.35,
   targetThreadSizePx: 12,
+  textParticleBudgetRatio: 0.52,
+  textHaloBackgroundRatio: 0.62,
+  textHaloPaddingRatio: 0.65,
   textMapOptions: {
-    sampleStep: 3,
+    sampleStep: 2,
   },
+} as const;
+
+const DESKTOP_SPAWN = {
+  textParticleBudgetRatio: 0.48,
+  textHaloBackgroundRatio: 0,
+  textHaloPaddingRatio: 0,
 } as const;
 
 export function isCoarsePointerDevice(): boolean {
@@ -62,6 +76,7 @@ export function getViewportProfile(width: number, height: number): ViewportProfi
     return {
       isMobile: false,
       ...DESKTOP,
+      ...DESKTOP_SPAWN,
       textMapOptions: { ...DESKTOP.textMapOptions },
     };
   }
@@ -74,6 +89,9 @@ export function getViewportProfile(width: number, height: number): ViewportProfi
     brushRadius: MOBILE.brushRadius,
     shockwaveRadius: MOBILE.shockwaveRadius,
     targetThreadSizePx: MOBILE.targetThreadSizePx,
+    textParticleBudgetRatio: MOBILE.textParticleBudgetRatio,
+    textHaloBackgroundRatio: MOBILE.textHaloBackgroundRatio,
+    textHaloPaddingRatio: MOBILE.textHaloPaddingRatio,
     textMapOptions: {
       ...MOBILE.textMapOptions,
       fontSizeRatio: isPortrait ? 0.26 : 0.32,
