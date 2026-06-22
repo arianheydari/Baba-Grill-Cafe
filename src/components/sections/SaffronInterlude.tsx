@@ -1,31 +1,43 @@
 'use client';
 
+import { motion } from 'framer-motion';
 import SaffronThreads from '@/components/SaffronThreads';
+import PersianPattern from '@/components/ui/PersianPattern';
 
-/**
- * Atmospheric saffron-thread canvas between Our Story and Explore Our Menu.
- * Move the cursor or tap to interact.
- */
 export default function SaffronInterlude() {
   return (
     <section
-      className="relative min-h-[36vh] min-h-[36dvh] overflow-hidden bg-baba-black md:min-h-[44vh] md:min-h-[44dvh]"
-      aria-label="Saffron accent"
+      className="relative h-[min(100dvh,920px)] min-h-[560px] w-full overflow-hidden bg-baba-burgundy"
+      aria-label="Interactive saffron threads"
     >
-      <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-20 bg-gradient-to-b from-baba-charcoal to-transparent" />
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-20 bg-gradient-to-t from-baba-black to-transparent" />
+      <PersianPattern variant="emboss" opacity={0.14} size={72} />
 
-      <SaffronThreads className="opacity-90" />
+      <SaffronThreads />
 
-      <div className="pointer-events-none relative z-20 flex min-h-[36vh] min-h-[36dvh] items-center justify-center md:min-h-[44vh] md:min-h-[44dvh]">
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-baba-black/35 via-transparent to-baba-black/45" />
+
+      <motion.div
+        initial={{ opacity: 0, y: 16 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: '-80px' }}
+        transition={{ duration: 0.8, ease: 'easeOut' }}
+        className="pointer-events-none relative z-10 flex h-full flex-col items-center justify-end px-6 pb-14 text-center md:pb-20"
+      >
         <p
           dir="rtl"
           lang="fa"
-          className="select-none font-nastaliq text-3xl text-baba-gold/30 md:text-5xl"
+          className="font-nastaliq text-2xl text-baba-gold md:text-3xl"
         >
-          زعفران
+          رشته‌های زعفران
         </p>
-      </div>
+        <h2 className="mt-3 font-cormorant text-3xl font-light tracking-wide text-baba-cream md:text-4xl">
+          Trace the Threads
+        </h2>
+        <p className="mt-3 max-w-md font-inter text-sm text-baba-cream/70 md:text-base">
+          Drag through the field — each stroke parts the saffron and leaves a
+          lasting path beneath.
+        </p>
+      </motion.div>
     </section>
   );
 }

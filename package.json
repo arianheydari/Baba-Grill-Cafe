@@ -6,12 +6,14 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "extract:saffron": "node scripts/extract-saffron-threads.mjs"
   },
   "dependencies": {
     "framer-motion": "^11.3.8",
     "lucide-react": "^0.417.0",
     "next": "^14.2.35",
+    "pixi.js": "^8.19.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },
@@ -21,6 +23,7 @@
     "@types/react-dom": "^18.3.0",
     "autoprefixer": "^10.4.19",
     "postcss": "^8.4.40",
+    "sharp": "^0.35.2",
     "tailwindcss": "^3.4.7",
     "typescript": "^5.5.4"
   }

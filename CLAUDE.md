@@ -30,7 +30,7 @@ Global booking state is managed by `BookingContext` (`src/lib/context/BookingCon
 
 ### Homepage sections (in order)
 
-`Hero` → `AboutTeaser` → `SaffronInterlude` → `MenuGrillSection` → `FeaturedDishes` → `GalleryStrip` → `Testimonials` → `HoursLocation`
+`Hero` → `AboutTeaser` → `MenuGrillSection` → `FeaturedDishes` → `GalleryStrip` → `Testimonials` → `HoursLocation`
 
 `MenuGrillSection` contains `MenuExplorerPanel` — a 2D interactive category browser with keyboard-navigable tabs (roving `tabindex`). It renders teaser items via `getTeaserItems` (`src/lib/menu/getTeaserItems.ts`), which respects `featuredItemIds` or falls back to the first 4 items. Category links deep-link to `/menu#category-id`.
 

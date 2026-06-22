@@ -1,20 +1,34 @@
+const PATTERN_STROKES = {
+  gold: '#C4973A',
+  emboss: '#5A1830',
+} as const;
+
+export type PersianPatternVariant = keyof typeof PATTERN_STROKES;
+
 interface PersianPatternProps {
   className?: string;
   opacity?: number;
   /** Tile size in px. */
   size?: number;
+  /** `gold` — default site overlay; `emboss` — same-hue burgundy for saffron interlude. */
+  variant?: PersianPatternVariant;
+  /** Overrides variant stroke when set. */
+  strokeColor?: string;
 }
 
 /**
  * Seamless tiling geometric 8-pointed star / arabesque pattern,
- * rendered as an SVG <pattern> overlay. Color is baba-gold.
+ * rendered as an SVG <pattern> overlay.
  */
 export default function PersianPattern({
   className = '',
   opacity = 0.06,
   size = 80,
+  variant = 'gold',
+  strokeColor,
 }: PersianPatternProps) {
-  const patternId = `persian-star-${size}`;
+  const stroke = strokeColor ?? PATTERN_STROKES[variant];
+  const patternId = `persian-star-${variant}-${size}`;
   return (
     <svg
       aria-hidden="true"
@@ -32,7 +46,7 @@ export default function PersianPattern({
         >
           <g
             fill="none"
-            stroke="#C4973A"
+            stroke={stroke}
             strokeWidth="1"
             shapeRendering="geometricPrecision"
           >
