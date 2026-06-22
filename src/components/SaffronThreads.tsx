@@ -35,7 +35,7 @@ export default function SaffronThreads({
   return (
     <div
       ref={mountRef}
-      className={`absolute inset-0 ${interactive ? 'cursor-crosshair' : ''} ${className}`}
+      className={`absolute inset-0 touch-none overscroll-none ${interactive ? 'cursor-crosshair' : ''} ${className}`}
       aria-hidden="true"
     />
   );
