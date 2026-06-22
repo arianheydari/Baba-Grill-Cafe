@@ -1,6 +1,7 @@
 import Hero from '@/components/sections/Hero';
-import MenuHeroSection from '@/components/sections/MenuHeroSection';
+import MenuGrillSection from '@/components/sections/MenuGrillSection';
 import AboutTeaser from '@/components/sections/AboutTeaser';
+import SaffronInterlude from '@/components/sections/SaffronInterlude';
 import FeaturedDishes from '@/components/sections/FeaturedDishes';
 import GalleryStrip from '@/components/sections/GalleryStrip';
 import Testimonials from '@/components/sections/Testimonials';
@@ -12,9 +13,9 @@ export default function Home() {
     <>
       <Hero />
       <SectionDivider />
-      <MenuHeroSection />
-      <SectionDivider />
       <AboutTeaser />
+      <SaffronInterlude />
+      <MenuGrillSection />
       <SectionDivider />
       <FeaturedDishes />
       <GalleryStrip />
