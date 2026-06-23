@@ -34,10 +34,12 @@ const VISIBLE = {
   filter: 'blur(0px)',
 };
 
-/** Focus a row vertically inside the pinned viewport */
+/** Focus a row inside the pinned viewport — mobile sits higher so the SVG path stays visible */
 function getRowFocusY(row: HTMLElement, viewportH: number) {
+  const isMobile = window.matchMedia('(max-width: 767px)').matches;
+  const focusRatio = isMobile ? 0.36 : 0.5;
   const rowCenter = row.offsetTop + row.offsetHeight / 2;
-  return viewportH * 0.5 - rowCenter;
+  return viewportH * focusRatio - rowCenter;
 }
 
 function StoryPairRow({
@@ -53,77 +55,85 @@ function StoryPairRow({
   return (
     <article
       data-story-row={pair.id}
-      className={`${STORY_ROW_MIN_H} flex flex-col items-center justify-center gap-8 px-5 py-10 md:gap-14 md:px-10 md:py-12 ${
+      className={`${STORY_ROW_MIN_H} flex flex-col items-center justify-center px-4 py-6 md:gap-14 md:px-10 md:py-12 ${
         imageFirst ? 'md:flex-row' : 'md:flex-row-reverse'
       }`}
     >
+      {/* Mobile: image + text stay grouped; desktop: alternating zig-zag */}
       <div
-        data-story-pic={pair.id}
-        className="flex w-full shrink-0 justify-center md:w-[42%]"
+        className={`flex w-full max-w-[min(100%,22rem)] flex-col items-center gap-3 md:max-w-none md:gap-14 ${
+          imageFirst ? 'md:flex-row' : 'md:flex-row-reverse'
+        }`}
       >
         <div
-          className="story-reveal-card relative w-full overflow-hidden rounded-sm shadow-[0_24px_60px_rgba(0,0,0,0.5)] ring-1 ring-baba-gold/20"
-          style={{
-            maxWidth: image.maxWidth,
-            aspectRatio: image.aspectRatio,
-            transform: image.rotate ? `rotate(${image.rotate})` : undefined,
-          }}
+          data-story-pic={pair.id}
+          className="flex w-full shrink-0 justify-center md:w-[42%]"
         >
-          <Image
-            src={image.src}
-            alt={image.alt}
-            fill
-            priority={priority}
-            loading={priority ? undefined : 'lazy'}
-            sizes="(max-width: 768px) 88vw, 42vw"
-            className="object-cover"
-          />
+          <div
+            className="story-reveal-card relative w-[46vw] overflow-hidden rounded-sm shadow-[0_16px_40px_rgba(0,0,0,0.45)] ring-1 ring-baba-gold/20 md:w-full md:max-w-[var(--story-img-max-desktop)] md:shadow-[0_24px_60px_rgba(0,0,0,0.5)]"
+            style={{
+              maxWidth: image.mobileMaxWidth,
+              aspectRatio: image.aspectRatio,
+              transform: image.rotate ? `rotate(${image.rotate})` : undefined,
+              ['--story-img-max-desktop' as string]: image.maxWidth,
+            }}
+          >
+            <Image
+              src={image.src}
+              alt={image.alt}
+              fill
+              priority={priority}
+              loading={priority ? undefined : 'lazy'}
+              sizes="(max-width: 767px) 46vw, 42vw"
+              className="object-cover"
+            />
+          </div>
         </div>
-      </div>
 
-      <div
-        data-story-text={pair.id}
-        className="w-full md:w-[45%]"
-      >
-        <div className="story-reveal-card rounded-sm bg-baba-black/55 px-5 py-4 backdrop-blur-sm md:px-6 md:py-5">
-          {pair.id === 1 && (
-            <p className="font-cormorant text-lg italic leading-relaxed text-baba-cream md:text-xl md:leading-relaxed">
-              The word{' '}
-              <span className="text-baba-gold not-italic">Baba</span> means
-              father—a symbol of family, tradition, and generosity. Inspired by
-              the warmth of Persian hospitality, Baba was created to bring
-              people together over great food and memorable experiences.
-            </p>
-          )}
-
-          {pair.id === 2 && (
-            <p className="font-inter text-base leading-7 text-baba-cream/85 md:text-lg">
-              {STORY_COPY.beatB}
-            </p>
-          )}
-
-          {pair.id === 3 && (
-            <>
-              <p className="border-t border-baba-gold/20 pt-4 font-cormorant text-xl italic leading-relaxed text-baba-gold-light md:text-2xl">
-                {STORY_COPY.beatC}
+        <div
+          data-story-text={pair.id}
+          className="w-full md:w-[45%]"
+        >
+          <div className="story-reveal-card rounded-sm bg-baba-black/55 px-4 py-3 backdrop-blur-sm md:px-6 md:py-5">
+            {pair.id === 1 && (
+              <p className="font-cormorant text-base italic leading-relaxed text-baba-cream md:text-xl md:leading-relaxed">
+                The word{' '}
+                <span className="text-baba-gold not-italic">Baba</span> means
+                father—a symbol of family, tradition, and generosity. Inspired
+                by the warmth of Persian hospitality, Baba was created to bring
+                people together over great food and memorable experiences.
               </p>
-              <div data-story-cta className="mt-6">
-                <Link
-                  href={STORY_COPY.ctaHref}
-                  className="group inline-flex items-center gap-2 rounded-sm font-inter text-sm uppercase tracking-widest text-baba-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-baba-gold"
-                >
-                  <span className="relative">
-                    {STORY_COPY.ctaLabel}
-                    <span className="absolute -bottom-1 left-0 h-px w-0 bg-baba-gold transition-all duration-300 group-hover:w-full" />
-                  </span>
-                  <ArrowRight
-                    size={16}
-                    className="transition-transform duration-300 group-hover:translate-x-1"
-                  />
-                </Link>
-              </div>
-            </>
-          )}
+            )}
+
+            {pair.id === 2 && (
+              <p className="font-inter text-sm leading-6 text-baba-cream/85 md:text-lg md:leading-7">
+                {STORY_COPY.beatB}
+              </p>
+            )}
+
+            {pair.id === 3 && (
+              <>
+                <p className="border-t border-baba-gold/20 pt-3 font-cormorant text-lg italic leading-relaxed text-baba-gold-light md:pt-4 md:text-2xl">
+                  {STORY_COPY.beatC}
+                </p>
+                <div data-story-cta className="mt-4 md:mt-6">
+                  <Link
+                    href={STORY_COPY.ctaHref}
+                    className="group inline-flex items-center gap-2 rounded-sm font-inter text-xs uppercase tracking-widest text-baba-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-baba-gold md:text-sm"
+                  >
+                    <span className="relative">
+                      {STORY_COPY.ctaLabel}
+                      <span className="absolute -bottom-1 left-0 h-px w-0 bg-baba-gold transition-all duration-300 group-hover:w-full" />
+                    </span>
+                    <ArrowRight
+                      size={16}
+                      className="transition-transform duration-300 group-hover:translate-x-1"
+                    />
+                  </Link>
+                </div>
+              </>
+            )}
+          </div>
         </div>
       </div>
     </article>
@@ -347,7 +357,7 @@ export default function OurStoryJourney() {
           <div className="relative z-20 flex flex-col">
             <header
               data-story-intro
-              className="flex min-h-[30vh] flex-col items-center justify-center px-6 text-center md:min-h-[35vh]"
+              className="flex min-h-[22vh] flex-col items-center justify-center px-6 text-center md:min-h-[35vh]"
             >
               <p
                 dir="rtl"

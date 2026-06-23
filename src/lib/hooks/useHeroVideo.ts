@@ -8,18 +8,17 @@ export const HERO_POSTER_SRC = '/hero-poster.webp';
 function shouldUseVideo() {
   if (typeof window === 'undefined') return true;
   const motionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const mobileMq = window.matchMedia('(max-width: 767px)');
   const saveData =
     'connection' in navigator &&
     (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
       ?.saveData === true;
-  return !motionMq.matches && !mobileMq.matches && !saveData;
+  return !motionMq.matches && !saveData;
 }
 
 /**
  * Keeps the hero background video on its own compositor layer and recovers
- * from stalls / tab switches so playback stays smooth.
- * Skips video on mobile, reduced-motion, and save-data connections.
+ * from stalls / tab switches so playback stays smooth on desktop and mobile.
+ * Skips video only for reduced-motion and save-data connections.
  */
 export function useHeroVideo() {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -29,14 +28,9 @@ export function useHeroVideo() {
   useEffect(() => {
     setUseVideo(shouldUseVideo());
     const motionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const mobileMq = window.matchMedia('(max-width: 767px)');
     const onPrefChange = () => setUseVideo(shouldUseVideo());
     motionMq.addEventListener('change', onPrefChange);
-    mobileMq.addEventListener('change', onPrefChange);
-    return () => {
-      motionMq.removeEventListener('change', onPrefChange);
-      mobileMq.removeEventListener('change', onPrefChange);
-    };
+    return () => motionMq.removeEventListener('change', onPrefChange);
   }, []);
 
   useEffect(() => {
@@ -55,6 +49,9 @@ export function useHeroVideo() {
         video.pause();
         return;
       }
+      if (video.ended || video.currentTime >= (video.duration || 0) - 0.05) {
+        video.currentTime = 0;
+      }
       void video.play().catch(() => {});
     };
 
@@ -68,14 +65,24 @@ export function useHeroVideo() {
     const fallbackReady = window.setTimeout(markReady, 900);
 
     const onWaiting = () => play();
+    const onEnded = () => play();
+    const onStalled = () => play();
 
     const onVisibility = () => {
       if (!document.hidden) play();
     };
 
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) play();
+    };
+
     video.addEventListener('canplaythrough', onCanPlay);
+    video.addEventListener('loadeddata', play);
     video.addEventListener('waiting', onWaiting);
+    video.addEventListener('ended', onEnded);
+    video.addEventListener('stalled', onStalled);
     document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('pageshow', onPageShow);
     motionMq.addEventListener('change', play);
 
     if (video.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA) {
@@ -86,8 +93,12 @@ export function useHeroVideo() {
     return () => {
       window.clearTimeout(fallbackReady);
       video.removeEventListener('canplaythrough', onCanPlay);
+      video.removeEventListener('loadeddata', play);
       video.removeEventListener('waiting', onWaiting);
+      video.removeEventListener('ended', onEnded);
+      video.removeEventListener('stalled', onStalled);
       document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('pageshow', onPageShow);
       motionMq.removeEventListener('change', play);
     };
   }, [useVideo]);

@@ -1,8 +1,8 @@
 /** Scroll distance while the section is pinned (GSAP ScrollTrigger `end`) */
 export const PIN_SCROLL_END = '+=300%';
 
-/** Minimum height per content-pair row */
-export const STORY_ROW_MIN_H = 'min-h-[80vh]';
+/** Minimum height per content-pair row (shorter on mobile to expose the golden path) */
+export const STORY_ROW_MIN_H = 'min-h-[58vh] md:min-h-[80vh]';
 
 export const STORY_COPY = {
   eyebrow: 'داستان ما',
@@ -21,6 +21,8 @@ export type StoryPairImage = {
   alt: string;
   aspectRatio: string;
   maxWidth: string;
+  /** Mobile-only cap — keeps images small so the golden path stays visible */
+  mobileMaxWidth: string;
   rotate?: string;
 };
 
@@ -39,6 +41,7 @@ export const STORY_PAIRS: StoryPair[] = [
       alt: 'Baba bar with craft beer taps and spirits',
       aspectRatio: '3 / 4',
       maxWidth: '340px',
+      mobileMaxWidth: '11.5rem',
       rotate: '-2deg',
     },
   },
@@ -50,6 +53,7 @@ export const STORY_PAIRS: StoryPair[] = [
       alt: 'Specialty coffee beans and syrups on display',
       aspectRatio: '4 / 3',
       maxWidth: '380px',
+      mobileMaxWidth: '11rem',
       rotate: '1.5deg',
     },
   },
@@ -61,6 +65,7 @@ export const STORY_PAIRS: StoryPair[] = [
       alt: 'Persian gold calligraphy wall art in the restaurant',
       aspectRatio: '5 / 4',
       maxWidth: '360px',
+      mobileMaxWidth: '11.25rem',
       rotate: '-1.5deg',
     },
   },

@@ -120,7 +120,7 @@ export default function Hero() {
           muted
           loop
           playsInline
-          preload="metadata"
+          preload="auto"
           poster={HERO_POSTER_SRC}
           disablePictureInPicture
           disableRemotePlayback
