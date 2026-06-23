@@ -1,10 +1,10 @@
 import { contactInfo, hours, type HoursRow } from '@/lib/data/hours';
 import { OG_IMAGE, SITE_NAME, SITE_URL } from './site';
 
-/** Chorlton-cum-Hardy — 579 Barlow Moor Rd */
+/** Chorlton-cum-Hardy — Baba Restaurant on Google Maps */
 const GEO = {
-  latitude: 53.4422,
-  longitude: -2.2764,
+  latitude: 53.4419955,
+  longitude: -2.2770233,
 } as const;
 
 const DAY_MAP: Record<number, string> = {

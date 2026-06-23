@@ -22,10 +22,6 @@ const FeaturedDishes = dynamic(
   () => import('@/components/sections/FeaturedDishes'),
 );
 
-const GalleryStrip = dynamic(
-  () => import('@/components/sections/GalleryStrip'),
-);
-
 const Testimonials = dynamic(
   () => import('@/components/sections/Testimonials'),
 );
@@ -43,7 +39,6 @@ export default function Home() {
       <SaffronInterlude />
       <SectionDivider />
       <FeaturedDishes />
-      <GalleryStrip />
       <SectionDivider />
       <Testimonials />
       <SectionDivider />

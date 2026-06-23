@@ -5,6 +5,7 @@ import { Star } from 'lucide-react';
 import PersianPattern from '@/components/ui/PersianPattern';
 import SectionHeader from '@/components/ui/SectionHeader';
 import StaggerContainer, { staggerItem } from '@/components/ui/StaggerContainer';
+import { contactInfo } from '@/lib/data/hours';
 import { testimonials } from '@/lib/data/testimonials';
 
 export default function Testimonials() {
@@ -17,7 +18,7 @@ export default function Testimonials() {
           title="What Our Guests Say"
         />
 
-        <StaggerContainer className="mt-14 grid gap-6 md:grid-cols-3">
+        <StaggerContainer className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {testimonials.map((t) => (
             <motion.figure
               key={t.id}
@@ -50,6 +51,25 @@ export default function Testimonials() {
             </motion.figure>
           ))}
         </StaggerContainer>
+
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: '-50px' }}
+          transition={{ duration: 0.6, ease: 'easeOut', delay: 0.2 }}
+          className="mt-12 flex justify-center"
+        >
+          <motion.a
+            href={contactInfo.mapsUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            whileHover={{ scale: 1.04 }}
+            whileTap={{ scale: 0.98 }}
+            className="inline-flex min-h-[44px] items-center justify-center border border-baba-cream/30 px-8 py-3 font-cormorant text-lg italic tracking-wide text-baba-cream transition-colors duration-300 hover:border-baba-gold hover:bg-baba-gold hover:text-baba-black focus:outline-none focus-visible:ring-2 focus-visible:ring-baba-gold-light"
+          >
+            See all reviews on Google
+          </motion.a>
+        </motion.div>
       </div>
     </section>
   );

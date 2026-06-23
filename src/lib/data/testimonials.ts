@@ -8,26 +8,34 @@ export interface Testimonial {
 
 export const testimonials: Testimonial[] = [
   {
-    id: 'sarah-m',
+    id: 'foad-seyedi',
     quote:
-      'Baba has completely changed how I think about Persian food. The Koobideh was unlike anything I’ve had outside of Tehran. A genuine gem in Manchester.',
-    name: 'Sarah M.',
+      'An exceptional dining experience. Impeccable service, outstanding food, and a warm, inviting atmosphere. Every dish was beautifully crafted and bursting with flavour. Baba Restaurant is a fantastic addition to Chorlton and is highly recommended.',
+    name: 'Foad Seyedi',
     label: 'Google Review',
     rating: 5,
   },
   {
-    id: 'james-t',
+    id: 'aruna',
     quote:
-      'The atmosphere is moody and beautiful, the food is extraordinary. Ghormeh Sabzi that actually tastes like my grandmother made it. We’ll be back every month.',
-    name: 'James T.',
-    label: 'TripAdvisor',
+      'Delicious, well-presented dessert with fresh fruit. Incredibly friendly and efficient staff and a wonderful atmosphere.',
+    name: 'Aruna',
+    label: 'Google Review',
     rating: 5,
   },
   {
-    id: 'priya-k',
+    id: 'pouyan-nikkhah',
     quote:
-      'Took clients here for dinner and it was a brilliant choice. The saffron chicken is exceptional and the service is warm and attentive. Highly recommend.',
-    name: 'Priya K.',
+      'Food is immaculate. The drinks are the cherry on top. Definitely recommend.',
+    name: 'Pouyan Nikkhah',
+    label: 'Google Review',
+    rating: 5,
+  },
+  {
+    id: 'fatemeh',
+    quote:
+      'I had an amazing experience at this restaurant — the food was absolutely delicious, the service was excellent, and the atmosphere was warm and welcoming.',
+    name: 'Fatemeh',
     label: 'Google Review',
     rating: 5,
   },
