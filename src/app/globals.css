@@ -57,29 +57,15 @@ body {
   backface-visibility: hidden;
 }
 
-/* Our Story — cinematic reveal (IntersectionObserver toggles .is-visible) */
-.our-story-reveal {
+/* Our Story — scroll-synced beats use GSAP in OurStoryJourney.tsx */
+[data-story-beat] {
   opacity: 0;
-  transform: translateY(40px);
-  filter: blur(10px);
-  transition:
-    opacity 1s cubic-bezier(0.25, 1, 0.5, 1),
-    transform 1s cubic-bezier(0.25, 1, 0.5, 1),
-    filter 1s cubic-bezier(0.25, 1, 0.5, 1);
-  will-change: opacity, transform, filter;
-}
-
-.our-story-reveal.is-visible {
-  opacity: 1;
-  transform: translateY(0);
-  filter: blur(0);
+  transform: translateY(32px);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .our-story-reveal {
-    opacity: 1;
-    transform: none;
-    filter: none;
-    transition: none;
+  [data-story-beat] {
+    opacity: 1 !important;
+    transform: none !important;
   }
 }

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import dynamic from 'next/dynamic';
 import {
   Cormorant_Garamond,
   Noto_Nastaliq_Urdu,
@@ -9,11 +10,14 @@ import './globals.css';
 import { BookingProvider } from '@/lib/context/BookingContext';
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
-import BookingModal from '@/components/ui/BookingModal';
+
+const BookingModal = dynamic(() => import('@/components/ui/BookingModal'), {
+  ssr: false,
+});
 
 const cormorant = Cormorant_Garamond({
   subsets: ['latin'],
-  weight: ['300', '400', '500', '600', '700'],
+  weight: ['300', '400', '500', '600'],
   style: ['normal', 'italic'],
   variable: '--font-cormorant',
   display: 'swap',

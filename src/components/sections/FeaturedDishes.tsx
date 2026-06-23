@@ -15,28 +15,28 @@ interface Dish {
 
 const dishes: Dish[] = [
   {
-    image: '/images/IMG_4881.PNG',
+    image: '/images/IMG_4881.webp',
     name: 'Koobideh',
     description:
       'Two skewers of finely minced lamb kebab, served with rice, naan or chips',
     tag: "Chef's Favourite",
   },
   {
-    image: '/images/IMG_4883.PNG',
+    image: '/images/IMG_4883.webp',
     name: 'Ghormeh Sabzi',
     description:
       'Slow-braised herb and kidney bean stew, a cornerstone of Persian cuisine',
     tag: 'Traditional',
   },
   {
-    image: '/images/joojeh-kebab.png',
+    image: '/images/joojeh-kebab.webp',
     name: 'Joojeh Kebab',
     description:
       'Succulent chicken breast marinated with saffron, charcoal-grilled to order',
     tag: 'Grill Favourite',
   },
   {
-    image: '/images/zereshk-polo-ba-morgh.png',
+    image: '/images/zereshk-polo-ba-morgh.webp',
     name: 'Zereshk Polo Ba Morgh',
     description: 'Saffron infused chicken thigh with barberry and saffron rice',
     tag: 'House Special',
@@ -65,7 +65,6 @@ export default function FeaturedDishes() {
                   src={dish.image}
                   alt={dish.name}
                   fill
-                  unoptimized={dish.image.startsWith('/')}
                   sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
                   className="object-cover grayscale-[20%] transition-all duration-500 group-hover:scale-105 group-hover:grayscale-0"
                 />

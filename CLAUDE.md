@@ -20,7 +20,7 @@ No test suite is configured.
 
 `src/lib/data/` holds all content as TypeScript files:
 - `menu.ts` — `MenuCategory[]` with `MenuItem[]` items; each category has `id`, `name`, `persianName`, optional `heroImage` and `featuredItemIds`
-- `testimonials.ts`, `hours.ts` — static arrays
+- `testimonials.ts`, `hours.ts`, `ourStory.ts` — static arrays / story chapter data
 
 Menu tags: `'v'` (vegetarian), `'gf'`, `'spicy'`, `'new'`, `'popular'`.
 
@@ -30,7 +30,7 @@ Global booking state is managed by `BookingContext` (`src/lib/context/BookingCon
 
 ### Homepage sections (in order)
 
-`Hero` → `AboutTeaser` → `MenuGrillSection` → `FeaturedDishes` → `GalleryStrip` → `Testimonials` → `HoursLocation`
+`Hero` → `OurStoryJourney` → `MenuGrillSection` → `SaffronInterlude` → `FeaturedDishes` → `GalleryStrip` → `Testimonials` → `HoursLocation`
 
 `MenuGrillSection` contains `MenuExplorerPanel` — a 2D interactive category browser with keyboard-navigable tabs (roving `tabindex`). It renders teaser items via `getTeaserItems` (`src/lib/menu/getTeaserItems.ts`), which respects `featuredItemIds` or falls back to the first 4 items. Category links deep-link to `/menu#category-id`.
 

@@ -8,9 +8,11 @@
     "start": "next start",
     "lint": "next lint",
     "extract:saffron": "node scripts/extract-saffron-threads.mjs",
-    "optimize:hero": "node scripts/optimize-hero-video.mjs"
+    "optimize:hero": "node scripts/optimize-hero-video.mjs",
+    "optimize:images": "node scripts/optimize-images.mjs"
   },
   "dependencies": {
+    "@gsap/react": "^2.1.2",
     "framer-motion": "^11.3.8",
     "gsap": "^3.15.0",
     "lucide-react": "^0.417.0",

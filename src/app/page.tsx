@@ -1,18 +1,44 @@
+import dynamic from 'next/dynamic';
 import Hero from '@/components/sections/Hero';
-import MenuGrillSection from '@/components/sections/MenuGrillSection';
-import AboutTeaser from '@/components/sections/AboutTeaser';
-import SaffronInterlude from '@/components/sections/SaffronInterlude';
-import FeaturedDishes from '@/components/sections/FeaturedDishes';
-import GalleryStrip from '@/components/sections/GalleryStrip';
-import Testimonials from '@/components/sections/Testimonials';
-import HoursLocation from '@/components/sections/HoursLocation';
 import SectionDivider from '@/components/ui/SectionDivider';
+const OurStoryJourney = dynamic(
+  () => import('@/components/sections/OurStoryJourney'),
+  {
+    loading: () => (
+      <div className="h-screen bg-baba-black" aria-hidden />
+    ),
+  },
+);
+
+const MenuGrillSection = dynamic(
+  () => import('@/components/sections/MenuGrillSection'),
+);
+
+const SaffronInterlude = dynamic(
+  () => import('@/components/sections/SaffronInterlude'),
+);
+
+const FeaturedDishes = dynamic(
+  () => import('@/components/sections/FeaturedDishes'),
+);
+
+const GalleryStrip = dynamic(
+  () => import('@/components/sections/GalleryStrip'),
+);
+
+const Testimonials = dynamic(
+  () => import('@/components/sections/Testimonials'),
+);
+
+const HoursLocation = dynamic(
+  () => import('@/components/sections/HoursLocation'),
+);
 
 export default function Home() {
   return (
     <>
       <Hero />
-      <AboutTeaser />
+      <OurStoryJourney />
       <MenuGrillSection />
       <SaffronInterlude />
       <SectionDivider />

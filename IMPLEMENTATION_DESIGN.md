@@ -51,7 +51,7 @@ The site already has a cohesive dark gold-and-cream palette, strong typography p
 |----------|---------------|-------|
 | `Hero.tsx` | `خوش آمدید` | ✓ Unique — keep |
 | `MenuGrillSection.tsx` | `طعم اصیل` | Duplicated |
-| `AboutTeaser.tsx` | `داستان ما` | ✓ Unique — keep |
+| `OurStoryJourney.tsx` | `داستان ما` | ✓ Unique — keep (merged scroll journey; replaces retired `AboutTeaser`) |
 | `FeaturedDishes.tsx` | `طعم اصیل` | Duplicated |
 | `Testimonials.tsx` | *(none)* | Missing bilingual layer |
 | `HoursLocation.tsx` | *(none)* | Missing bilingual layer |
@@ -65,8 +65,8 @@ The site already has a cohesive dark gold-and-cream palette, strong typography p
 Section              Background        Divider above   Divider below   Vertical pad
 ─────────────────────────────────────────────────────────────────────────────────
 Hero                 video + gradient  —               ✓               min-h-screen
-MenuHeroSection      baba-black        ✓               ✓               py-16–24
-AboutTeaser          baba-charcoal     ✓               ✓               py-20–28
+OurStoryJourney      textured dark BG  —               ✓               ~580vh scroll
+MenuGrillSection     baba-black        ✓               ✓               py-16–24
 FeaturedDishes       baba-black        ✓               ✗               py-20–28
 GalleryStrip         baba-black        ✗               ✓               (none — h-64)
 Testimonials         baba-burgundy     ✓               ✗               py-20–28
@@ -117,7 +117,7 @@ Each section gets **one** Farsi line that relates to its content. English `h2` s
 |---------|----------------|---------------------------|--------------------------|
 | Hero | `خوش آمدید` | Khosh āmadid — Welcome | *(wordmark — no h2)* |
 | Menu | `منوی ما` | Menu-ye mā — Our menu | Explore Our Menu |
-| About teaser | `داستان ما` | Dāstān-e mā — Our story | A Story Rooted in Persian Tradition |
+| About / Our story | `داستان ما` | Dāstān-e mā — Our story | Our Story |
 | Featured dishes | `غذاهای محبوب` | Ghazāhā-ye mahboob — Beloved dishes | Signature Dishes |
 | Testimonials | `نظرات مهمانان` | Nazarāt-e mehmānān — Guest opinions | What Our Guests Say |
 | Hours & location | `پیدایمان کنید` | Peydā-yamān konid — Find us | Opening Hours / Find Us *(split subsections — single eyebrow above the grid or repeated subtly per column)* |

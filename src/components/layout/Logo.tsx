@@ -61,7 +61,7 @@ export default function Logo({
       className={`inline-flex shrink-0 items-center ${className}`}
     >
       <Image
-        src="/logo.PNG"
+        src="/logo.webp"
         alt="Baba Cafe & Grill"
         width={200}
         height={80}

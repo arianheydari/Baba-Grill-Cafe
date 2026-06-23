@@ -4,12 +4,23 @@ import Image from 'next/image';
 import { motion } from 'framer-motion';
 
 const images = [
-  'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=400&q=80',
-  'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=400&q=80',
-  'https://images.unsplash.com/photo-1559339352-11d035aa65de?w=400&q=80',
-  'https://images.unsplash.com/photo-1578474846511-04ba529f0b88?w=400&q=80',
-  'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=400&q=80',
-];
+  {
+    src: '/Bottom/IMG_7524.webp',
+    alt: 'Baba bar with craft beer taps and spirits',
+  },
+  {
+    src: '/Bottom/IMG_7541.webp',
+    alt: 'Specialty coffee beans and syrups on display',
+  },
+  {
+    src: '/Bottom/IMG_7542.webp',
+    alt: 'Faema espresso machine at the coffee bar',
+  },
+  {
+    src: '/Bottom/IMG_7543.webp',
+    alt: 'Persian gold calligraphy wall art in the restaurant',
+  },
+] as const;
 
 export default function GalleryStrip() {
   return (
@@ -21,16 +32,17 @@ export default function GalleryStrip() {
         transition={{ duration: 0.8, ease: 'easeOut' }}
         className="flex snap-x snap-mandatory overflow-x-auto md:overflow-hidden"
       >
-        {images.map((src, i) => (
+        {images.map((image) => (
           <div
-            key={src}
-            className="group relative h-64 w-4/5 shrink-0 snap-start overflow-hidden sm:w-2/5 md:w-1/5"
+            key={image.src}
+            className="group relative h-64 w-4/5 shrink-0 snap-start overflow-hidden sm:w-1/2 md:w-1/4"
           >
             <Image
-              src={src}
-              alt={`Baba gallery image ${i + 1}`}
+              src={image.src}
+              alt={image.alt}
               fill
-              sizes="(max-width: 768px) 80vw, 20vw"
+              sizes="(max-width: 768px) 80vw, 25vw"
+              loading="lazy"
               className="object-cover grayscale-[30%] transition-all duration-500 group-hover:scale-105 group-hover:grayscale-0"
             />
             <div className="absolute inset-0 bg-baba-gold/20 opacity-0 transition-opacity duration-500 group-hover:opacity-100" />

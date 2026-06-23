@@ -233,7 +233,7 @@ export const menu: MenuCategory[] = [
     id: 'kebabs',
     name: 'Kebabs',
     persianName: 'کباب',
-    heroImage: '/images/IMG_4881.PNG',
+    heroImage: '/images/IMG_4881.webp',
     featuredItemIds: ['koobideh', 'joojeh-kebab', 'mixed-grill-one', 'soltani'],
     items: [
       {
@@ -332,7 +332,7 @@ export const menu: MenuCategory[] = [
     id: 'stews',
     name: 'Stews',
     persianName: 'خورش',
-    heroImage: '/images/IMG_4883.PNG',
+    heroImage: '/images/IMG_4883.webp',
     featuredItemIds: ['ghormeh-sabzi', 'fesenjan', 'mahiche', 'zereshk-polo-ba-morgh'],
     items: [
       {
@@ -1041,7 +1041,7 @@ export const menu: MenuCategory[] = [
     id: 'desserts',
     name: 'Desserts',
     persianName: 'دسر',
-    heroImage: '/images/IMG_4885.PNG',
+    heroImage: '/images/IMG_4885.webp',
     featuredItemIds: ['baklawa', 'persian-saffron-ice-cream', 'tiramisu', 'faloodeh'],
     items: [
       {

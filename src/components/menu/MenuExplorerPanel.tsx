@@ -69,7 +69,6 @@ function CategoryHero({ category }: { category: MenuCategory }) {
   const heroImage =
     category.heroImage ??
     'https://images.unsplash.com/photo-1544025162-d76694265947?w=800&q=80';
-  const isLocalImage = heroImage.startsWith('/');
 
   return (
     <div className="relative mt-4 overflow-hidden border border-baba-gold/20 bg-baba-charcoal sm:mt-5">
@@ -78,7 +77,6 @@ function CategoryHero({ category }: { category: MenuCategory }) {
           src={heroImage}
           alt={`${category.name} — signature dish`}
           fill
-          unoptimized={isLocalImage}
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 100vw, 50vw"
           className="object-cover grayscale-[15%]"
         />

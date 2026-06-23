@@ -440,7 +440,6 @@ export default function Menu3DScrollShowcase() {
                     src={heroImage}
                     alt=""
                     fill
-                    unoptimized={isLocal}
                     sizes="50vw"
                     className={styles.visualImage}
                     aria-hidden
