@@ -38,6 +38,13 @@ export default function SaffronInterlude() {
       {nearViewport && !engineFailed && (
         <SaffronThreads onError={() => setEngineFailed(true)} />
       )}
+
+      {engineFailed && (
+        <div
+          className="pointer-events-none absolute inset-0 bg-gradient-to-br from-baba-burgundy via-baba-charcoal/50 to-baba-burgundy"
+          aria-hidden
+        />
+      )}
     </section>
   );
 }

@@ -180,6 +180,8 @@ export class SaffronParticleEngine {
   private debouncedOnResize: (() => void) & { cancel: () => void };
   private tick: () => void;
   private onWebGLContextLost: ((event: Event) => void) | null = null;
+  private destroyed = false;
+  private contextLost = false;
 
   constructor(mountEl: HTMLElement, options: SaffronEngineOptions = {}) {
     this.mountEl = mountEl;
@@ -322,9 +324,15 @@ export class SaffronParticleEngine {
   async init() {
     try {
       const { Application, Assets, Container, Sprite } = await import('pixi.js');
+      if (this.destroyed) return;
 
       this.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       this.applyViewportProfile();
+
+      // Drop orphaned canvases from a prior aborted init (e.g. React Strict Mode remount).
+      for (const canvas of this.mountEl.querySelectorAll('canvas')) {
+        canvas.remove();
+      }
 
       this.app = new Application();
       await this.app.init({
@@ -336,11 +344,20 @@ export class SaffronParticleEngine {
         autoDensity: true,
         preference: 'webgl',
       });
+      if (this.destroyed) {
+        this.teardownPixiApp();
+        return;
+      }
 
       this.mountEl.appendChild(this.app.canvas);
 
       this.onWebGLContextLost = (event: Event) => {
         event.preventDefault();
+        if (this.contextLost || this.destroyed) return;
+        this.contextLost = true;
+        this.app?.ticker.remove(this.tick);
+        this.app?.ticker.stop();
+        this.detachInteractionListeners();
         this.onError?.(new Error('WebGL context lost'));
       };
       this.app.canvas.addEventListener('webglcontextlost', this.onWebGLContextLost);
@@ -364,6 +381,10 @@ export class SaffronParticleEngine {
           data: { alphaMode: 'no-premultiply-alpha' },
         })),
       );
+      if (this.destroyed) {
+        this.teardownPixiApp();
+        return;
+      }
 
       for (const texture of this.textures) {
         if (texture.source) {
@@ -378,6 +399,11 @@ export class SaffronParticleEngine {
       await this.rebuildField(Sprite, {
         staged: this.isCompactProfile && !this.reducedMotion,
       });
+      if (this.destroyed) {
+        this.teardownPixiApp();
+        return;
+      }
+
       this.lastResizeWidth = this.width;
       this.lastResizeHeight = this.height;
       this.markReady();
@@ -391,12 +417,18 @@ export class SaffronParticleEngine {
       this.setupReducedMotionListener();
       window.addEventListener('resize', this.onResize);
     } catch (err) {
-      this.onError?.(err);
-      throw err;
+      if (!this.destroyed) {
+        this.teardownPixiApp();
+        this.onError?.(err);
+        throw err;
+      }
     }
   }
 
   destroy() {
+    if (this.destroyed) return;
+    this.destroyed = true;
+
     this.debouncedOnResize.cancel();
     if (this.reducedMotionQuery && this.onReducedMotionMediaChange) {
       this.reducedMotionQuery.removeEventListener('change', this.onReducedMotionMediaChange);
@@ -404,20 +436,56 @@ export class SaffronParticleEngine {
     window.removeEventListener('resize', this.onResize);
     this.detachInteractionListeners();
 
-    this.app?.ticker.remove(this.tick);
-    if (this.app?.canvas && this.onWebGLContextLost) {
+    this.teardownPixiApp();
+  }
+
+  /** Release Pixi/WebGL resources without throwing when the GPU context is already gone. */
+  private teardownPixiApp() {
+    if (!this.app) return;
+
+    try {
+      this.app.ticker.remove(this.tick);
+      this.app.ticker.stop();
+    } catch {
+      // Context may already be lost.
+    }
+
+    if (this.app.canvas && this.onWebGLContextLost) {
       this.app.canvas.removeEventListener('webglcontextlost', this.onWebGLContextLost);
     }
     this.onWebGLContextLost = null;
-    this.clearParticles();
-    this.app?.destroy(true, { children: true });
+
+    this.resetParticleState();
+
+    try {
+      if (this.contextLost) {
+        this.app.canvas.remove();
+      } else {
+        this.app.destroy(true, { children: true });
+      }
+    } catch {
+      this.app.canvas?.remove();
+    }
+
     this.app = null;
+    this.root = null;
+    this.backgroundLayer = null;
+    this.textLayer = null;
+    this.backgroundBuckets = [];
+    this.textBuckets = [];
   }
 
-  private clearParticles() {
-    for (const p of this.particles) {
-      p.sprite.destroy();
+  private resetParticleState() {
+    if (!this.contextLost) {
+      for (const p of this.particles) {
+        try {
+          p.sprite.destroy();
+        } catch {
+          // GPU context may already be invalid.
+        }
+      }
     }
+
     this.particles = [];
     this.gridHead = new Int32Array(0);
     this.gridNext = new Int32Array(0);
@@ -429,6 +497,10 @@ export class SaffronParticleEngine {
     this.backgroundLayer = null;
     this.textLayer = null;
     this.root?.removeChildren();
+  }
+
+  private clearParticles() {
+    this.resetParticleState();
   }
 
   /** Texture-batched layers — one WebGL batch per texture per layer (Pixi v8 batching). */

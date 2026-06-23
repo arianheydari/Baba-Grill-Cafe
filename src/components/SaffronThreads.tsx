@@ -36,7 +36,10 @@ export default function SaffronThreads({
     const reportError = (err: unknown) => {
       if (cancelled || loggedError) return;
       loggedError = true;
-      console.error('Saffron particle engine failed:', err);
+      const message = err instanceof Error ? err.message : String(err);
+      if (message !== 'WebGL context lost') {
+        console.error('Saffron particle engine failed:', err);
+      }
       setHasFailed(true);
       onErrorRef.current?.();
     };
@@ -52,7 +55,9 @@ export default function SaffronThreads({
       onError: reportError,
     });
 
-    engine.init().catch(reportError);
+    engine.init().catch((err) => {
+      if (!cancelled) reportError(err);
+    });
 
     return () => {
       cancelled = true;
