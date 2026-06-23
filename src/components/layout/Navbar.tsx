@@ -1,19 +1,18 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Menu, X } from 'lucide-react';
 import { useScrolled } from '@/lib/hooks/useScrolled';
 import { useBooking } from '@/lib/hooks/useBooking';
-import Logo, { BeeMark } from './Logo';
+import Logo from './Logo';
 
 const links = [
-  { href: '/', label: 'Home' },
-  { href: '/menu', label: 'Menu' },
-  { href: '/about', label: 'About' },
-  { href: '/contact', label: 'Contact' },
+  { href: '/#our-story', label: 'Our Story' },
+  { href: '/menu', label: 'Food & Drink' },
+  { href: '/#location', label: 'Our Location' },
 ];
 
 export default function Navbar() {
@@ -21,9 +20,22 @@ export default function Navbar() {
   const pathname = usePathname();
   const { openModal } = useBooking();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [hash, setHash] = useState('');
 
-  const isActive = (href: string) =>
-    href === '/' ? pathname === '/' : pathname.startsWith(href);
+  useEffect(() => {
+    const updateHash = () => setHash(window.location.hash);
+    updateHash();
+    window.addEventListener('hashchange', updateHash);
+    return () => window.removeEventListener('hashchange', updateHash);
+  }, [pathname]);
+
+  const isActive = (href: string) => {
+    if (href.startsWith('/#')) {
+      const target = `#${href.split('#')[1]}`;
+      return pathname === '/' && hash === target;
+    }
+    return pathname.startsWith(href);
+  };
 
   return (
     <motion.header
@@ -41,32 +53,34 @@ export default function Navbar() {
       }}
     >
       <nav className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
-        <Logo />
+        <div className="flex items-center gap-6 md:gap-10">
+          <Logo />
 
-        {/* Desktop links */}
-        <ul className="hidden items-center gap-8 md:flex">
-          {links.map((link) => (
-            <li key={link.href}>
-              <Link
-                href={link.href}
-                className={`group relative font-inter text-sm uppercase tracking-widest transition-colors ${
-                  isActive(link.href)
-                    ? 'text-baba-gold'
-                    : 'text-baba-cream/80 hover:text-baba-gold'
-                }`}
-              >
-                {link.label}
-                <span
-                  className={`absolute -bottom-1 left-1/2 h-px -translate-x-1/2 bg-baba-gold transition-all duration-300 ${
+          {/* Desktop links — beside logo, top left */}
+          <ul className="hidden items-center gap-6 md:flex lg:gap-8">
+            {links.map((link) => (
+              <li key={link.href}>
+                <Link
+                  href={link.href}
+                  className={`group relative font-cormorant text-lg italic transition-colors lg:text-xl ${
                     isActive(link.href)
-                      ? 'w-full'
-                      : 'w-0 group-hover:w-full'
+                      ? 'text-baba-gold'
+                      : 'text-baba-cream/80 hover:text-baba-gold'
                   }`}
-                />
-              </Link>
-            </li>
-          ))}
-        </ul>
+                >
+                  {link.label}
+                  <span
+                    className={`absolute -bottom-1 left-0 h-px bg-baba-gold transition-all duration-300 ${
+                      isActive(link.href)
+                        ? 'w-full'
+                        : 'w-0 group-hover:w-full'
+                    }`}
+                  />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
 
         {/* Desktop CTA */}
         <button
@@ -105,12 +119,7 @@ export default function Navbar() {
               transition={{ type: 'tween', duration: 0.3, ease: 'easeOut' }}
             >
               <div className="mb-10 flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <BeeMark />
-                  <span className="font-cormorant text-2xl font-bold italic text-baba-cream">
-                    Baba
-                  </span>
-                </div>
+                <Logo heightClass="h-10" />
                 <button
                   onClick={() => setMobileOpen(false)}
                   aria-label="Close menu"

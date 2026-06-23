@@ -12,7 +12,10 @@ const BODY_PARAGRAPHS = [
 
 export default function AboutTeaser() {
   return (
-    <section className="relative -mt-32 flex min-h-[85vh] items-center overflow-hidden pb-20 pt-32 md:-mt-44 md:pb-28 md:pt-44">
+    <section
+      id="our-story"
+      className="relative -mt-32 flex min-h-[85vh] scroll-mt-28 items-center overflow-hidden pb-20 pt-32 md:-mt-44 md:scroll-mt-32 md:pb-28 md:pt-44"
+    >
       <Image
         src="/Our%20story%20.png"
         alt=""

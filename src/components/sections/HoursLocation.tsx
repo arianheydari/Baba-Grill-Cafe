@@ -12,7 +12,8 @@ export default function HoursLocation() {
 
   return (
     <section
-      className="bg-baba-charcoal py-20 md:py-28"
+      id="location"
+      className="scroll-mt-28 bg-baba-charcoal py-20 md:scroll-mt-32 md:py-28"
       aria-label="Hours and location"
     >
       <div className="mx-auto max-w-6xl px-6">

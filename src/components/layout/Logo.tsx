@@ -1,10 +1,13 @@
 import Link from 'next/link';
+import Image from 'next/image';
 
 interface LogoProps {
   className?: string;
+  /** Tailwind height utility for the logo image */
+  heightClass?: string;
 }
 
-/** Manchester worker-bee mark in gold + "Baba" wordmark. */
+/** Manchester worker-bee mark in gold — used in About, Footer, etc. */
 export function BeeMark({ size = 26 }: { size?: number }) {
   return (
     <svg
@@ -47,17 +50,24 @@ export function BeeMark({ size = 26 }: { size?: number }) {
   );
 }
 
-export default function Logo({ className = '' }: LogoProps) {
+export default function Logo({
+  className = '',
+  heightClass = 'h-12 md:h-14',
+}: LogoProps) {
   return (
     <Link
       href="/"
       aria-label="Baba Cafe & Grill — Home"
-      className={`flex items-center gap-2 ${className}`}
+      className={`inline-flex shrink-0 items-center ${className}`}
     >
-      <BeeMark />
-      <span className="font-cormorant text-3xl font-bold italic leading-none text-baba-cream">
-        Baba
-      </span>
+      <Image
+        src="/logo.PNG"
+        alt="Baba Cafe & Grill"
+        width={200}
+        height={80}
+        priority
+        className={`${heightClass} w-auto object-contain object-left`}
+      />
     </Link>
   );
 }
