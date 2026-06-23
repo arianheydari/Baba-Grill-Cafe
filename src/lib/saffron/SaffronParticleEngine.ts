@@ -7,7 +7,14 @@ import {
   type TextSpawnPoint,
 } from './buildTextSpawnPoints';
 import { SAFFRON_THREAD_TEXTURES } from './threadTextures';
-import { getCappedDevicePixelRatio, getViewportProfile } from './viewportProfile';
+import { debounce } from '@/lib/utils/debounce';
+import {
+  getCappedDevicePixelRatio,
+  getStoredPerformanceTier,
+  getViewportProfile,
+  storePerformanceTier,
+  type PerformanceTier,
+} from './viewportProfile';
 
 export interface SaffronEngineOptions {
   brushRadius?: number;
@@ -21,6 +28,9 @@ export interface SaffronEngineOptions {
   minParticles?: number;
   maxParticles?: number;
   interactive?: boolean;
+  onReady?: () => void;
+  onError?: (err: unknown) => void;
+  onFirstTouch?: () => void;
 }
 
 interface Particle {
@@ -58,6 +68,23 @@ const DEFAULTS = {
   /** Up to this fraction of the particle budget forms the "Baba" text layer (desktop default). */
   textParticleBudgetRatio: 0.48,
 } as const;
+
+const TAP_SLOP_PX = 10;
+const TAP_MAX_MS = 280;
+const RESIZE_DEBOUNCE_MS = 250;
+const RESIZE_MIN_DELTA_PX = 2;
+const BOUNDS_MARGIN_PX = 20;
+const FPS_SAMPLE_FRAMES = 30;
+const FPS_LOW_THRESHOLD = 45;
+const FPS_LOW_DURATION_MS = 1000;
+const LOW_TIER_VELOCITY_EPSILON_MULTIPLIER = 1.6;
+const REDUCED_MOTION_PARTICLE_COUNT = 2000;
+
+function yieldToNextFrame(): Promise<void> {
+  return new Promise((resolve) => {
+    requestAnimationFrame(() => resolve());
+  });
+}
 
 function cellKey(x: number, y: number, cell: number) {
   return `${Math.floor(x / cell)},${Math.floor(y / cell)}`;
@@ -98,14 +125,33 @@ export class SaffronParticleEngine {
   private textTargetThreadSizePx: number;
   private interactive: boolean;
   private textMapOptions: TextMapOptions = {};
-  private isMobileProfile = false;
+  private isCompactProfile = false;
   private backgroundParticleCount: number | undefined;
   private maxTextParticles: number | undefined;
   private textParticleBudgetRatio: number = DEFAULTS.textParticleBudgetRatio;
   private enableBlendFeather = false;
   private lastPointerX = -9999;
   private lastPointerY = -9999;
+  private touchStartX = 0;
+  private touchStartY = 0;
+  private touchStartTime = 0;
+  private touchIsDragging = false;
   private reducedMotion = false;
+  private performanceTier: PerformanceTier = 'high';
+  private velocityEpsilon: number = DEFAULTS.velocityEpsilon;
+  private fpsSampleFrames = 0;
+  private fpsDeltaAccumulator = 0;
+  private lowFpsDurationMs = 0;
+  private isInteracting = false;
+  private engineReady = false;
+  private lastResizeWidth = 0;
+  private lastResizeHeight = 0;
+  private onReady?: () => void;
+  private onError?: (err: unknown) => void;
+  private onFirstTouch?: () => void;
+  private reducedMotionQuery: MediaQueryList | null = null;
+  private onReducedMotionMediaChange: ((e: MediaQueryListEvent) => void) | null = null;
+  private interactionListenersAttached = false;
   private mountEl: HTMLElement;
   private onPointerMove: (e: PointerEvent) => void;
   private onPointerDown: (e: PointerEvent) => void;
@@ -114,6 +160,7 @@ export class SaffronParticleEngine {
   private onTouchMove: (e: TouchEvent) => void;
   private onTouchEnd: () => void;
   private onResize: () => void;
+  private debouncedOnResize: (() => void) & { cancel: () => void };
   private tick: () => void;
 
   constructor(mountEl: HTMLElement, options: SaffronEngineOptions = {}) {
@@ -132,6 +179,13 @@ export class SaffronParticleEngine {
     this.targetThreadSizePx = DEFAULTS.targetThreadSizePx;
     this.textTargetThreadSizePx = DEFAULTS.targetThreadSizePx;
     this.interactive = options.interactive ?? true;
+    this.onReady = options.onReady;
+    this.onError = options.onError;
+    this.onFirstTouch = options.onFirstTouch;
+    this.performanceTier = getStoredPerformanceTier();
+    if (this.performanceTier === 'low') {
+      this.velocityEpsilon = DEFAULTS.velocityEpsilon * LOW_TIER_VELOCITY_EPSILON_MULTIPLIER;
+    }
 
     this.onPointerMove = (e) => {
       if (!this.interactive || this.reducedMotion || e.pointerType === 'touch') return;
@@ -141,6 +195,7 @@ export class SaffronParticleEngine {
 
     this.onPointerDown = (e) => {
       if (!this.interactive || this.reducedMotion || e.pointerType === 'touch') return;
+      this.isInteracting = true;
       this.mountEl.setPointerCapture(e.pointerId);
       const { x, y } = this.clientToLocal(e.clientX, e.clientY);
       this.lastPointerX = x;
@@ -149,6 +204,7 @@ export class SaffronParticleEngine {
     };
 
     this.onPointerUp = () => {
+      this.isInteracting = false;
       this.lastPointerX = -9999;
       this.lastPointerY = -9999;
     };
@@ -156,12 +212,17 @@ export class SaffronParticleEngine {
     this.onTouchStart = (e) => {
       if (!this.interactive || this.reducedMotion) return;
       e.preventDefault();
+      this.onFirstTouch?.();
+      this.isInteracting = true;
       const touch = e.touches[0];
       if (!touch) return;
       const { x, y } = this.clientToLocal(touch.clientX, touch.clientY);
+      this.touchStartX = x;
+      this.touchStartY = y;
+      this.touchStartTime = Date.now();
+      this.touchIsDragging = false;
       this.lastPointerX = x;
       this.lastPointerY = y;
-      this.shockwaveAt(x, y);
     };
 
     this.onTouchMove = (e) => {
@@ -170,95 +231,131 @@ export class SaffronParticleEngine {
       const touch = e.touches[0];
       if (!touch) return;
       const { x, y } = this.clientToLocal(touch.clientX, touch.clientY);
-      this.strokeTo(x, y);
+
+      if (!this.touchIsDragging) {
+        const slop = Math.hypot(x - this.touchStartX, y - this.touchStartY);
+        if (slop > TAP_SLOP_PX) {
+          this.touchIsDragging = true;
+        }
+      }
+
+      if (this.touchIsDragging) {
+        this.strokeTo(x, y);
+      }
     };
 
     this.onTouchEnd = () => {
+      if (
+        !this.touchIsDragging
+        && Date.now() - this.touchStartTime < TAP_MAX_MS
+      ) {
+        this.shockwaveAt(this.touchStartX, this.touchStartY);
+      }
+
+      this.touchIsDragging = false;
+      this.isInteracting = false;
       this.lastPointerX = -9999;
       this.lastPointerY = -9999;
     };
 
-    this.onResize = () => {
+    this.debouncedOnResize = debounce(() => {
+      const width = this.mountEl.clientWidth || window.innerWidth;
+      const height = this.mountEl.clientHeight || window.innerHeight;
+
+      if (
+        Math.abs(width - this.lastResizeWidth) < RESIZE_MIN_DELTA_PX
+        && Math.abs(height - this.lastResizeHeight) < RESIZE_MIN_DELTA_PX
+      ) {
+        return;
+      }
+
+      this.lastResizeWidth = width;
+      this.lastResizeHeight = height;
       this.applyViewportProfile();
       void this.rebuildFieldFromApp();
+    }, RESIZE_DEBOUNCE_MS);
+
+    this.onResize = () => {
+      this.debouncedOnResize();
     };
 
     this.tick = () => {
+      if (this.app) {
+        this.sampleFps(this.app.ticker.deltaMS);
+      }
       this.integratePhysics();
     };
   }
 
   async init() {
-    const { Application, Assets, Container, Sprite } = await import('pixi.js');
+    try {
+      const { Application, Assets, Container, Sprite } = await import('pixi.js');
 
-    this.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    this.applyViewportProfile();
+      this.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      this.applyViewportProfile();
 
-    this.app = new Application();
-    await this.app.init({
-      backgroundAlpha: 0,
-      background: 0x000000,
-      resizeTo: this.mountEl,
-      antialias: !this.isMobileProfile,
-      resolution: getCappedDevicePixelRatio(),
-      autoDensity: true,
-      preference: 'webgl',
-    });
+      this.app = new Application();
+      await this.app.init({
+        backgroundAlpha: 0,
+        background: 0x000000,
+        resizeTo: this.mountEl,
+        antialias: !this.isCompactProfile,
+        resolution: getCappedDevicePixelRatio(),
+        autoDensity: true,
+        preference: 'webgl',
+      });
 
-    this.mountEl.appendChild(this.app.canvas);
-    this.app.canvas.style.touchAction = 'none';
-    this.app.canvas.style.background = 'transparent';
-    this.app.canvas.style.display = 'block';
+      this.mountEl.appendChild(this.app.canvas);
+      this.app.canvas.style.touchAction = 'none';
+      this.app.canvas.style.background = 'transparent';
+      this.app.canvas.style.display = 'block';
 
-    this.textures = await Promise.all(
-      SAFFRON_THREAD_TEXTURES.map((url) => Assets.load<import('pixi.js').Texture>({
-        src: url,
-        parser: 'texture',
-        data: { alphaMode: 'no-premultiply-alpha' },
-      })),
-    );
+      this.textures = await Promise.all(
+        SAFFRON_THREAD_TEXTURES.map((url) => Assets.load<import('pixi.js').Texture>({
+          src: url,
+          parser: 'texture',
+          data: { alphaMode: 'no-premultiply-alpha' },
+        })),
+      );
 
-    for (const texture of this.textures) {
-      if (texture.source) {
-        texture.source.alphaMode = 'no-premultiply-alpha';
+      for (const texture of this.textures) {
+        if (texture.source) {
+          texture.source.alphaMode = 'no-premultiply-alpha';
+        }
       }
+
+      this.root = new Container();
+      this.ContainerClass = Container;
+      this.app.stage.addChild(this.root);
+
+      await this.rebuildField(Sprite, {
+        staged: this.isCompactProfile && !this.reducedMotion,
+      });
+      this.lastResizeWidth = this.width;
+      this.lastResizeHeight = this.height;
+      this.markReady();
+
+      this.app.ticker.add(this.tick);
+
+      if (this.interactive && !this.reducedMotion) {
+        this.attachInteractionListeners();
+      }
+
+      this.setupReducedMotionListener();
+      window.addEventListener('resize', this.onResize);
+    } catch (err) {
+      this.onError?.(err);
+      throw err;
     }
-
-    this.root = new Container();
-    this.ContainerClass = Container;
-    this.app.stage.addChild(this.root);
-
-    await this.rebuildField(Sprite);
-
-    this.app.ticker.add(this.tick);
-
-    if (this.interactive && !this.reducedMotion) {
-      this.mountEl.addEventListener('pointermove', this.onPointerMove);
-      this.mountEl.addEventListener('pointerdown', this.onPointerDown);
-      this.mountEl.addEventListener('pointerup', this.onPointerUp);
-      this.mountEl.addEventListener('pointercancel', this.onPointerUp);
-      this.mountEl.addEventListener('pointerleave', this.onPointerUp);
-
-      this.mountEl.addEventListener('touchstart', this.onTouchStart, { passive: false });
-      this.mountEl.addEventListener('touchmove', this.onTouchMove, { passive: false });
-      this.mountEl.addEventListener('touchend', this.onTouchEnd);
-      this.mountEl.addEventListener('touchcancel', this.onTouchEnd);
-    }
-
-    window.addEventListener('resize', this.onResize);
   }
 
   destroy() {
+    this.debouncedOnResize.cancel();
+    if (this.reducedMotionQuery && this.onReducedMotionMediaChange) {
+      this.reducedMotionQuery.removeEventListener('change', this.onReducedMotionMediaChange);
+    }
     window.removeEventListener('resize', this.onResize);
-    this.mountEl.removeEventListener('pointermove', this.onPointerMove);
-    this.mountEl.removeEventListener('pointerdown', this.onPointerDown);
-    this.mountEl.removeEventListener('pointerup', this.onPointerUp);
-    this.mountEl.removeEventListener('pointercancel', this.onPointerUp);
-    this.mountEl.removeEventListener('pointerleave', this.onPointerUp);
-    this.mountEl.removeEventListener('touchstart', this.onTouchStart);
-    this.mountEl.removeEventListener('touchmove', this.onTouchMove);
-    this.mountEl.removeEventListener('touchend', this.onTouchEnd);
-    this.mountEl.removeEventListener('touchcancel', this.onTouchEnd);
+    this.detachInteractionListeners();
 
     this.app?.ticker.remove(this.tick);
     this.clearParticles();
@@ -299,6 +396,68 @@ export class SaffronParticleEngine {
     this.root.addChild(this.backgroundLayer, this.textLayer);
   }
 
+  private attachInteractionListeners() {
+    if (!this.interactive || this.reducedMotion || this.interactionListenersAttached) return;
+
+    this.mountEl.addEventListener('pointermove', this.onPointerMove);
+    this.mountEl.addEventListener('pointerdown', this.onPointerDown);
+    this.mountEl.addEventListener('pointerup', this.onPointerUp);
+    this.mountEl.addEventListener('pointercancel', this.onPointerUp);
+    this.mountEl.addEventListener('pointerleave', this.onPointerUp);
+
+    this.mountEl.addEventListener('touchstart', this.onTouchStart, { passive: false });
+    this.mountEl.addEventListener('touchmove', this.onTouchMove, { passive: false });
+    this.mountEl.addEventListener('touchend', this.onTouchEnd);
+    this.mountEl.addEventListener('touchcancel', this.onTouchEnd);
+    this.interactionListenersAttached = true;
+  }
+
+  private detachInteractionListeners() {
+    if (!this.interactionListenersAttached) return;
+
+    this.mountEl.removeEventListener('pointermove', this.onPointerMove);
+    this.mountEl.removeEventListener('pointerdown', this.onPointerDown);
+    this.mountEl.removeEventListener('pointerup', this.onPointerUp);
+    this.mountEl.removeEventListener('pointercancel', this.onPointerUp);
+    this.mountEl.removeEventListener('pointerleave', this.onPointerUp);
+    this.mountEl.removeEventListener('touchstart', this.onTouchStart);
+    this.mountEl.removeEventListener('touchmove', this.onTouchMove);
+    this.mountEl.removeEventListener('touchend', this.onTouchEnd);
+    this.mountEl.removeEventListener('touchcancel', this.onTouchEnd);
+    this.interactionListenersAttached = false;
+  }
+
+  private setupReducedMotionListener() {
+    this.reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    this.onReducedMotionMediaChange = (event) => {
+      void this.setReducedMotion(event.matches);
+    };
+    this.reducedMotionQuery.addEventListener('change', this.onReducedMotionMediaChange);
+  }
+
+  private async setReducedMotion(enabled: boolean) {
+    if (this.reducedMotion === enabled) return;
+    this.reducedMotion = enabled;
+
+    if (enabled) {
+      this.detachInteractionListeners();
+      this.isInteracting = false;
+      this.lastPointerX = -9999;
+      this.lastPointerY = -9999;
+    } else {
+      this.applyViewportProfile();
+    }
+
+    const { Sprite } = await import('pixi.js');
+    await this.rebuildField(Sprite, {
+      staged: !enabled && this.isCompactProfile,
+    });
+
+    if (!enabled && this.interactive) {
+      this.attachInteractionListeners();
+    }
+  }
+
   private clientToLocal(clientX: number, clientY: number) {
     const rect = this.mountEl.getBoundingClientRect();
     return {
@@ -317,16 +476,55 @@ export class SaffronParticleEngine {
     this.maxParticles = profile.maxParticles;
     this.particleDensity = profile.particleDensity;
     this.brushRadius = profile.brushRadius;
+    this.pushStrength = profile.pushStrength;
     this.shockwaveRadius = profile.shockwaveRadius;
     this.shockwaveStrength = profile.shockwaveStrength;
     this.targetThreadSizePx = profile.targetThreadSizePx;
     this.textTargetThreadSizePx = profile.textTargetThreadSizePx;
     this.textMapOptions = profile.textMapOptions;
-    this.isMobileProfile = profile.isMobile;
+    this.isCompactProfile = profile.isCompact;
     this.backgroundParticleCount = profile.backgroundParticleCount;
     this.maxTextParticles = profile.maxTextParticles;
     this.textParticleBudgetRatio = profile.textParticleBudgetRatio;
-    this.enableBlendFeather = profile.enableBlendFeather;
+    this.enableBlendFeather = profile.enableBlendFeather && this.performanceTier !== 'low';
+  }
+
+  private markReady() {
+    if (this.engineReady) return;
+    this.engineReady = true;
+    this.onReady?.();
+  }
+
+  private activateLowPerformanceTier() {
+    if (this.performanceTier === 'low') return;
+    this.performanceTier = 'low';
+    storePerformanceTier('low');
+    this.enableBlendFeather = false;
+    this.velocityEpsilon = DEFAULTS.velocityEpsilon * LOW_TIER_VELOCITY_EPSILON_MULTIPLIER;
+  }
+
+  private sampleFps(deltaMS: number) {
+    this.fpsSampleFrames += 1;
+    this.fpsDeltaAccumulator += deltaMS;
+
+    if (this.fpsSampleFrames < FPS_SAMPLE_FRAMES) return;
+
+    const avgDeltaMs = this.fpsDeltaAccumulator / FPS_SAMPLE_FRAMES;
+    const fps = 1000 / avgDeltaMs;
+    const sampleWindowMs = avgDeltaMs * FPS_SAMPLE_FRAMES;
+
+    this.fpsSampleFrames = 0;
+    this.fpsDeltaAccumulator = 0;
+
+    if (this.isInteracting && fps < FPS_LOW_THRESHOLD) {
+      this.lowFpsDurationMs += sampleWindowMs;
+      if (this.lowFpsDurationMs >= FPS_LOW_DURATION_MS) {
+        this.activateLowPerformanceTier();
+      }
+      return;
+    }
+
+    this.lowFpsDurationMs = 0;
   }
 
   private particleCountForArea(area: number) {
@@ -376,7 +574,7 @@ export class SaffronParticleEngine {
     sprite.rotation = rotation;
     sprite.scale.set(scale);
     sprite.alpha = opts.alpha ?? (
-      layer === 'text' && this.isMobileProfile
+      layer === 'text' && this.isCompactProfile
         ? 0.9 + depth * 0.1
         : 0.82 + depth * 0.18
     );
@@ -437,7 +635,31 @@ export class SaffronParticleEngine {
     }
   }
 
-  private async rebuildField(Sprite: typeof import('pixi.js').Sprite) {
+  private async spawnCompactTextLayer(Sprite: typeof import('pixi.js').Sprite) {
+    const textCandidates = await buildTextSpawnPoints(
+      this.width,
+      this.height,
+      this.textMapOptions,
+    );
+
+    const textCap = this.maxTextParticles ?? textCandidates.length;
+    const textPoints = textCandidates.length <= textCap
+      ? textCandidates
+      : fitTextPointsToBudget(textCandidates, textCap);
+
+    this.spawnTextParticles(Sprite, textPoints);
+
+    if (this.enableBlendFeather && textPoints.length > 0) {
+      const blendCount = Math.floor(textPoints.length * 0.38);
+      const blendPoints = buildTextBlendPoints(textPoints, blendCount);
+      this.spawnTextParticles(Sprite, blendPoints, 0.45, 0.68);
+    }
+  }
+
+  private async rebuildField(
+    Sprite: typeof import('pixi.js').Sprite,
+    options: { staged?: boolean } = {},
+  ) {
     if (!this.app || !this.root) return;
 
     this.width = this.mountEl.clientWidth;
@@ -445,30 +667,27 @@ export class SaffronParticleEngine {
     this.clearParticles();
     this.initRenderLayers();
 
+    if (this.reducedMotion) {
+      this.spawnBackgroundField(Sprite, REDUCED_MOTION_PARTICLE_COUNT);
+      return;
+    }
+
+    if (this.isCompactProfile && this.backgroundParticleCount) {
+      this.spawnBackgroundField(Sprite, this.backgroundParticleCount);
+
+      if (options.staged) {
+        await yieldToNextFrame();
+      }
+
+      await this.spawnCompactTextLayer(Sprite);
+      return;
+    }
+
     const textCandidates = await buildTextSpawnPoints(
       this.width,
       this.height,
       this.textMapOptions,
     );
-
-    if (this.isMobileProfile && this.backgroundParticleCount) {
-      this.spawnBackgroundField(Sprite, this.backgroundParticleCount);
-
-      const textCap = this.maxTextParticles ?? textCandidates.length;
-      const textPoints = textCandidates.length <= textCap
-        ? textCandidates
-        : fitTextPointsToBudget(textCandidates, textCap);
-
-      this.spawnTextParticles(Sprite, textPoints);
-
-      if (this.enableBlendFeather && textPoints.length > 0) {
-        const blendCount = Math.floor(textPoints.length * 0.38);
-        const blendPoints = buildTextBlendPoints(textPoints, blendCount);
-        this.spawnTextParticles(Sprite, blendPoints, 0.45, 0.68);
-      }
-
-      return;
-    }
 
     const totalCount = this.particleCountForArea(this.width * this.height);
     const textBudget = Math.floor(totalCount * this.textParticleBudgetRatio);
@@ -519,10 +738,16 @@ export class SaffronParticleEngine {
 
   /** Per-frame velocity integration with friction — threads glide to a natural stop. */
   private integratePhysics() {
+    if (this.reducedMotion) return;
+
     const friction = this.linearFriction;
     const spinFriction = this.spinFriction;
-    const velEps = DEFAULTS.velocityEpsilon;
+    const velEps = this.velocityEpsilon;
     const spinEps = DEFAULTS.spinEpsilon;
+    const minX = -BOUNDS_MARGIN_PX;
+    const minY = -BOUNDS_MARGIN_PX;
+    const maxX = this.width + BOUNDS_MARGIN_PX;
+    const maxY = this.height + BOUNDS_MARGIN_PX;
 
     for (let i = 0; i < this.particles.length; i++) {
       const p = this.particles[i];
@@ -546,6 +771,22 @@ export class SaffronParticleEngine {
       if (Math.abs(p.vx) < velEps) p.vx = 0;
       if (Math.abs(p.vy) < velEps) p.vy = 0;
       if (Math.abs(p.va) < spinEps) p.va = 0;
+
+      if (p.x < minX) {
+        p.x = minX;
+        p.vx = 0;
+      } else if (p.x > maxX) {
+        p.x = maxX;
+        p.vx = 0;
+      }
+
+      if (p.y < minY) {
+        p.y = minY;
+        p.vy = 0;
+      } else if (p.y > maxY) {
+        p.y = maxY;
+        p.vy = 0;
+      }
 
       p.sprite.x = p.x;
       p.sprite.y = p.y;
@@ -588,7 +829,7 @@ export class SaffronParticleEngine {
     this.applyRadialImpulse(px, py, {
       radius: this.shockwaveRadius,
       strength: this.shockwaveStrength,
-      torqueScale: this.isMobileProfile ? 0.65 : 1.35,
+      torqueScale: this.isCompactProfile ? 0.65 : 1.35,
     });
   }
 

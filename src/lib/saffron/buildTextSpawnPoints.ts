@@ -30,6 +30,50 @@ const DEFAULT_TEXT_OPTIONS = {
   fontWeight: 600,
 } as const;
 
+const NARROW_VIEWPORT_WIDTH = 400;
+
+interface TextMapCacheEntry {
+  key: string;
+  points: TextSpawnPoint[];
+}
+
+let textMapCache: TextMapCacheEntry | null = null;
+
+function textMapCacheKey(
+  width: number,
+  height: number,
+  options: TextMapOptions,
+): string {
+  const {
+    text = DEFAULT_TEXT_OPTIONS.text,
+    fontFamily = DEFAULT_TEXT_OPTIONS.fontFamily,
+    fontSizeRatio = DEFAULT_TEXT_OPTIONS.fontSizeRatio,
+    sampleStep = DEFAULT_TEXT_OPTIONS.sampleStep,
+    alphaThreshold = DEFAULT_TEXT_OPTIONS.alphaThreshold,
+    isMobile = false,
+    isPortrait = false,
+    fontWeight = DEFAULT_TEXT_OPTIONS.fontWeight,
+  } = options;
+
+  return [
+    width,
+    height,
+    text,
+    fontFamily,
+    fontSizeRatio,
+    sampleStep,
+    alphaThreshold,
+    isMobile,
+    isPortrait,
+    fontWeight,
+  ].join('|');
+}
+
+/** Drop cached text-map points (e.g. after font load). */
+export function clearTextSpawnCache(): void {
+  textMapCache = null;
+}
+
 function fontCss(
   fontWeight: number,
   fontSize: number,
@@ -110,6 +154,11 @@ export async function buildTextSpawnPoints(
 ): Promise<TextSpawnPoint[]> {
   if (width <= 0 || height <= 0) return [];
 
+  const cacheKey = textMapCacheKey(width, height, options);
+  if (textMapCache?.key === cacheKey) {
+    return textMapCache.points;
+  }
+
   const {
     text,
     fontFamily,
@@ -126,9 +175,18 @@ export async function buildTextSpawnPoints(
     await document.fonts.ready;
   }
 
+  /** Downscaled mask on compact viewports — fewer pixels to scan, coords scaled back up. */
+  const maskScale = isMobile ? 0.5 : 1;
+  const maskWidth = Math.max(1, Math.round(width * maskScale));
+  const maskHeight = Math.max(1, Math.round(height * maskScale));
+  const effectiveSampleStep = width < NARROW_VIEWPORT_WIDTH && !isMobile
+    ? Math.max(sampleStep, 2)
+    : sampleStep;
+  const coordScale = width / maskWidth;
+
   const canvas = document.createElement('canvas');
-  canvas.width = width;
-  canvas.height = height;
+  canvas.width = maskWidth;
+  canvas.height = maskHeight;
 
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
   if (!ctx) return [];
@@ -136,36 +194,40 @@ export async function buildTextSpawnPoints(
   const fontSize = computeResponsiveFontSize(
     ctx,
     text,
-    width,
-    height,
+    maskWidth,
+    maskHeight,
     fontFamily,
     fontSizeRatio,
     resolvedWeight,
     isMobile,
   );
 
-  ctx.clearRect(0, 0, width, height);
+  ctx.clearRect(0, 0, maskWidth, maskHeight);
   ctx.fillStyle = '#ffffff';
   ctx.font = fontCss(resolvedWeight, fontSize, fontFamily);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(text, width / 2, height / 2);
+  ctx.fillText(text, maskWidth / 2, maskHeight / 2);
 
-  const { data } = ctx.getImageData(0, 0, width, height);
+  const { data } = ctx.getImageData(0, 0, maskWidth, maskHeight);
   const points: TextSpawnPoint[] = [];
 
-  for (let y = 0; y < height; y += sampleStep) {
-    for (let x = 0; x < width; x += sampleStep) {
-      if (alphaAt(data, width, x, y) < alphaThreshold) continue;
+  for (let y = 0; y < maskHeight; y += effectiveSampleStep) {
+    for (let x = 0; x < maskWidth; x += effectiveSampleStep) {
+      if (alphaAt(data, maskWidth, x, y) < alphaThreshold) continue;
+
+      const worldX = (x + (Math.random() - 0.5) * effectiveSampleStep * 0.65) * coordScale;
+      const worldY = (y + (Math.random() - 0.5) * effectiveSampleStep * 0.65) * coordScale;
 
       points.push({
-        x: x + (Math.random() - 0.5) * sampleStep * 0.65,
-        y: y + (Math.random() - 0.5) * sampleStep * 0.65,
-        rotation: rotationFromTextField(data, width, height, x, y),
+        x: worldX,
+        y: worldY,
+        rotation: rotationFromTextField(data, maskWidth, maskHeight, x, y),
       });
     }
   }
 
+  textMapCache = { key: cacheKey, points };
   return points;
 }
 

@@ -1,30 +1,58 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { SaffronParticleEngine } from '@/lib/saffron/SaffronParticleEngine';
 
 interface SaffronThreadsProps {
   className?: string;
   /** Disable pointer displacement (e.g. reduced-motion fallback still renders the field). */
   interactive?: boolean;
+  onError?: () => void;
+  onFirstTouch?: () => void;
 }
 
 export default function SaffronThreads({
   className = '',
   interactive = true,
+  onError,
+  onFirstTouch,
 }: SaffronThreadsProps) {
   const mountRef = useRef<HTMLDivElement>(null);
+  const onErrorRef = useRef(onError);
+  const onFirstTouchRef = useRef(onFirstTouch);
+  const [engineReady, setEngineReady] = useState(false);
+  const [hasFailed, setHasFailed] = useState(false);
+
+  onErrorRef.current = onError;
+  onFirstTouchRef.current = onFirstTouch;
 
   useEffect(() => {
     const mount = mountRef.current;
     if (!mount) return;
 
-    const engine = new SaffronParticleEngine(mount, { interactive });
     let cancelled = false;
+    let loggedError = false;
 
-    engine.init().catch((err) => {
-      if (!cancelled) console.error('Saffron particle engine failed:', err);
+    const reportError = (err: unknown) => {
+      if (cancelled || loggedError) return;
+      loggedError = true;
+      console.error('Saffron particle engine failed:', err);
+      setHasFailed(true);
+      onErrorRef.current?.();
+    };
+
+    setEngineReady(false);
+
+    const engine = new SaffronParticleEngine(mount, {
+      interactive,
+      onReady: () => {
+        if (!cancelled) setEngineReady(true);
+      },
+      onFirstTouch: () => onFirstTouchRef.current?.(),
+      onError: reportError,
     });
+
+    engine.init().catch(reportError);
 
     return () => {
       cancelled = true;
@@ -32,11 +60,24 @@ export default function SaffronThreads({
     };
   }, [interactive]);
 
+  if (hasFailed) return null;
+
   return (
     <div
       ref={mountRef}
-      className={`absolute inset-0 touch-none overscroll-none ${interactive ? 'cursor-crosshair' : ''} ${className}`}
-      aria-hidden="true"
-    />
+      className={`absolute inset-0 touch-none overscroll-none ${
+        interactive ? 'md:cursor-crosshair' : ''
+      } ${className}`}
+    >
+      <p className="sr-only">
+        Interactive saffron field — tap and drag to scatter threads.
+      </p>
+      {!engineReady && (
+        <div
+          className="pointer-events-none absolute inset-0 z-0 animate-pulse bg-gradient-to-br from-baba-burgundy via-baba-charcoal/40 to-baba-burgundy"
+          aria-hidden="true"
+        />
+      )}
+    </div>
   );
 }

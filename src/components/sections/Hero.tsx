@@ -57,12 +57,15 @@ function PhraseTagline({
   }
 
   return (
-    <span className={className} aria-label={TAGLINE}>
+    <span
+      className={`${className} flex flex-col items-center gap-2 md:inline md:gap-0`}
+      aria-label={TAGLINE}
+    >
       {TAGLINE_PHRASES.map((phrase, phraseIndex) => {
         const phraseDelay = TAGLINE_DELAY + phraseIndex * PHRASE_DURATION;
 
         return (
-          <span key={phrase.join('-')} className="inline-block">
+          <span key={phrase.join('-')} className="block md:inline-block">
             <span className="inline-block overflow-hidden align-bottom">
               <motion.span
                 className="inline-block will-change-[transform,opacity]"
@@ -77,7 +80,9 @@ function PhraseTagline({
                 {phrase.join('\u00A0')}
               </motion.span>
             </span>
-            {phraseIndex < TAGLINE_PHRASES.length - 1 ? '\u00A0' : ''}
+            {phraseIndex < TAGLINE_PHRASES.length - 1 ? (
+              <span className="hidden md:inline">{'\u00A0'}</span>
+            ) : null}
           </span>
         );
       })}
@@ -113,12 +118,12 @@ export default function Hero() {
         aria-hidden
       />
 
-      <div className="relative z-10 flex w-full max-w-[95vw] flex-col items-center [contain:layout_style]">
+      <div className="relative z-10 flex w-full max-w-[min(100%,22rem)] flex-col items-center sm:max-w-md md:max-w-5xl">
         <motion.h1
-          className="overflow-hidden pb-2 font-cormorant text-8xl font-light italic tracking-wide text-baba-cream md:text-[10rem]"
+          className="overflow-hidden pb-1 font-cormorant text-7xl font-light italic tracking-wide text-baba-cream sm:text-8xl md:pb-2 md:text-[10rem]"
           initial={false}
           animate={
-            isReady ? { maxHeight: 220, opacity: 1 } : { maxHeight: 0, opacity: 0 }
+            isReady ? { maxHeight: 280, opacity: 1 } : { maxHeight: 0, opacity: 0 }
           }
           transition={{ ...babaTransition, delay: babaDelay }}
         >
@@ -134,7 +139,7 @@ export default function Hero() {
           </motion.span>
         </motion.h1>
 
-        <p className="mt-6 font-cormorant text-[clamp(1rem,2.8vw,3.25rem)] font-light leading-tight tracking-tight whitespace-nowrap text-baba-cream">
+        <p className="mt-4 w-full px-1 font-cormorant text-[1.35rem] font-light leading-snug tracking-tight text-baba-cream sm:mt-5 sm:text-2xl sm:leading-tight md:mt-6 md:text-[clamp(1.5rem,2.8vw,3.25rem)] md:whitespace-nowrap">
           <PhraseTagline active={isReady} />
         </p>
       </div>
