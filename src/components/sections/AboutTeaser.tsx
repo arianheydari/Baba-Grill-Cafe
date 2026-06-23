@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useRef } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
@@ -11,9 +12,49 @@ const BODY_PARAGRAPHS = [
 ];
 
 export default function AboutTeaser() {
+  const sectionRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return;
+
+    const paragraphs = Array.from(
+      section.querySelectorAll<HTMLParagraphElement>('p[data-story-reveal="true"]'),
+    );
+    if (paragraphs.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => (a.boundingClientRect.top - b.boundingClientRect.top));
+
+        // Optional stagger: cascade when multiple enter together.
+        for (let i = 0; i < visible.length; i++) {
+          const el = visible[i].target as HTMLElement;
+          el.style.transitionDelay = `${i * 150}ms`;
+          el.classList.add('is-visible');
+        }
+
+        for (const entry of entries) {
+          if (entry.isIntersecting) continue;
+          const el = entry.target as HTMLElement;
+          el.style.transitionDelay = '0ms';
+          el.classList.remove('is-visible');
+        }
+      },
+      { threshold: 0.35 },
+    );
+
+    for (const p of paragraphs) observer.observe(p);
+
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <section
       id="our-story"
+      ref={sectionRef}
       className="relative flex min-h-[85vh] scroll-mt-28 items-center overflow-hidden py-20 md:scroll-mt-32 md:py-28"
     >
       <Image
@@ -53,7 +94,10 @@ export default function AboutTeaser() {
           <hr className="mx-auto mt-5 w-16 border-baba-gold/40" />
 
           <div className="mt-6 space-y-5">
-            <p className="font-cormorant text-lg italic leading-relaxed text-baba-cream md:text-xl md:leading-relaxed">
+            <p
+              data-story-reveal="true"
+              className="our-story-reveal font-cormorant text-lg italic leading-relaxed text-baba-cream md:text-xl md:leading-relaxed"
+            >
               The word{' '}
               <span className="text-baba-gold not-italic">Baba</span> means
               father—a symbol of family, tradition, and generosity. Inspired by
@@ -64,13 +108,17 @@ export default function AboutTeaser() {
             {BODY_PARAGRAPHS.map((paragraph) => (
               <p
                 key={paragraph.slice(0, 32)}
-                className="font-inter text-base leading-7 text-baba-cream/85 md:text-lg"
+                data-story-reveal="true"
+                className="our-story-reveal font-inter text-base leading-7 text-baba-cream/85 md:text-lg"
               >
                 {paragraph}
               </p>
             ))}
 
-            <p className="border-t border-baba-gold/20 pt-6 font-cormorant text-xl italic leading-relaxed text-baba-gold-light md:text-2xl">
+            <p
+              data-story-reveal="true"
+              className="our-story-reveal border-t border-baba-gold/20 pt-6 font-cormorant text-xl italic leading-relaxed text-baba-gold-light md:text-2xl"
+            >
               Welcome to Baba — where every meal is served with heart.
             </p>
           </div>

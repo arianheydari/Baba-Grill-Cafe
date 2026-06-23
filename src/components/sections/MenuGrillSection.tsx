@@ -1,36 +1,17 @@
 'use client';
 
-import { useState } from 'react';
-import Image from 'next/image';
 import FadeInUp from '@/components/ui/FadeInUp';
 import Button from '@/components/ui/Button';
 import SectionHeader from '@/components/ui/SectionHeader';
-import MenuExplorerPanel from '@/components/menu/MenuExplorerPanel';
-import { menu } from '@/lib/data/menu';
+import Menu3DScrollShowcase from '@/components/menu/Menu3DScrollShowcase';
 
 export default function MenuGrillSection() {
-  const [selectedCategory, setSelectedCategory] = useState(menu[0].id);
-
   return (
     <section
-      className="relative overflow-hidden py-20 md:py-28"
+      className="relative overflow-x-clip bg-baba-black"
       aria-label="Explore our menu"
     >
-      <Image
-        src="/photo_2026-06-23_01-03-55.png"
-        alt=""
-        fill
-        sizes="100vw"
-        className="object-cover object-center"
-        aria-hidden
-      />
-
-      <div
-        className="absolute inset-0 bg-gradient-to-b from-baba-black/88 via-baba-black/72 to-baba-black/88"
-        aria-hidden
-      />
-
-      <div className="relative z-10 mx-auto max-w-6xl px-4 text-center sm:px-6">
+      <div className="relative z-10 mx-auto max-w-6xl px-4 py-16 text-center sm:px-6 md:py-20">
         <FadeInUp>
           <SectionHeader
             persian="منوی ما"
@@ -40,15 +21,11 @@ export default function MenuGrillSection() {
         </FadeInUp>
       </div>
 
-      <div className="relative z-10 mx-auto mt-6 max-w-6xl px-6 md:mt-8">
-        <MenuExplorerPanel
-          selectedCategory={selectedCategory}
-          setSelectedCategory={setSelectedCategory}
-          visible
-        />
+      <div className="relative left-1/2 z-10 w-screen -translate-x-1/2">
+        <Menu3DScrollShowcase />
       </div>
 
-      <div className="relative z-10 mt-6 flex justify-center md:mt-8">
+      <div className="relative z-10 flex justify-center bg-[#0b0b0b] px-4 py-12 md:py-16">
         <Button href="/menu" variant="outline">
           View Full Menu
         </Button>
