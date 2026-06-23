@@ -8,3 +8,10 @@ npm-debug.log*
 .env*.local
 .vercel
 next-env.d.ts.bak
+
+# Large hero source files (committed deliverable is public/hero.mp4)
+public/Kermanshah1.mp4
+public/Kermanshah1-original.mp4
+public/hero-kermanshah.mp4
+public/Sequence 25.mp4
+public/Hero-original.mp4

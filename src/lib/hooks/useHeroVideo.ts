@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 
+export const HERO_VIDEO_SRC = '/hero.mp4';
+
 /**
  * Keeps the hero background video on its own compositor layer and recovers
  * from stalls / tab switches so playback stays smooth.

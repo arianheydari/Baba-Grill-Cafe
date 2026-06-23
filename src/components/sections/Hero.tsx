@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
-import { useHeroVideo } from '@/lib/hooks/useHeroVideo';
+import { useHeroVideo, HERO_VIDEO_SRC } from '@/lib/hooks/useHeroVideo';
 
 /** Soft ease-out — reads smoother than the previous snap on phrase reveals */
 const smoothEase = [0.16, 1, 0.3, 1] as const;
@@ -108,7 +108,7 @@ export default function Hero() {
         tabIndex={-1}
         className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center [backface-visibility:hidden] [transform:translateZ(0)]"
       >
-        <source src="/Hero.mp4" type="video/mp4" />
+        <source src={HERO_VIDEO_SRC} type="video/mp4" />
       </video>
 
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-baba-black/80 via-baba-black/45 to-baba-black/90" />
