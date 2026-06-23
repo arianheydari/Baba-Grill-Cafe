@@ -9,11 +9,11 @@ export const STORY_COPY = {
   title: 'Our Story',
   beatA:
     'The word Baba means father—a symbol of family, tradition, and generosity. Inspired by the warmth of Persian hospitality, Baba was created to bring people together over great food and memorable experiences.',
-  beatB:
-    'Our journey is rooted in a passion for sharing the rich flavours of Persian and Mediterranean cuisine. Drawing inspiration from recipes passed down through generations, we combine traditional ingredients, fresh produce, and modern cooking to create dishes that feel both familiar and exciting. At Baba, every guest is welcomed like family. Whether you\u2019re joining us for breakfast, brunch, lunch, or dinner, our goal is simple: to serve honest food, warm hospitality, and create a place where friends and families can gather, relax, and enjoy time together.',
+  beatB1:
+    'Our journey is rooted in a passion for sharing the rich flavours of Persian and Mediterranean cuisine. Drawing inspiration from recipes passed down through generations, we combine traditional ingredients, fresh produce, and modern cooking to create dishes that feel both familiar and exciting.',
+  beatB2:
+    'At Baba, every guest is welcomed like family. Whether you\u2019re joining us for breakfast, brunch, lunch, or dinner, our goal is simple: to serve honest food, warm hospitality, and create a place where friends and families can gather, relax, and enjoy time together.',
   beatC: 'Welcome to Baba — where every meal is served with heart.',
-  ctaLabel: 'Meet the Team',
-  ctaHref: '/about',
 } as const;
 
 export type StoryPairImage = {
@@ -40,9 +40,9 @@ export const STORY_PAIRS: StoryPair[] = [
       src: '/Bottom/IMG_7524.webp',
       alt: 'Baba bar with craft beer taps and spirits',
       aspectRatio: '3 / 4',
-      maxWidth: '340px',
-      mobileMaxWidth: '11.5rem',
-      rotate: '-2deg',
+      maxWidth: '680px',
+      mobileMaxWidth: '23rem',
+      rotate: '-4.5deg',
     },
   },
   {
@@ -52,9 +52,9 @@ export const STORY_PAIRS: StoryPair[] = [
       src: '/Bottom/IMG_7541.webp',
       alt: 'Specialty coffee beans and syrups on display',
       aspectRatio: '4 / 3',
-      maxWidth: '380px',
-      mobileMaxWidth: '11rem',
-      rotate: '1.5deg',
+      maxWidth: '760px',
+      mobileMaxWidth: '22rem',
+      rotate: '4deg',
     },
   },
   {
@@ -64,9 +64,9 @@ export const STORY_PAIRS: StoryPair[] = [
       src: '/Bottom/IMG_7543.webp',
       alt: 'Persian gold calligraphy wall art in the restaurant',
       aspectRatio: '5 / 4',
-      maxWidth: '360px',
-      mobileMaxWidth: '11.25rem',
-      rotate: '-1.5deg',
+      maxWidth: '720px',
+      mobileMaxWidth: '22.5rem',
+      rotate: '-3.5deg',
     },
   },
 ];

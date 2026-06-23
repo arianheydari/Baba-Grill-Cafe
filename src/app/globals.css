@@ -57,7 +57,17 @@ body {
   backface-visibility: hidden;
 }
 
-/* Our Story — scroll-synced beats use GSAP in OurStoryJourney.tsx */
+/* Our Story — photo framing & scroll-synced beats (GSAP in OurStoryJourney.tsx) */
+.story-photo-shadow {
+  box-shadow: 0 28px 56px rgba(0, 0, 0, 0.55);
+}
+
+.story-photo-frame {
+  box-shadow:
+    inset 0 0 0 1px rgba(196, 151, 58, 0.28),
+    0 24px 60px rgba(0, 0, 0, 0.5);
+}
+
 [data-story-beat] {
   opacity: 0;
   transform: translateY(32px);

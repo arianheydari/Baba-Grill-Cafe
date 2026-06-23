@@ -2,11 +2,9 @@
 
 import { useRef } from 'react';
 import Image from 'next/image';
-import Link from 'next/link';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
-import { ArrowRight } from 'lucide-react';
 import {
   PIN_SCROLL_END,
   STORY_COPY,
@@ -34,12 +32,78 @@ const VISIBLE = {
   filter: 'blur(0px)',
 };
 
+/** Text follows image within each beat */
+const TEXT_REVEAL_LAG = 0.1;
+
 /** Focus a row inside the pinned viewport — mobile sits higher so the SVG path stays visible */
 function getRowFocusY(row: HTMLElement, viewportH: number) {
   const isMobile = window.matchMedia('(max-width: 767px)').matches;
   const focusRatio = isMobile ? 0.36 : 0.5;
   const rowCenter = row.offsetTop + row.offsetHeight / 2;
   return viewportH * focusRatio - rowCenter;
+}
+
+function StoryPhotoFrame({
+  image,
+  priority = false,
+}: {
+  image: StoryPair['image'];
+  priority?: boolean;
+}) {
+  const rotate = image.rotate ?? '0deg';
+
+  return (
+    <div
+      className="relative w-[92vw] md:w-full md:max-w-[var(--story-img-max-desktop)]"
+      style={{
+        maxWidth: image.mobileMaxWidth,
+        aspectRatio: image.aspectRatio,
+        ['--story-img-max-desktop' as string]: image.maxWidth,
+      }}
+    >
+      <div
+        className="story-photo-shadow absolute inset-0 rounded-sm bg-baba-charcoal/90"
+        style={{
+          transform: `${rotate} translate(7px, 11px)`,
+        }}
+        aria-hidden
+      />
+      <div
+        className="story-photo-frame relative h-full w-full overflow-hidden rounded-sm ring-1 ring-baba-gold/25"
+        style={{ transform: rotate }}
+      >
+        <Image
+          src={image.src}
+          alt={image.alt}
+          fill
+          priority={priority}
+          loading={priority ? undefined : 'lazy'}
+          sizes="(max-width: 767px) 92vw, 56vw"
+          className="object-cover"
+        />
+        <div
+          className="pointer-events-none absolute inset-0 rounded-sm bg-[radial-gradient(ellipse_at_center,transparent_42%,rgba(9,8,10,0.5)_100%)]"
+          aria-hidden
+        />
+        <span
+          className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 border-l border-t border-baba-gold/55"
+          aria-hidden
+        />
+        <span
+          className="pointer-events-none absolute right-2.5 top-2.5 h-3.5 w-3.5 border-r border-t border-baba-gold/55"
+          aria-hidden
+        />
+        <span
+          className="pointer-events-none absolute bottom-2.5 left-2.5 h-3.5 w-3.5 border-b border-l border-baba-gold/55"
+          aria-hidden
+        />
+        <span
+          className="pointer-events-none absolute bottom-2.5 right-2.5 h-3.5 w-3.5 border-b border-r border-baba-gold/55"
+          aria-hidden
+        />
+      </div>
+    </div>
+  );
 }
 
 function StoryPairRow({
@@ -59,35 +123,16 @@ function StoryPairRow({
         imageFirst ? 'md:flex-row' : 'md:flex-row-reverse'
       }`}
     >
-      {/* Mobile: image + text stay grouped; desktop: alternating zig-zag */}
       <div
-        className={`flex w-full max-w-[min(100%,22rem)] flex-col items-center gap-3 md:max-w-none md:gap-14 ${
+        className={`flex w-full max-w-[min(100%,44rem)] flex-col items-center gap-3 md:max-w-none md:gap-14 ${
           imageFirst ? 'md:flex-row' : 'md:flex-row-reverse'
         }`}
       >
         <div
           data-story-pic={pair.id}
-          className="flex w-full shrink-0 justify-center md:w-[42%]"
+          className="flex w-full shrink-0 justify-center md:w-[56%]"
         >
-          <div
-            className="story-reveal-card relative w-[46vw] overflow-hidden rounded-sm shadow-[0_16px_40px_rgba(0,0,0,0.45)] ring-1 ring-baba-gold/20 md:w-full md:max-w-[var(--story-img-max-desktop)] md:shadow-[0_24px_60px_rgba(0,0,0,0.5)]"
-            style={{
-              maxWidth: image.mobileMaxWidth,
-              aspectRatio: image.aspectRatio,
-              transform: image.rotate ? `rotate(${image.rotate})` : undefined,
-              ['--story-img-max-desktop' as string]: image.maxWidth,
-            }}
-          >
-            <Image
-              src={image.src}
-              alt={image.alt}
-              fill
-              priority={priority}
-              loading={priority ? undefined : 'lazy'}
-              sizes="(max-width: 767px) 46vw, 42vw"
-              className="object-cover"
-            />
-          </div>
+          <StoryPhotoFrame image={image} priority={priority} />
         </div>
 
         <div
@@ -106,32 +151,18 @@ function StoryPairRow({
             )}
 
             {pair.id === 2 && (
-              <p className="font-inter text-sm leading-6 text-baba-cream/85 md:text-lg md:leading-7">
-                {STORY_COPY.beatB}
-              </p>
+              <div className="space-y-4 font-inter text-sm leading-6 text-baba-cream/85 md:space-y-5 md:text-lg md:leading-7">
+                <p>{STORY_COPY.beatB1}</p>
+                <p>{STORY_COPY.beatB2}</p>
+              </div>
             )}
 
             {pair.id === 3 && (
-              <>
-                <p className="border-t border-baba-gold/20 pt-3 font-cormorant text-lg italic leading-relaxed text-baba-gold-light md:pt-4 md:text-2xl">
+              <div className="border-t border-baba-gold/45 pt-4 text-center md:pt-6">
+                <p className="font-cormorant text-2xl italic leading-snug text-baba-gold-light md:text-3xl md:leading-tight lg:text-4xl">
                   {STORY_COPY.beatC}
                 </p>
-                <div data-story-cta className="mt-4 md:mt-6">
-                  <Link
-                    href={STORY_COPY.ctaHref}
-                    className="group inline-flex items-center gap-2 rounded-sm font-inter text-xs uppercase tracking-widest text-baba-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-baba-gold md:text-sm"
-                  >
-                    <span className="relative">
-                      {STORY_COPY.ctaLabel}
-                      <span className="absolute -bottom-1 left-0 h-px w-0 bg-baba-gold transition-all duration-300 group-hover:w-full" />
-                    </span>
-                    <ArrowRight
-                      size={16}
-                      className="transition-transform duration-300 group-hover:translate-x-1"
-                    />
-                  </Link>
-                </div>
-              </>
+              </div>
             )}
           </div>
         </div>
@@ -163,6 +194,12 @@ export default function OurStoryJourney() {
       const rows = gsap.utils.toArray<HTMLElement>(
         section.querySelectorAll('[data-story-row]'),
       );
+      const pics = gsap.utils.toArray<HTMLElement>(
+        section.querySelectorAll('[data-story-pic]'),
+      );
+      const texts = gsap.utils.toArray<HTMLElement>(
+        section.querySelectorAll('[data-story-text]'),
+      );
 
       const pathAt = (progress: number) => length * (1 - progress);
 
@@ -172,13 +209,14 @@ export default function OurStoryJourney() {
 
       if (prefersReducedMotion) {
         gsap.set(path, { strokeDasharray: length, strokeDashoffset: 0 });
-        gsap.set([intro, ...rows], VISIBLE);
+        gsap.set([intro, ...pics, ...texts], VISIBLE);
         return () => window.removeEventListener('resize', refresh);
       }
 
       gsap.set(path, { strokeDasharray: length, strokeDashoffset: length });
       gsap.set(intro, HIDDEN);
-      gsap.set(rows, HIDDEN);
+      gsap.set(pics, HIDDEN);
+      gsap.set(texts, HIDDEN);
 
       const focusRow = (index: number) =>
         getRowFocusY(rows[index], window.innerHeight);
@@ -197,14 +235,29 @@ export default function OurStoryJourney() {
 
       const segmentDuration = 0.32;
 
-      // Intro header
+      const revealBeat = (index: number) => {
+        tl.to(
+          pics[index],
+          { ...VISIBLE, ease: 'power2.out', duration: segmentDuration },
+          '<',
+        );
+        tl.to(
+          texts[index],
+          {
+            ...VISIBLE,
+            ease: 'power2.out',
+            duration: segmentDuration - TEXT_REVEAL_LAG,
+          },
+          `<+=${TEXT_REVEAL_LAG}`,
+        );
+      };
+
       tl.to(intro, {
         ...VISIBLE,
         ease: 'power2.out',
         duration: 0.22,
       });
 
-      // ── Sequence 1: line segment 1 + pair 1 ──────────────────────────
       tl.to(
         track,
         {
@@ -223,13 +276,8 @@ export default function OurStoryJourney() {
         },
         '<',
       );
-      tl.to(
-        rows[0],
-        { ...VISIBLE, ease: 'power2.out', duration: segmentDuration },
-        '<',
-      );
+      revealBeat(0);
 
-      // ── Sequence 2: line segment 2 + pair 2 ──────────────────────────
       tl.to(
         track,
         {
@@ -248,13 +296,8 @@ export default function OurStoryJourney() {
         },
         '<',
       );
-      tl.to(
-        rows[1],
-        { ...VISIBLE, ease: 'power2.out', duration: segmentDuration },
-        '<',
-      );
+      revealBeat(1);
 
-      // ── Sequence 3: line segment 3 + pair 3 ──────────────────────────
       tl.to(
         track,
         {
@@ -269,13 +312,8 @@ export default function OurStoryJourney() {
         { strokeDashoffset: 0, ease: 'none', duration: segmentDuration },
         '<',
       );
-      tl.to(
-        rows[2],
-        { ...VISIBLE, ease: 'power2.out', duration: segmentDuration },
-        '<',
-      );
+      revealBeat(2);
 
-      // Hold finale before unpin
       tl.to({}, { duration: 0.14 }, '>');
 
       return () => window.removeEventListener('resize', refresh);
@@ -294,7 +332,6 @@ export default function OurStoryJourney() {
         ref={pinRef}
         className="relative h-screen w-full overflow-hidden"
       >
-        {/* Layer 0 — pinned textured background */}
         <Image
           src="/Bottom/IMG_7544.webp"
           alt=""
@@ -305,16 +342,26 @@ export default function OurStoryJourney() {
           aria-hidden
         />
         <div
-          className="absolute inset-0 z-0 bg-gradient-to-b from-baba-black/35 via-baba-black/15 to-baba-black/55"
+          className="absolute inset-0 z-0 bg-gradient-to-b from-baba-black/40 via-baba-burgundy/10 to-baba-black/60"
+          aria-hidden
+        />
+        <div
+          className="absolute inset-0 z-0 bg-[radial-gradient(ellipse_85%_55%_at_50%_38%,rgba(196,151,58,0.14),transparent_68%)]"
+          aria-hidden
+        />
+        <div
+          className="absolute inset-0 z-0 bg-[radial-gradient(ellipse_45%_35%_at_15%_75%,rgba(196,151,58,0.08),transparent_60%)]"
+          aria-hidden
+        />
+        <div
+          className="absolute inset-0 z-0 bg-[radial-gradient(ellipse_40%_30%_at_88%_22%,rgba(232,200,122,0.06),transparent_55%)]"
           aria-hidden
         />
 
-        {/* Layer 20 — tall vertical track (rows scroll through the pin window) */}
         <div
           ref={trackRef}
           className="relative z-20 flex w-full flex-col will-change-transform"
         >
-          {/* Layer 10 — golden path spans the full track height */}
           <div className="pointer-events-none absolute inset-0 z-10 h-full w-full">
             <svg
               className="h-full w-full"
@@ -353,7 +400,6 @@ export default function OurStoryJourney() {
             </svg>
           </div>
 
-          {/* Content rows — flex column, each pair in its own band */}
           <div className="relative z-20 flex flex-col">
             <header
               data-story-intro
