@@ -1,5 +1,33 @@
 import type { TextMapOptions } from './buildTextSpawnPoints';
 
+/**
+ * Saffron viewport tuning — single source of truth for particle budgets and touch feel.
+ *
+ * | Constant / block          | Affects |
+ * |---------------------------|---------|
+ * | MOBILE_BREAKPOINT (768)   | `compact` vs `desktop` device tier |
+ * | MAX_DEVICE_PIXEL_RATIO (2)| WebGL render resolution cap |
+ * | DESKTOP.min/maxParticles  | Desktop particle budget floor/ceiling |
+ * | DESKTOP.particleDensity   | Desktop particles per px² when no fixed count |
+ * | COMPACT.backgroundParticleCount (4800) | Compact full-screen carpet density |
+ * | COMPACT.maxTextParticles (2600) | "Baba" text layer cap on compact |
+ * | COMPACT.particleDensity   | Compact density fallback |
+ * | COMPACT.targetThreadSizePx (10.5) | Background thread scale on compact |
+ * | COMPACT.textTargetThreadSizePx (9.5) | Text thread scale on compact |
+ * | COMPACT.textMapOptions.sampleStep (1) | Text mask scan resolution |
+ * | COMPACT.textMapOptions.fontWeight (500) | "Baba" letterform thickness |
+ * | COMPACT.enableBlendFeather  | Soft edge ring around wordmark on compact |
+ * | TOUCH_INTERACTION.brushRadius (84) | Swipe reach (`pointer: coarse`) |
+ * | TOUCH_INTERACTION.shockwaveRadius (100) | Tap ripple reach on touch |
+ * | TOUCH_INTERACTION.shockwaveStrength (9) | Tap impulse on touch |
+ * | TOUCH_INTERACTION.pushStrength (3.0) | Swipe impulse on touch |
+ * | DESKTOP.brushRadius (60)  | Mouse hover/drag reach |
+ * | DESKTOP.shockwaveRadius (190) | Mouse click ripple reach |
+ * | DESKTOP.shockwaveStrength (22) | Mouse click impulse |
+ * | DESKTOP.pushStrength (4.2) | Mouse drag impulse |
+ * | DESKTOP_SPAWN.textParticleBudgetRatio (0.48) | Desktop text vs background split |
+ */
+
 export const MOBILE_BREAKPOINT = 768;
 export const MAX_DEVICE_PIXEL_RATIO = 2;
 
