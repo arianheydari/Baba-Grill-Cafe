@@ -6,8 +6,6 @@ import { motion, type Variants } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
 import {
   useHeroVideo,
-  HERO_VIDEO_SRC,
-  HERO_POSTER_SRC,
 } from '@/lib/hooks/useHeroVideo';
 
 /** Luxurious deceleration — matches our-story reveal curve */
@@ -109,30 +107,31 @@ function PhraseTagline({
 }
 
 export default function Hero() {
-  const { videoRef, isReady, useVideo } = useHeroVideo();
+  const { videoRef, isReady, useVideo, videoSrc, posterSrc } = useHeroVideo();
 
   return (
     <section className="relative flex h-screen h-[100dvh] flex-col items-center justify-center overflow-hidden px-4 text-center sm:px-6">
       {useVideo ? (
         <video
           ref={videoRef}
+          key={videoSrc}
           autoPlay
           muted
           loop
           playsInline
           preload="auto"
-          poster={HERO_POSTER_SRC}
+          poster={posterSrc}
           disablePictureInPicture
           disableRemotePlayback
           aria-hidden
           tabIndex={-1}
           className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center [backface-visibility:hidden] [transform:translateZ(0)]"
         >
-          <source src={HERO_VIDEO_SRC} type="video/mp4" />
+          <source src={videoSrc} type="video/mp4" />
         </video>
       ) : (
         <Image
-          src={HERO_POSTER_SRC}
+          src={posterSrc}
           alt=""
           fill
           priority

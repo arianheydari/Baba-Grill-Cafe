@@ -1,9 +1,28 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
-export const HERO_VIDEO_SRC = '/hero.mp4';
+export const HERO_VIDEO_SRC_DESKTOP = '/hero.mp4';
+export const HERO_VIDEO_SRC_MOBILE = '/hero-mobile.mp4';
 export const HERO_POSTER_SRC = '/hero-poster.webp';
+export const HERO_MOBILE_POSTER_SRC = '/hero-mobile-poster.webp';
+
+/** Matches Tailwind `md` — video swap at 768px and above uses desktop asset. */
+export const HERO_MOBILE_MAX_WIDTH = 767;
+
+export function pickHeroVideoSrc(): string {
+  if (typeof window === 'undefined') return HERO_VIDEO_SRC_DESKTOP;
+  return window.matchMedia(`(max-width: ${HERO_MOBILE_MAX_WIDTH}px)`).matches
+    ? HERO_VIDEO_SRC_MOBILE
+    : HERO_VIDEO_SRC_DESKTOP;
+}
+
+export function pickHeroPosterSrc(): string {
+  if (typeof window === 'undefined') return HERO_POSTER_SRC;
+  return window.matchMedia(`(max-width: ${HERO_MOBILE_MAX_WIDTH}px)`).matches
+    ? HERO_MOBILE_POSTER_SRC
+    : HERO_POSTER_SRC;
+}
 
 function shouldUseVideo() {
   if (typeof window === 'undefined') return true;
@@ -24,6 +43,8 @@ export function useHeroVideo() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isReady, setIsReady] = useState(false);
   const [useVideo, setUseVideo] = useState(true);
+  const [videoSrc, setVideoSrc] = useState(HERO_VIDEO_SRC_DESKTOP);
+  const [posterSrc, setPosterSrc] = useState(HERO_POSTER_SRC);
 
   useEffect(() => {
     setUseVideo(shouldUseVideo());
@@ -31,6 +52,21 @@ export function useHeroVideo() {
     const onPrefChange = () => setUseVideo(shouldUseVideo());
     motionMq.addEventListener('change', onPrefChange);
     return () => motionMq.removeEventListener('change', onPrefChange);
+  }, []);
+
+  useLayoutEffect(() => {
+    const mobileMq = window.matchMedia(
+      `(max-width: ${HERO_MOBILE_MAX_WIDTH}px)`,
+    );
+
+    const syncSources = () => {
+      setVideoSrc(pickHeroVideoSrc());
+      setPosterSrc(pickHeroPosterSrc());
+    };
+
+    syncSources();
+    mobileMq.addEventListener('change', syncSources);
+    return () => mobileMq.removeEventListener('change', syncSources);
   }, []);
 
   useEffect(() => {
@@ -41,6 +77,9 @@ export function useHeroVideo() {
 
     const video = videoRef.current;
     if (!video) return;
+
+    setIsReady(false);
+    video.load();
 
     const motionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -101,7 +140,7 @@ export function useHeroVideo() {
       window.removeEventListener('pageshow', onPageShow);
       motionMq.removeEventListener('change', play);
     };
-  }, [useVideo]);
+  }, [useVideo, videoSrc]);
 
-  return { videoRef, isReady, useVideo };
+  return { videoRef, isReady, useVideo, videoSrc, posterSrc };
 }

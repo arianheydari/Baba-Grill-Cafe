@@ -15,4 +15,7 @@ public/Kermanshah1-original.mp4
 public/hero-kermanshah.mp4
 public/Sequence 25.mp4
 public/Hero-original.mp4
+
+# Mobile hero source (>100 MB). Run npm run optimize:hero-mobile → public/hero-mobile.mp4
+public/mobile hero/
 .env

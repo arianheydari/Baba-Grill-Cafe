@@ -9,6 +9,7 @@
     "lint": "next lint",
     "extract:saffron": "node scripts/extract-saffron-threads.mjs",
     "optimize:hero": "node scripts/optimize-hero-video.mjs",
+    "optimize:hero-mobile": "node scripts/optimize-mobile-hero-video.mjs",
     "optimize:images": "node scripts/optimize-images.mjs",
     "generate:favicon": "node scripts/generate-favicon.mjs",
     "generate:og": "node scripts/generate-og-image.mjs"
