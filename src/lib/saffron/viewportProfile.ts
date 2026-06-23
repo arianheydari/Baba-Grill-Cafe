@@ -10,10 +10,10 @@ import type { TextMapOptions } from './buildTextSpawnPoints';
  * | DESKTOP.min/maxParticles  | Desktop particle budget floor/ceiling |
  * | DESKTOP.particleDensity   | Desktop particles per px² when no fixed count |
  * | COMPACT.backgroundParticleCount (2000) | Compact full-screen carpet density reference |
- * | COMPACT.maxTextParticles (1100) | "Baba" text layer cap on compact |
+ * | COMPACT.maxTextParticles (800) | "Baba" text layer cap on compact |
  * | COMPACT.particleDensity   | Compact density fallback |
  * | COMPACT.targetThreadSizePx (9) | Background thread scale on compact |
- * | COMPACT.textTargetThreadSizePx (10) | Text thread scale on compact — slightly larger than bg so Baba reads clearly |
+ * | COMPACT.textTargetThreadSizePx (9.5) | Text thread scale on compact |
  * | COMPACT.textMapOptions.sampleStep (1) | Text mask scan resolution |
  * | COMPACT.textMapOptions.fontWeight (500) | "Baba" letterform thickness |
  * | COMPACT.enableBlendFeather  | Soft edge ring around wordmark on compact |
@@ -79,12 +79,12 @@ const COMPACT = {
    * Text cap kept at ~40% of typical bg count; text threads render slightly larger than bg.
    */
   backgroundParticleCount: 2000,
-  maxTextParticles: 1100,
+  maxTextParticles: 800,
   minParticles: 2000,
   maxParticles: 4000,
   particleDensity: 0.000009,
   targetThreadSizePx: 9,
-  textTargetThreadSizePx: 10,
+  textTargetThreadSizePx: 9.5,
   textParticleBudgetRatio: 1,
   textHaloBackgroundRatio: 0,
   textHaloPaddingRatio: 0,
