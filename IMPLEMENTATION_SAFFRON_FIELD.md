@@ -1,7 +1,7 @@
 # Saffron Field — Mobile Polish & Performance Plan
 
 > **Scope:** Mobile-first refinements to the interactive saffron canvas (`SaffronInterlude`), particle engine, text formation, touch physics, and performance — **Pixi.js / WebGL only**.  
-> **Status:** Planned  
+> **Status:** Implemented (Phases 1–4 complete; manual QA pending)  
 > **Last updated:** 2026-06-23  
 > **Companion docs:** `IMPLEMENTATION_DESIGN.md` (homepage visual polish — separate pass)  
 > **Primary files:** `src/lib/saffron/SaffronParticleEngine.ts`, `src/lib/saffron/viewportProfile.ts`, `src/lib/saffron/buildTextSpawnPoints.ts`, `src/components/SaffronThreads.tsx`, `src/components/sections/SaffronInterlude.tsx`
@@ -400,59 +400,59 @@ Copy status: `[ ]` todo · `[~]` in progress · `[x]` done · `[-]` skipped
 
 ### Phase 1 — Quick wins
 
-- [ ] **1.1** Add Cormorant weight `500` to `layout.tsx` *or* switch mobile map to weight `400`
-- [ ] **1.1** Verify "Baba" mask letterforms on mobile DevTools
-- [ ] **1.2** Introduce `getDeviceTier()` — separate `compact` vs `touch` modifiers
-- [ ] **1.2** Wire particle budget to `compact` only (not coarse pointer alone)
-- [ ] **1.2** Wire touch radii to `touch` modifier
+- [x] **1.1** Add Cormorant weight `500` to `layout.tsx` *or* switch mobile map to weight `400`
+- [x] **1.1** Verify "Baba" mask letterforms on mobile DevTools
+- [x] **1.2** Introduce `getDeviceTier()` — separate `compact` vs `touch` modifiers
+- [x] **1.2** Wire particle budget to `compact` only (not coarse pointer alone)
+- [x] **1.2** Wire touch radii to `touch` modifier
 - [ ] **1.2** QA on touchscreen laptop at desktop width
-- [ ] **1.3** Add mobile `pushStrength` to `viewportProfile` (~2.8–3.2)
-- [ ] **1.3** Apply `pushStrength` from profile in engine
+- [x] **1.3** Add mobile `pushStrength` to `viewportProfile` (~2.8–3.2)
+- [x] **1.3** Apply `pushStrength` from profile in engine
 - [ ] **1.3** QA swipe feel vs tap ripple balance
-- [ ] **1.4** Implement tap-vs-drag slop detection on touch
-- [ ] **1.4** Move shockwave from `touchstart` to `touchend` for true taps
+- [x] **1.4** Implement tap-vs-drag slop detection on touch
+- [x] **1.4** Move shockwave from `touchstart` to `touchend` for true taps
 - [ ] **1.4** QA tap / drag / long-press edge cases
 
 ### Phase 2 — Performance
 
-- [ ] **2.1** Debounce resize handler (250ms)
-- [ ] **2.1** Ignore sub-2px dimension noise on resize
+- [x] **2.1** Debounce resize handler (250ms)
+- [x] **2.1** Ignore sub-2px dimension noise on resize
 - [ ] **2.1** QA orientation rotate on iOS Safari
-- [ ] **2.2** Staged spawn: background first, text + blend second frame
-- [ ] **2.2** Optional loading shimmer until `engineReady`
+- [x] **2.2** Staged spawn: background first, text + blend second frame
+- [x] **2.2** Optional loading shimmer until `engineReady`
 - [ ] **2.2** QA perceived load on throttled 4× CPU
-- [ ] **2.3** Optimize text map (downscaled mask *or* adaptive `sampleStep`)
-- [ ] **2.3** Cache text map when dimensions unchanged
+- [x] **2.3** Optimize text map (downscaled mask *or* adaptive `sampleStep`)
+- [x] **2.3** Cache text map when dimensions unchanged
 - [ ] **2.3** QA rebuild time after orientation change
-- [ ] **2.4** FPS sampling via ticker `deltaMS`
-- [ ] **2.4** Low-tier fallback behavior defined and implemented
+- [x] **2.4** FPS sampling via ticker `deltaMS`
+- [x] **2.4** Low-tier fallback behavior defined and implemented
 - [ ] **2.4** Stress test rapid swipes
-- [ ] **2.5** Soft clamp particles inside canvas bounds in `integratePhysics`
+- [x] **2.5** Soft clamp particles inside canvas bounds in `integratePhysics`
 - [ ] **2.5** QA edge taps do not empty the field permanently
 
 ### Phase 3 — Accessibility & polish
 
-- [ ] **3.1** Live `prefers-reduced-motion` media query listener
-- [ ] **3.1** Reduced-motion: disable interaction + optional lower particle count
-- [ ] **3.2** Loading state while Pixi initializes
-- [ ] **3.2** Error fallback (pattern + caption, no broken empty section)
-- [ ] **3.3** First-visit mobile interaction hint
-- [ ] **3.3** `sessionStorage` dismiss after first touch
-- [ ] **3.4** Improve screen reader labeling
-- [ ] **3.4** Remove `cursor-crosshair` on mobile
+- [x] **3.1** Live `prefers-reduced-motion` media query listener
+- [x] **3.1** Reduced-motion: disable interaction + optional lower particle count
+- [x] **3.2** Loading state while Pixi initializes
+- [x] **3.2** Error fallback (pattern + caption, no broken empty section)
+- [x] **3.3** First-visit mobile interaction hint
+- [x] **3.3** `sessionStorage` dismiss after first touch
+- [x] **3.4** Improve screen reader labeling
+- [x] **3.4** Remove `cursor-crosshair` on mobile
 
 ### Phase 4 — Cleanup & DX
 
-- [ ] **4.1** Remove unused `getTextBounds` / `randomPointInTextHalo`
-- [ ] **4.2** Configure ESLint (`next lint` strict)
-- [ ] **4.2** Fix any lint issues in saffron files
-- [ ] **4.3** Document tuning constants in `viewportProfile.ts`
+- [x] **4.1** Remove unused `getTextBounds` / `randomPointInTextHalo`
+- [x] **4.2** Configure ESLint (`next lint` strict)
+- [x] **4.2** Fix any lint issues in saffron files
+- [x] **4.3** Document tuning constants in `viewportProfile.ts`
 
 ### Testing sign-off
 
 - [ ] **T1–T8** Mobile manual tests passed
 - [ ] **T9–T11** Desktop / hybrid tests passed
-- [ ] `npm run build` passes
+- [x] `npm run build` passes
 - [ ] No new console errors on homepage load
 - [ ] Stakeholder sign-off on premium feel (tap + swipe + density)
 
@@ -465,19 +465,17 @@ Copy status: `[ ]` todo · `[~]` in progress · `[x]` done · `[-]` skipped
 | `backgroundParticleCount` | 4800 | `viewportProfile.ts` | Full-screen carpet density |
 | `maxTextParticles` | 2600 | `viewportProfile.ts` | "Baba" letter density cap |
 | `sampleStep` | 1 | mobile `textMapOptions` | Text map resolution |
-| `fontWeight` | 500 ⚠️ | mobile `textMapOptions` | Letterform thickness |
+| `fontWeight` | 500 | mobile `textMapOptions` | Letterform thickness |
 | `textTargetThreadSizePx` | 9.5 | `viewportProfile.ts` | Text thread scale |
 | `targetThreadSizePx` | 10.5 | `viewportProfile.ts` | Background thread scale |
 | `shockwaveRadius` | 100 | `viewportProfile.ts` | Tap ripple reach |
 | `shockwaveStrength` | 9 | `viewportProfile.ts` | Tap impulse |
 | `brushRadius` | 84 | `viewportProfile.ts` | Swipe reach |
-| `pushStrength` | 4.2 ⚠️ desktop value | `DEFAULTS` | Swipe impulse |
+| `pushStrength` | 3.0 touch / 4.2 desktop | `viewportProfile.ts` | Swipe impulse |
 | `linearFriction` | 0.96 | `DEFAULTS` | Glide decay |
 | `spinFriction` | 0.95 | `DEFAULTS` | Spin decay |
 | `blendFeatherRatio` | 0.38 | `rebuildField` | Edge softening |
 | DPR cap | 2 | `viewportProfile.ts` | Render resolution |
-
-⚠️ = flagged for change in Phase 1
 
 ---
 

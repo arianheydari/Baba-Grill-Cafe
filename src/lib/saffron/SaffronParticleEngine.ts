@@ -689,12 +689,11 @@ export class SaffronParticleEngine {
       this.textMapOptions,
     );
 
-    const totalCount = this.particleCountForArea(this.width * this.height);
-    const textBudget = Math.floor(totalCount * this.textParticleBudgetRatio);
-    const textPoints = fitTextPointsToBudget(textCandidates, textBudget);
-    const backgroundCount = Math.max(0, totalCount - textPoints.length);
-
+    const backgroundCount = this.particleCountForArea(this.width * this.height);
     this.spawnBackgroundField(Sprite, backgroundCount);
+
+    const textBudget = Math.floor(backgroundCount * this.textParticleBudgetRatio);
+    const textPoints = fitTextPointsToBudget(textCandidates, textBudget);
     this.spawnTextParticles(Sprite, textPoints);
   }
 
