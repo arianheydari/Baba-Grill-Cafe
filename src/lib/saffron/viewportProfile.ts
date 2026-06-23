@@ -9,8 +9,8 @@ import type { TextMapOptions } from './buildTextSpawnPoints';
  * | MAX_DEVICE_PIXEL_RATIO (2)| WebGL render resolution cap |
  * | DESKTOP.min/maxParticles  | Desktop particle budget floor/ceiling |
  * | DESKTOP.particleDensity   | Desktop particles per px² when no fixed count |
- * | COMPACT.backgroundParticleCount (4800) | Compact full-screen carpet density |
- * | COMPACT.maxTextParticles (2600) | "Baba" text layer cap on compact |
+ * | COMPACT.backgroundParticleCount (3500) | Compact full-screen carpet density reference |
+ * | COMPACT.maxTextParticles (2000) | "Baba" text layer cap on compact |
  * | COMPACT.particleDensity   | Compact density fallback |
  * | COMPACT.targetThreadSizePx (10.5) | Background thread scale on compact |
  * | COMPACT.textTargetThreadSizePx (9.5) | Text thread scale on compact |
@@ -75,18 +75,13 @@ const DESKTOP = {
 
 const COMPACT = {
   /**
-   * Historically tuned around ~4800 background threads on a "typical" phone viewport.
-   * We now keep *density* uniform as height grows by using `particleDensity` rather than
-   * a fixed count, so taller viewports automatically populate new space.
+   * Compact density calibrated around ~375×812 with a 3500–6500 background budget.
+   * (375*812*0.000016 ≈ 4872 — clamped by min/max below)
    */
-  backgroundParticleCount: 4800,
-  maxTextParticles: 2600,
-  minParticles: 4800,
-  maxParticles: 7800,
-  /**
-   * Compact density calibrated to yield ~4800 background particles around ~375×812.
-   * (375*812*0.000016 ≈ 4872)
-   */
+  backgroundParticleCount: 3500,
+  maxTextParticles: 2000,
+  minParticles: 3500,
+  maxParticles: 6500,
   particleDensity: 0.000016,
   targetThreadSizePx: 10.5,
   textTargetThreadSizePx: 9.5,
