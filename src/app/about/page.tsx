@@ -1,11 +1,7 @@
-import type { Metadata } from 'next';
 import AboutPage from '@/components/about/AboutPage';
+import { buildPageMetadata, PAGE_METADATA } from '@/lib/metadata/pages';
 
-export const metadata: Metadata = {
-  title: 'About | Baba Cafe & Grill',
-  description:
-    'The story behind Baba — a Persian kitchen rooted in Chorlton, Manchester. Meet our team and discover our commitment to authentic Iranian cooking.',
-};
+export const metadata = buildPageMetadata(PAGE_METADATA.about);
 
 export default function Page() {
   return <AboutPage />;

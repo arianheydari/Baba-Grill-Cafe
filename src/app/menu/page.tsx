@@ -1,11 +1,7 @@
-import type { Metadata } from 'next';
 import MenuPage from '@/components/menu/MenuPage';
+import { buildPageMetadata, PAGE_METADATA } from '@/lib/metadata/pages';
 
-export const metadata: Metadata = {
-  title: 'Menu | Baba Cafe & Grill',
-  description:
-    'Explore our menu of authentic Persian starters, charcoal grills, slow-cooked stews, saffron rice dishes, traditional drinks and desserts.',
-};
+export const metadata = buildPageMetadata(PAGE_METADATA.menu);
 
 export default function Page() {
   return <MenuPage />;

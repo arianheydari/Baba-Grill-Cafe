@@ -1,11 +1,7 @@
-import type { Metadata } from 'next';
 import ContactPage from '@/components/contact/ContactPage';
+import { buildPageMetadata, PAGE_METADATA } from '@/lib/metadata/pages';
 
-export const metadata: Metadata = {
-  title: 'Contact | Baba Cafe & Grill',
-  description:
-    'Get in touch with Baba Cafe & Grill in Chorlton, Manchester. Find our address, opening hours, phone, email and send us a message.',
-};
+export const metadata = buildPageMetadata(PAGE_METADATA.contact);
 
 export default function Page() {
   return <ContactPage />;

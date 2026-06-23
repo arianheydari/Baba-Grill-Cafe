@@ -1,5 +1,8 @@
-import type { Metadata, Viewport } from 'next';
+import type { Viewport } from 'next';
 import dynamic from 'next/dynamic';
+import { buildDefaultMetadata } from '@/lib/metadata/defaults';
+import { buildRestaurantJsonLd } from '@/lib/metadata/jsonLd';
+import { THEME_COLOR } from '@/lib/metadata/site';
 import {
   Cormorant_Garamond,
   Noto_Nastaliq_Urdu,
@@ -45,36 +48,10 @@ const trajan = Cinzel({
   display: 'swap',
 });
 
-export const metadata: Metadata = {
-  title: 'Baba Cafe & Grill | Persian Cuisine Manchester',
-  description:
-    'Authentic Persian cuisine and charcoal grill in the heart of Chorlton, Manchester. Slow-cooked khoresh, saffron kebabs and traditional Persian hospitality.',
-  keywords: [
-    'Persian restaurant Manchester',
-    'Iranian food Chorlton',
-    'kebab Manchester',
-    'Baba Cafe Grill',
-  ],
-  openGraph: {
-    title: 'Baba Cafe & Grill | Persian Cuisine Manchester',
-    description:
-      'Authentic Persian flavours, crafted with love in the heart of Manchester.',
-    type: 'website',
-    locale: 'en_GB',
-    siteName: 'Baba Cafe & Grill',
-    images: [
-      {
-        url: 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1200&q=80',
-        width: 1200,
-        height: 630,
-        alt: 'Baba Cafe & Grill',
-      },
-    ],
-  },
-};
+export const metadata = buildDefaultMetadata();
 
 export const viewport: Viewport = {
-  themeColor: '#122018',
+  themeColor: THEME_COLOR,
 };
 
 export default function RootLayout({
@@ -87,6 +64,14 @@ export default function RootLayout({
       lang="en"
       className={`${cormorant.variable} ${nastaliq.variable} ${inter.variable} ${trajan.variable}`}
     >
+      <head>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(buildRestaurantJsonLd()),
+          }}
+        />
+      </head>
       <body className="font-inter bg-baba-black text-baba-cream antialiased">
         <BookingProvider>
           <Navbar />
