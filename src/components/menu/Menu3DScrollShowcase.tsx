@@ -431,19 +431,25 @@ export default function Menu3DScrollShowcase() {
                 ref={(el) => {
                   visualRefs.current[idx] = el;
                 }}
-                className={styles.visualChapter}
+                className={`${styles.visualChapter} ${
+                  isLocal ? styles.visualChapterPhoto : ''
+                }`}
               >
-                <Image
-                  src={heroImage}
-                  alt=""
-                  fill
-                  unoptimized={isLocal}
-                  sizes="50vw"
-                  className={styles.visualImage}
-                  aria-hidden
-                />
+                <div className={styles.visualImageWrap}>
+                  <Image
+                    src={heroImage}
+                    alt=""
+                    fill
+                    unoptimized={isLocal}
+                    sizes="50vw"
+                    className={styles.visualImage}
+                    aria-hidden
+                  />
+                </div>
                 <div className={styles.visualGoldVeil} aria-hidden />
-                <div className={styles.visualCalligraphy} aria-hidden />
+                {isLocal ? (
+                  <div className={styles.visualPhotoFrame} aria-hidden />
+                ) : null}
                 <div className={styles.visualEmberGlow} aria-hidden />
               </div>
             );
