@@ -30,6 +30,7 @@ const config: Config = {
         cormorant: ['var(--font-cormorant)', 'serif'],
         nastaliq: ['var(--font-nastaliq)', 'serif'],
         inter: ['var(--font-inter)', 'sans-serif'],
+        trajan: ['var(--font-trajan)', 'serif'],
       },
       letterSpacing: {
         widest: '0.2em',

@@ -3,6 +3,7 @@ import {
   Cormorant_Garamond,
   Noto_Nastaliq_Urdu,
   Inter,
+  Cinzel,
 } from 'next/font/google';
 import './globals.css';
 import { BookingProvider } from '@/lib/context/BookingContext';
@@ -29,6 +30,14 @@ const inter = Inter({
   subsets: ['latin'],
   weight: ['400', '500'],
   variable: '--font-inter',
+  display: 'swap',
+});
+
+/** Cinzel — open Trajan Pro-style inscription serif for hero copy */
+const trajan = Cinzel({
+  subsets: ['latin'],
+  weight: ['400', '500', '600'],
+  variable: '--font-trajan',
   display: 'swap',
 });
 
@@ -68,7 +77,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${cormorant.variable} ${nastaliq.variable} ${inter.variable}`}
+      className={`${cormorant.variable} ${nastaliq.variable} ${inter.variable} ${trajan.variable}`}
     >
       <body className="font-inter bg-baba-black text-baba-cream antialiased">
         <BookingProvider>

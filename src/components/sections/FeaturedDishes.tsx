@@ -15,32 +15,28 @@ interface Dish {
 
 const dishes: Dish[] = [
   {
-    image:
-      'https://images.unsplash.com/photo-1544025162-d76694265947?w=600&q=80',
+    image: '/images/IMG_4881.PNG',
     name: 'Koobideh',
     description:
       'Two skewers of finely minced lamb kebab, served with rice, naan or chips',
     tag: "Chef's Favourite",
   },
   {
-    image:
-      'https://images.unsplash.com/photo-1574484284002-952d92456975?w=600&q=80',
+    image: '/images/IMG_4883.PNG',
     name: 'Ghormeh Sabzi',
     description:
       'Slow-braised herb and kidney bean stew, a cornerstone of Persian cuisine',
     tag: 'Traditional',
   },
   {
-    image:
-      'https://images.unsplash.com/photo-1547592180-85f173990554?w=600&q=80',
+    image: '/images/joojeh-kebab.png',
     name: 'Joojeh Kebab',
     description:
-      'Succulent chicken thigh marinated with saffron, charcoal-grilled to order',
+      'Succulent chicken breast marinated with saffron, charcoal-grilled to order',
     tag: 'Grill Favourite',
   },
   {
-    image:
-      'https://images.unsplash.com/photo-1533622597524-a1215e26c0a2?w=600&q=80',
+    image: '/images/zereshk-polo-ba-morgh.png',
     name: 'Zereshk Polo Ba Morgh',
     description: 'Saffron infused chicken thigh with barberry and saffron rice',
     tag: 'House Special',
@@ -69,6 +65,7 @@ export default function FeaturedDishes() {
                   src={dish.image}
                   alt={dish.name}
                   fill
+                  unoptimized={dish.image.startsWith('/')}
                   sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
                   className="object-cover grayscale-[20%] transition-all duration-500 group-hover:scale-105 group-hover:grayscale-0"
                 />

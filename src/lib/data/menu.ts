@@ -246,7 +246,7 @@ export const menu: MenuCategory[] = [
       {
         id: 'joojeh-kebab',
         name: 'Joojeh Kebab',
-        description: 'Succulent chicken thigh marinated with saffron. Served with choice of rice, naan, salad, or chips.',
+        description: 'Succulent chicken breast marinated with saffron. Served with choice of rice, naan, salad, or chips.',
         price: '£14.99',
         tags: ['popular'],
       },

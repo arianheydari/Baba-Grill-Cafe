@@ -1,12 +1,12 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion, type Variants } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
 import { useHeroVideo, HERO_VIDEO_SRC } from '@/lib/hooks/useHeroVideo';
 
-/** Soft ease-out — reads smoother than the previous snap on phrase reveals */
-const smoothEase = [0.16, 1, 0.3, 1] as const;
+/** Luxurious deceleration — matches our-story reveal curve */
+const silkEase = [0.22, 1, 0.36, 1] as const;
 
 const TAGLINE_PHRASES = [
   ['Authentic'],
@@ -16,19 +16,42 @@ const TAGLINE_PHRASES = [
 ] as const;
 
 const TAGLINE = TAGLINE_PHRASES.flat().join(' ');
-const PHRASE_DURATION = 0.82;
-const TAGLINE_DELAY = 0.2;
-const taglineEnd = TAGLINE_DELAY + TAGLINE_PHRASES.length * PHRASE_DURATION;
-const babaDelay = taglineEnd + 0.35;
 
-const revealTransition = {
-  duration: PHRASE_DURATION,
-  ease: smoothEase,
+const PHRASE_DURATION = 1.05;
+const PHRASE_STAGGER = 0.48;
+const TAGLINE_DELAY = 0.15;
+const taglineEnd =
+  TAGLINE_DELAY +
+  (TAGLINE_PHRASES.length - 1) * PHRASE_STAGGER +
+  PHRASE_DURATION;
+const BABA_DELAY = taglineEnd + 0.22;
+
+const taglineContainer: Variants = {
+  hidden: {},
+  visible: {
+    transition: {
+      delayChildren: TAGLINE_DELAY,
+      staggerChildren: PHRASE_STAGGER,
+    },
+  },
 };
 
-const babaTransition = {
-  duration: 0.9,
-  ease: smoothEase,
+const taglineItem: Variants = {
+  hidden: { opacity: 0, y: 14 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: PHRASE_DURATION,
+      ease: silkEase,
+    },
+  },
+};
+
+const babaReveal = {
+  duration: 1.15,
+  delay: BABA_DELAY,
+  ease: silkEase,
 };
 
 function PhraseTagline({
@@ -57,36 +80,26 @@ function PhraseTagline({
   }
 
   return (
-    <span
-      className={`${className} flex flex-col items-center gap-2 md:inline md:gap-0`}
+    <motion.span
+      className={`${className} flex flex-col items-center gap-3`}
       aria-label={TAGLINE}
+      variants={taglineContainer}
+      initial="hidden"
+      animate={active ? 'visible' : 'hidden'}
     >
-      {TAGLINE_PHRASES.map((phrase, phraseIndex) => {
-        const phraseDelay = TAGLINE_DELAY + phraseIndex * PHRASE_DURATION;
-
-        return (
-          <span key={phrase.join('-')} className="block md:inline-block">
-            <span className="inline-block overflow-hidden align-bottom">
-              <motion.span
-                className="inline-block will-change-[transform,opacity]"
-                initial={false}
-                animate={
-                  active
-                    ? { opacity: 1, y: 0 }
-                    : { opacity: 0, y: 28 }
-                }
-                transition={{ ...revealTransition, delay: phraseDelay }}
-              >
-                {phrase.join('\u00A0')}
-              </motion.span>
-            </span>
-            {phraseIndex < TAGLINE_PHRASES.length - 1 ? (
-              <span className="hidden md:inline">{'\u00A0'}</span>
-            ) : null}
+      {TAGLINE_PHRASES.map((phrase) => (
+        <span key={phrase.join('-')} className="block text-center">
+          <span className="inline-block overflow-hidden">
+            <motion.span
+              className="inline-block [backface-visibility:hidden] [transform:translateZ(0)]"
+              variants={taglineItem}
+            >
+              {phrase.join('\u00A0')}
+            </motion.span>
           </span>
-        );
-      })}
-    </span>
+        </span>
+      ))}
+    </motion.span>
   );
 }
 
@@ -118,34 +131,28 @@ export default function Hero() {
         aria-hidden
       />
 
-      <div className="relative z-10 flex w-full max-w-[min(100%,22rem)] flex-col items-center sm:max-w-md md:max-w-5xl">
+      <div className="relative z-10 flex w-full max-w-3xl flex-col items-center justify-center text-center">
         <motion.h1
-          className="overflow-hidden pb-1 font-cormorant text-7xl font-light italic tracking-wide text-baba-cream sm:text-8xl md:pb-2 md:text-[10rem]"
+          className="pb-1 font-cormorant text-7xl font-light italic tracking-wide text-baba-cream sm:text-8xl md:pb-2 md:text-[10rem] [backface-visibility:hidden] [transform:translateZ(0)]"
           initial={false}
           animate={
-            isReady ? { maxHeight: 280, opacity: 1 } : { maxHeight: 0, opacity: 0 }
+            isReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }
           }
-          transition={{ ...babaTransition, delay: babaDelay }}
+          transition={babaReveal}
         >
-          <motion.span
-            className="block will-change-[transform,opacity]"
-            initial={false}
-            animate={
-              isReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 36 }
-            }
-            transition={{ ...babaTransition, delay: babaDelay }}
-          >
-            Baba
-          </motion.span>
+          Baba
         </motion.h1>
 
-        <p className="mt-4 w-full px-1 font-cormorant text-[1.35rem] font-light leading-snug tracking-tight text-baba-cream sm:mt-5 sm:text-2xl sm:leading-tight md:mt-6 md:text-[clamp(1.5rem,2.8vw,3.25rem)] md:whitespace-nowrap">
+        <p className="mt-6 w-full max-w-xl px-2 font-trajan text-[0.7rem] font-semibold uppercase leading-[1.85] tracking-[0.22em] text-white [text-shadow:0_1px_18px_rgba(0,0,0,0.55)] sm:mt-7 sm:text-xs sm:tracking-[0.24em] md:mt-8 md:max-w-2xl md:text-sm md:tracking-[0.26em]">
           <PhraseTagline active={isReady} />
         </p>
       </div>
 
-      <div className="hero-scroll-hint absolute bottom-8 z-10">
-        <ChevronDown className="text-baba-gold/60" size={28} />
+      <div className="hero-scroll-hint absolute bottom-8 z-10 flex flex-col items-center gap-2">
+        <span className="font-inter text-[10px] uppercase tracking-[0.34em] text-baba-cream/55">
+          Scroll Down
+        </span>
+        <ChevronDown className="text-baba-cream/55" size={22} strokeWidth={1.5} />
       </div>
     </section>
   );
