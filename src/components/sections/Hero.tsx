@@ -53,6 +53,12 @@ export default function Hero() {
       {/* Gradient overlay — keeps text readable on all screen sizes */}
       <div className="absolute inset-0 bg-gradient-to-b from-baba-black/80 via-baba-black/45 to-baba-black/90" />
 
+      {/* Bottom fade — seamless handoff into Our Story */}
+      <div
+        className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-baba-black via-baba-black/90 to-transparent md:h-56"
+        aria-hidden
+      />
+
       {/* Content */}
       <motion.div
         className="relative z-10 flex flex-col items-center"
@@ -109,7 +115,7 @@ export default function Hero() {
 
       {/* Scroll indicator */}
       <motion.div
-        className="absolute bottom-8 z-10"
+        className="absolute bottom-28 z-10 md:bottom-32"
         animate={{ y: [0, 10, 0] }}
         transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
       >

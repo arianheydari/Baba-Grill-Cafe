@@ -12,10 +12,9 @@ export default function Home() {
   return (
     <>
       <Hero />
-      <SectionDivider />
       <AboutTeaser />
-      <SaffronInterlude />
       <MenuGrillSection />
+      <SaffronInterlude />
       <SectionDivider />
       <FeaturedDishes />
       <GalleryStrip />
