@@ -179,6 +179,7 @@ export class SaffronParticleEngine {
   private onResize: () => void;
   private debouncedOnResize: (() => void) & { cancel: () => void };
   private tick: () => void;
+  private onWebGLContextLost: ((event: Event) => void) | null = null;
 
   constructor(mountEl: HTMLElement, options: SaffronEngineOptions = {}) {
     this.mountEl = mountEl;
@@ -337,6 +338,13 @@ export class SaffronParticleEngine {
       });
 
       this.mountEl.appendChild(this.app.canvas);
+
+      this.onWebGLContextLost = (event: Event) => {
+        event.preventDefault();
+        this.onError?.(new Error('WebGL context lost'));
+      };
+      this.app.canvas.addEventListener('webglcontextlost', this.onWebGLContextLost);
+
       const mountStyle = this.mountEl.style;
       mountStyle.transform = 'translateZ(0)';
       mountStyle.backfaceVisibility = 'hidden';
@@ -397,6 +405,10 @@ export class SaffronParticleEngine {
     this.detachInteractionListeners();
 
     this.app?.ticker.remove(this.tick);
+    if (this.app?.canvas && this.onWebGLContextLost) {
+      this.app.canvas.removeEventListener('webglcontextlost', this.onWebGLContextLost);
+    }
+    this.onWebGLContextLost = null;
     this.clearParticles();
     this.app?.destroy(true, { children: true });
     this.app = null;
