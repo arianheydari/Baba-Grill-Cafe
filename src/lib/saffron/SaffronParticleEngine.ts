@@ -44,7 +44,6 @@ interface Particle {
   vy: number;
   va: number;
   depth: number;
-  gridKey: string;
 }
 
 type ParticleLayer = 'background' | 'text';
@@ -79,15 +78,13 @@ const FPS_LOW_THRESHOLD = 45;
 const FPS_LOW_DURATION_MS = 1000;
 const LOW_TIER_VELOCITY_EPSILON_MULTIPLIER = 1.6;
 const REDUCED_MOTION_PARTICLE_COUNT = 2000;
+/** Upper bound for spatial-hash cell queries (shockwave radius / grid cell). */
+const MAX_NEAR_CELLS = 64;
 
 function yieldToNextFrame(): Promise<void> {
   return new Promise((resolve) => {
     requestAnimationFrame(() => resolve());
   });
-}
-
-function cellKey(x: number, y: number, cell: number) {
-  return `${Math.floor(x / cell)},${Math.floor(y / cell)}`;
 }
 
 /** Smoothstep ease-out: strongest at center, soft edge at radius. */
@@ -106,7 +103,15 @@ export class SaffronParticleEngine {
   private textBuckets: import('pixi.js').Container[] = [];
   private ContainerClass: typeof import('pixi.js').Container | null = null;
   private particles: Particle[] = [];
-  private grid = new Map<string, number[]>();
+  /** Linked-list spatial hash — rebuilt every frame, zero alloc in hot path. */
+  private gridCols = 0;
+  private gridRows = 0;
+  private gridHead: Int32Array = new Int32Array(0);
+  private gridNext: Int32Array = new Int32Array(0);
+  private nearCellIndices: Int32Array = new Int32Array(MAX_NEAR_CELLS);
+  private nearCellCount = 0;
+  private visitedStamp: Uint32Array = new Uint32Array(0);
+  private impulseStamp = 0;
   private textures: import('pixi.js').Texture[] = [];
   private width = 0;
   private height = 0;
@@ -130,12 +135,24 @@ export class SaffronParticleEngine {
   private maxTextParticles: number | undefined;
   private textParticleBudgetRatio: number = DEFAULTS.textParticleBudgetRatio;
   private enableBlendFeather = false;
-  private lastPointerX = -9999;
-  private lastPointerY = -9999;
-  private touchStartX = 0;
-  private touchStartY = 0;
+  /** Raw client coords — written only by passive event handlers. */
+  private inputClientX = 0;
+  private inputClientY = 0;
+  private hasPointerInput = false;
+  private pendingShockwave = false;
+  private pendingShockwaveClientX = 0;
+  private pendingShockwaveClientY = 0;
+  /** Last stroke position processed inside the animation tick. */
+  private strokeLastX = -9999;
+  private strokeLastY = -9999;
+  private touchStartClientX = 0;
+  private touchStartClientY = 0;
   private touchStartTime = 0;
   private touchIsDragging = false;
+  private touchSessionActive = false;
+  /** Scratch locals — converted once per tick, never allocated. */
+  private localX = 0;
+  private localY = 0;
   private reducedMotion = false;
   private performanceTier: PerformanceTier = 'high';
   private velocityEpsilon: number = DEFAULTS.velocityEpsilon;
@@ -189,24 +206,30 @@ export class SaffronParticleEngine {
 
     this.onPointerMove = (e) => {
       if (!this.interactive || this.reducedMotion || e.pointerType === 'touch') return;
-      const { x, y } = this.clientToLocal(e.clientX, e.clientY);
-      this.strokeTo(x, y);
+      this.inputClientX = e.clientX;
+      this.inputClientY = e.clientY;
+      this.hasPointerInput = true;
     };
 
     this.onPointerDown = (e) => {
       if (!this.interactive || this.reducedMotion || e.pointerType === 'touch') return;
       this.isInteracting = true;
       this.mountEl.setPointerCapture(e.pointerId);
-      const { x, y } = this.clientToLocal(e.clientX, e.clientY);
-      this.lastPointerX = x;
-      this.lastPointerY = y;
-      this.shockwaveAt(x, y);
+      this.inputClientX = e.clientX;
+      this.inputClientY = e.clientY;
+      this.hasPointerInput = true;
+      this.pendingShockwaveClientX = e.clientX;
+      this.pendingShockwaveClientY = e.clientY;
+      this.pendingShockwave = true;
+      this.strokeLastX = -9999;
+      this.strokeLastY = -9999;
     };
 
     this.onPointerUp = () => {
       this.isInteracting = false;
-      this.lastPointerX = -9999;
-      this.lastPointerY = -9999;
+      this.hasPointerInput = false;
+      this.strokeLastX = -9999;
+      this.strokeLastY = -9999;
     };
 
     this.onTouchStart = (e) => {
@@ -216,13 +239,16 @@ export class SaffronParticleEngine {
       this.isInteracting = true;
       const touch = e.touches[0];
       if (!touch) return;
-      const { x, y } = this.clientToLocal(touch.clientX, touch.clientY);
-      this.touchStartX = x;
-      this.touchStartY = y;
+      this.touchStartClientX = touch.clientX;
+      this.touchStartClientY = touch.clientY;
       this.touchStartTime = Date.now();
       this.touchIsDragging = false;
-      this.lastPointerX = x;
-      this.lastPointerY = y;
+      this.touchSessionActive = true;
+      this.inputClientX = touch.clientX;
+      this.inputClientY = touch.clientY;
+      this.hasPointerInput = true;
+      this.strokeLastX = -9999;
+      this.strokeLastY = -9999;
     };
 
     this.onTouchMove = (e) => {
@@ -230,17 +256,16 @@ export class SaffronParticleEngine {
       e.preventDefault();
       const touch = e.touches[0];
       if (!touch) return;
-      const { x, y } = this.clientToLocal(touch.clientX, touch.clientY);
+      this.inputClientX = touch.clientX;
+      this.inputClientY = touch.clientY;
+      this.hasPointerInput = true;
 
       if (!this.touchIsDragging) {
-        const slop = Math.hypot(x - this.touchStartX, y - this.touchStartY);
-        if (slop > TAP_SLOP_PX) {
+        const dx = touch.clientX - this.touchStartClientX;
+        const dy = touch.clientY - this.touchStartClientY;
+        if (dx * dx + dy * dy > TAP_SLOP_PX * TAP_SLOP_PX) {
           this.touchIsDragging = true;
         }
-      }
-
-      if (this.touchIsDragging) {
-        this.strokeTo(x, y);
       }
     };
 
@@ -249,13 +274,17 @@ export class SaffronParticleEngine {
         !this.touchIsDragging
         && Date.now() - this.touchStartTime < TAP_MAX_MS
       ) {
-        this.shockwaveAt(this.touchStartX, this.touchStartY);
+        this.pendingShockwaveClientX = this.touchStartClientX;
+        this.pendingShockwaveClientY = this.touchStartClientY;
+        this.pendingShockwave = true;
       }
 
       this.touchIsDragging = false;
       this.isInteracting = false;
-      this.lastPointerX = -9999;
-      this.lastPointerY = -9999;
+      this.touchSessionActive = false;
+      this.hasPointerInput = false;
+      this.strokeLastX = -9999;
+      this.strokeLastY = -9999;
     };
 
     this.debouncedOnResize = debounce(() => {
@@ -283,7 +312,9 @@ export class SaffronParticleEngine {
       if (this.app) {
         this.sampleFps(this.app.ticker.deltaMS);
       }
+      this.processInput();
       this.integratePhysics();
+      this.rebuildSpatialGrid();
     };
   }
 
@@ -306,9 +337,15 @@ export class SaffronParticleEngine {
       });
 
       this.mountEl.appendChild(this.app.canvas);
-      this.app.canvas.style.touchAction = 'none';
-      this.app.canvas.style.background = 'transparent';
-      this.app.canvas.style.display = 'block';
+      const mountStyle = this.mountEl.style;
+      mountStyle.transform = 'translateZ(0)';
+      mountStyle.backfaceVisibility = 'hidden';
+      const canvasStyle = this.app.canvas.style;
+      canvasStyle.touchAction = 'none';
+      canvasStyle.background = 'transparent';
+      canvasStyle.display = 'block';
+      canvasStyle.transform = 'translateZ(0)';
+      canvasStyle.backfaceVisibility = 'hidden';
 
       this.textures = await Promise.all(
         SAFFRON_THREAD_TEXTURES.map((url) => Assets.load<import('pixi.js').Texture>({
@@ -368,7 +405,11 @@ export class SaffronParticleEngine {
       p.sprite.destroy();
     }
     this.particles = [];
-    this.grid.clear();
+    this.gridHead = new Int32Array(0);
+    this.gridNext = new Int32Array(0);
+    this.visitedStamp = new Uint32Array(0);
+    this.gridCols = 0;
+    this.gridRows = 0;
     this.backgroundBuckets = [];
     this.textBuckets = [];
     this.backgroundLayer = null;
@@ -383,13 +424,19 @@ export class SaffronParticleEngine {
     const Container = this.ContainerClass;
     this.backgroundLayer = new Container();
     this.textLayer = new Container();
+    this.backgroundLayer.eventMode = 'none';
+    this.textLayer.eventMode = 'none';
     this.backgroundBuckets = this.textures.map(() => new Container());
     this.textBuckets = this.textures.map(() => new Container());
 
     for (const bucket of this.backgroundBuckets) {
+      bucket.eventMode = 'none';
+      bucket.interactiveChildren = false;
       this.backgroundLayer.addChild(bucket);
     }
     for (const bucket of this.textBuckets) {
+      bucket.eventMode = 'none';
+      bucket.interactiveChildren = false;
       this.textLayer.addChild(bucket);
     }
 
@@ -399,7 +446,7 @@ export class SaffronParticleEngine {
   private attachInteractionListeners() {
     if (!this.interactive || this.reducedMotion || this.interactionListenersAttached) return;
 
-    this.mountEl.addEventListener('pointermove', this.onPointerMove);
+    this.mountEl.addEventListener('pointermove', this.onPointerMove, { passive: true });
     this.mountEl.addEventListener('pointerdown', this.onPointerDown);
     this.mountEl.addEventListener('pointerup', this.onPointerUp);
     this.mountEl.addEventListener('pointercancel', this.onPointerUp);
@@ -442,8 +489,9 @@ export class SaffronParticleEngine {
     if (enabled) {
       this.detachInteractionListeners();
       this.isInteracting = false;
-      this.lastPointerX = -9999;
-      this.lastPointerY = -9999;
+      this.hasPointerInput = false;
+      this.strokeLastX = -9999;
+      this.strokeLastY = -9999;
     } else {
       this.applyViewportProfile();
     }
@@ -460,10 +508,8 @@ export class SaffronParticleEngine {
 
   private clientToLocal(clientX: number, clientY: number) {
     const rect = this.mountEl.getBoundingClientRect();
-    return {
-      x: clientX - rect.left,
-      y: clientY - rect.top,
-    };
+    this.localX = clientX - rect.left;
+    this.localY = clientY - rect.top;
   }
 
   /** Apply mobile/desktop particle budgets, touch radii, and text-map settings. */
@@ -579,6 +625,7 @@ export class SaffronParticleEngine {
         : 0.82 + depth * 0.18
     );
     sprite.roundPixels = false;
+    sprite.eventMode = 'none';
 
     buckets[textureIndex]!.addChild(sprite);
 
@@ -593,12 +640,9 @@ export class SaffronParticleEngine {
       vy: 0,
       va: 0,
       depth,
-      gridKey: cellKey(x, y, this.gridCell),
     };
 
-    const idx = this.particles.length;
     this.particles.push(particle);
-    this.addToGrid(idx, particle.gridKey);
   }
 
   private spawnBackgroundField(Sprite: typeof import('pixi.js').Sprite, count: number) {
@@ -669,6 +713,8 @@ export class SaffronParticleEngine {
 
     if (this.reducedMotion) {
       this.spawnBackgroundField(Sprite, REDUCED_MOTION_PARTICLE_COUNT);
+      this.initSpatialGrid();
+      this.rebuildSpatialGrid();
       return;
     }
 
@@ -680,6 +726,8 @@ export class SaffronParticleEngine {
       }
 
       await this.spawnCompactTextLayer(Sprite);
+      this.initSpatialGrid();
+      this.rebuildSpatialGrid();
       return;
     }
 
@@ -695,44 +743,93 @@ export class SaffronParticleEngine {
     const textBudget = Math.floor(backgroundCount * this.textParticleBudgetRatio);
     const textPoints = fitTextPointsToBudget(textCandidates, textBudget);
     this.spawnTextParticles(Sprite, textPoints);
+    this.initSpatialGrid();
+    this.rebuildSpatialGrid();
   }
 
-  private addToGrid(index: number, key: string) {
-    const bucket = this.grid.get(key);
-    if (bucket) bucket.push(index);
-    else this.grid.set(key, [index]);
+  /** Allocate typed-array spatial hash buffers sized to the current particle count. */
+  private initSpatialGrid() {
+    const margin = BOUNDS_MARGIN_PX;
+    this.gridCols = Math.ceil((this.width + margin * 2) / this.gridCell) + 1;
+    this.gridRows = Math.ceil((this.height + margin * 2) / this.gridCell) + 1;
+    const cellCount = this.gridCols * this.gridRows;
+    const count = this.particles.length;
+
+    this.gridHead = new Int32Array(cellCount);
+    this.gridHead.fill(-1);
+    this.gridNext = new Int32Array(count);
+    this.visitedStamp = new Uint32Array(count);
   }
 
-  private removeFromGrid(index: number, key: string) {
-    const bucket = this.grid.get(key);
-    if (!bucket) return;
-    const at = bucket.indexOf(index);
-    if (at >= 0) bucket.splice(at, 1);
-    if (bucket.length === 0) this.grid.delete(key);
+  /** Per-frame O(N) grid reindex — no allocations, linked-list insert per particle. */
+  private rebuildSpatialGrid() {
+    if (this.reducedMotion || this.gridHead.length === 0) return;
+
+    this.gridHead.fill(-1);
+    const cols = this.gridCols;
+    const cell = this.gridCell;
+    const head = this.gridHead;
+    const next = this.gridNext;
+    const particles = this.particles;
+    const offsetX = -BOUNDS_MARGIN_PX;
+    const offsetY = -BOUNDS_MARGIN_PX;
+
+    for (let i = 0, len = particles.length; i < len; i++) {
+      const p = particles[i];
+      const cx = ((p.x - offsetX) / cell) | 0;
+      const cy = ((p.y - offsetY) / cell) | 0;
+      if (cx < 0 || cy < 0 || cx >= this.gridCols || cy >= this.gridRows) continue;
+      const cellIdx = cx + cy * cols;
+      next[i] = head[cellIdx];
+      head[cellIdx] = i;
+    }
   }
 
-  private updateParticleGrid(index: number, particle: Particle) {
-    const nextKey = cellKey(particle.x, particle.y, this.gridCell);
-    if (nextKey === particle.gridKey) return;
-    this.removeFromGrid(index, particle.gridKey);
-    particle.gridKey = nextKey;
-    this.addToGrid(index, nextKey);
-  }
-
-  private cellsNear(x: number, y: number, radius: number): string[] {
-    const minCx = Math.floor((x - radius) / this.gridCell);
-    const maxCx = Math.floor((x + radius) / this.gridCell);
-    const minCy = Math.floor((y - radius) / this.gridCell);
-    const maxCy = Math.floor((y + radius) / this.gridCell);
-    const keys: string[] = [];
+  /** Fill pre-allocated nearCellIndices for all grid cells overlapping a radial query. */
+  private fillNearCells(px: number, py: number, radius: number) {
+    const cell = this.gridCell;
+    const offsetX = -BOUNDS_MARGIN_PX;
+    const offsetY = -BOUNDS_MARGIN_PX;
+    const minCx = Math.floor((px - radius - offsetX) / cell);
+    const maxCx = Math.floor((px + radius - offsetX) / cell);
+    const minCy = Math.floor((py - radius - offsetY) / cell);
+    const maxCy = Math.floor((py + radius - offsetY) / cell);
+    const cols = this.gridCols;
+    const out = this.nearCellIndices;
+    let count = 0;
 
     for (let cy = minCy; cy <= maxCy; cy++) {
+      if (cy < 0 || cy >= this.gridRows) continue;
+      const rowBase = cy * cols;
       for (let cx = minCx; cx <= maxCx; cx++) {
-        keys.push(`${cx},${cy}`);
+        if (cx < 0 || cx >= cols) continue;
+        out[count++] = rowBase + cx;
       }
     }
 
-    return keys;
+    this.nearCellCount = count;
+  }
+
+  /** All input physics runs in the animation tick — events only write the cache. */
+  private processInput() {
+    if (!this.interactive || this.reducedMotion) return;
+
+    if (this.pendingShockwave) {
+      this.clientToLocal(this.pendingShockwaveClientX, this.pendingShockwaveClientY);
+      this.shockwaveAt(this.localX, this.localY);
+      this.pendingShockwave = false;
+    }
+
+    if (!this.hasPointerInput) return;
+
+    const shouldStroke = this.touchSessionActive
+      ? this.touchIsDragging
+      : true;
+
+    if (!shouldStroke) return;
+
+    this.clientToLocal(this.inputClientX, this.inputClientY);
+    this.strokeTo(this.localX, this.localY);
   }
 
   /** Per-frame velocity integration with friction — threads glide to a natural stop. */
@@ -789,29 +886,30 @@ export class SaffronParticleEngine {
 
       p.sprite.x = p.x;
       p.sprite.y = p.y;
-
-      this.updateParticleGrid(i, p);
     }
   }
 
   /** Interpolate along fast strokes so the cleared trail stays continuous. */
   private strokeTo(x: number, y: number) {
-    if (this.lastPointerX < -9000) {
+    if (this.strokeLastX < -9000) {
       this.sweepAt(x, y);
     } else {
-      const dx = x - this.lastPointerX;
-      const dy = y - this.lastPointerY;
-      const dist = Math.hypot(dx, dy);
+      const dx = x - this.strokeLastX;
+      const dy = y - this.strokeLastY;
+      const dist = Math.sqrt(dx * dx + dy * dy);
       const step = this.brushRadius * 0.3;
       const steps = Math.max(1, Math.ceil(dist / step));
-      for (let i = 1; i <= steps; i++) {
-        const t = i / steps;
-        this.sweepAt(this.lastPointerX + dx * t, this.lastPointerY + dy * t);
+      const invSteps = 1 / steps;
+      let t = invSteps;
+      const startX = this.strokeLastX;
+      const startY = this.strokeLastY;
+      for (let i = 1; i <= steps; i++, t += invSteps) {
+        this.sweepAt(startX + dx * t, startY + dy * t);
       }
     }
 
-    this.lastPointerX = x;
-    this.lastPointerY = y;
+    this.strokeLastX = x;
+    this.strokeLastY = y;
   }
 
   /** Gentle persistent sweep force while hovering or dragging. */
@@ -839,37 +937,46 @@ export class SaffronParticleEngine {
   ) {
     const { radius, strength, torqueScale } = opts;
     const r2 = radius * radius;
-    const keys = this.cellsNear(px, py, radius);
-    const seen = new Set<number>();
+    const stamp = ++this.impulseStamp;
+    const visited = this.visitedStamp;
+    const head = this.gridHead;
+    const next = this.gridNext;
+    const particles = this.particles;
+    const torque = this.torqueStrength;
 
-    for (const key of keys) {
-      const bucket = this.grid.get(key);
-      if (!bucket) continue;
+    this.fillNearCells(px, py, radius);
 
-      for (const idx of bucket) {
-        if (seen.has(idx)) continue;
-        seen.add(idx);
+    for (let c = 0; c < this.nearCellCount; c++) {
+      const cellIdx = this.nearCellIndices[c];
+      let idx = head[cellIdx];
 
-        const p = this.particles[idx];
-        const dx = p.x - px;
-        const dy = p.y - py;
-        const dist2 = dx * dx + dy * dy;
-        if (dist2 >= r2 || dist2 < 0.25) continue;
+      while (idx >= 0) {
+        if (visited[idx] !== stamp) {
+          visited[idx] = stamp;
 
-        const dist = Math.sqrt(dist2);
-        const falloff = easeOutFalloff(dist, radius);
-        const depthFactor = 0.5 + p.depth * 0.5;
-        const impulse = strength * falloff * depthFactor;
-        const nx = dx / dist;
-        const ny = dy / dist;
+          const p = particles[idx];
+          const dx = p.x - px;
+          const dy = p.y - py;
+          const dist2 = dx * dx + dy * dy;
 
-        p.vx += nx * impulse;
-        p.vy += ny * impulse;
+          if (dist2 < r2 && dist2 >= 0.25) {
+            const dist = Math.sqrt(dist2);
+            const falloff = easeOutFalloff(dist, radius);
+            const depthFactor = 0.5 + p.depth * 0.5;
+            const impulse = strength * falloff * depthFactor;
+            const invDist = 1 / dist;
+            const nx = dx * invDist;
+            const ny = dy * invDist;
 
-        const spinSign = Math.random() > 0.5 ? 1 : -1;
-        p.va += spinSign * this.torqueStrength * falloff * depthFactor * torqueScale;
+            p.vx += nx * impulse;
+            p.vy += ny * impulse;
 
-        this.updateParticleGrid(idx, p);
+            const spinSign = Math.random() > 0.5 ? 1 : -1;
+            p.va += spinSign * torque * falloff * depthFactor * torqueScale;
+          }
+        }
+
+        idx = next[idx];
       }
     }
   }

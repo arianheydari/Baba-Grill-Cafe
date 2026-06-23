@@ -65,7 +65,7 @@ export default function SaffronThreads({
   return (
     <div
       ref={mountRef}
-      className={`absolute inset-0 touch-none overscroll-none ${
+      className={`absolute inset-0 touch-none overscroll-none [transform:translateZ(0)] [backface-visibility:hidden] ${
         interactive ? 'md:cursor-crosshair' : ''
       } ${className}`}
     >
