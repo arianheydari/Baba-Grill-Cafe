@@ -34,9 +34,13 @@ export default function SaffronInterlude() {
   return (
     <section
       ref={sectionRef}
-      className="saffron-section-wrapper relative h-[100vh] w-full overflow-hidden bg-baba-burgundy"
+      className="saffron-section-wrapper relative -mt-px h-[100vh] w-full overflow-hidden bg-baba-burgundy"
       aria-label="Interactive saffron threads"
     >
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-0 z-[1] h-16 bg-gradient-to-b from-[#2a1220] to-transparent md:h-24"
+      />
       <PersianPattern variant="emboss" opacity={0.14} size={72} />
 
       {nearViewport && <SaffronThreads />}

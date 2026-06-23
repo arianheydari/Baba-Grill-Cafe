@@ -25,10 +25,16 @@ export default function MenuGrillSection() {
         <Menu3DScrollShowcase />
       </div>
 
-      <div className="relative z-10 flex justify-center bg-[#0b0b0b] px-4 py-12 md:py-16">
-        <Button href="/menu" variant="outline">
-          View Full Menu
-        </Button>
+      <div className="relative z-10 -mt-24 bg-gradient-to-b from-transparent via-baba-burgundy/80 to-baba-burgundy px-4 pb-10 pt-20 md:-mt-32 md:pb-12 md:pt-28">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-[radial-gradient(ellipse_at_50%_0%,rgba(196,151,58,0.12),transparent_70%)] md:h-40"
+        />
+        <div className="relative flex justify-center">
+          <Button href="/menu" variant="outline">
+            View Full Menu
+          </Button>
+        </div>
       </div>
     </section>
   );
