@@ -9,7 +9,7 @@ export default function SaffronInterlude() {
 
   return (
     <section
-      className="relative h-[min(100dvh,920px)] min-h-[560px] w-full overflow-hidden bg-baba-burgundy"
+      className="saffron-section-wrapper relative h-[100vh] w-full overflow-hidden bg-baba-burgundy"
       aria-label="Interactive saffron threads"
     >
       <PersianPattern variant="emboss" opacity={0.14} size={72} />

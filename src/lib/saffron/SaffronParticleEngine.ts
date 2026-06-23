@@ -288,8 +288,8 @@ export class SaffronParticleEngine {
     };
 
     this.debouncedOnResize = debounce(() => {
-      const width = this.mountEl.clientWidth || window.innerWidth;
-      const height = this.mountEl.clientHeight || window.innerHeight;
+      const width = window.innerWidth || this.mountEl.clientWidth;
+      const height = window.innerHeight || this.mountEl.clientHeight;
 
       if (
         Math.abs(width - this.lastResizeWidth) < RESIZE_MIN_DELTA_PX
@@ -344,6 +344,8 @@ export class SaffronParticleEngine {
       canvasStyle.touchAction = 'none';
       canvasStyle.background = 'transparent';
       canvasStyle.display = 'block';
+      canvasStyle.width = '100%';
+      canvasStyle.height = '100%';
       canvasStyle.transform = 'translateZ(0)';
       canvasStyle.backfaceVisibility = 'hidden';
 
@@ -514,8 +516,8 @@ export class SaffronParticleEngine {
 
   /** Apply mobile/desktop particle budgets, touch radii, and text-map settings. */
   private applyViewportProfile() {
-    const width = this.mountEl.clientWidth || window.innerWidth;
-    const height = this.mountEl.clientHeight || window.innerHeight;
+    const width = window.innerWidth || this.mountEl.clientWidth;
+    const height = window.innerHeight || this.mountEl.clientHeight;
     const profile = getViewportProfile(width, height);
 
     this.minParticles = profile.minParticles;
@@ -706,26 +708,16 @@ export class SaffronParticleEngine {
   ) {
     if (!this.app || !this.root) return;
 
-    this.width = this.mountEl.clientWidth;
-    this.height = this.mountEl.clientHeight;
+    this.width = window.innerWidth || this.mountEl.clientWidth;
+    this.height = window.innerHeight || this.mountEl.clientHeight;
+    if (this.width > 0 && this.height > 0) {
+      this.app.renderer?.resize?.(this.width, this.height);
+    }
     this.clearParticles();
     this.initRenderLayers();
 
     if (this.reducedMotion) {
       this.spawnBackgroundField(Sprite, REDUCED_MOTION_PARTICLE_COUNT);
-      this.initSpatialGrid();
-      this.rebuildSpatialGrid();
-      return;
-    }
-
-    if (this.isCompactProfile && this.backgroundParticleCount) {
-      this.spawnBackgroundField(Sprite, this.backgroundParticleCount);
-
-      if (options.staged) {
-        await yieldToNextFrame();
-      }
-
-      await this.spawnCompactTextLayer(Sprite);
       this.initSpatialGrid();
       this.rebuildSpatialGrid();
       return;
@@ -739,6 +731,16 @@ export class SaffronParticleEngine {
 
     const backgroundCount = this.particleCountForArea(this.width * this.height);
     this.spawnBackgroundField(Sprite, backgroundCount);
+
+    if (this.isCompactProfile) {
+      if (options.staged) {
+        await yieldToNextFrame();
+      }
+      await this.spawnCompactTextLayer(Sprite);
+      this.initSpatialGrid();
+      this.rebuildSpatialGrid();
+      return;
+    }
 
     const textBudget = Math.floor(backgroundCount * this.textParticleBudgetRatio);
     const textPoints = fitTextPointsToBudget(textCandidates, textBudget);

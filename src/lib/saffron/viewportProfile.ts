@@ -74,12 +74,20 @@ const DESKTOP = {
 } as const;
 
 const COMPACT = {
-  /** Edge-to-edge background carpet — independent of text layer. */
+  /**
+   * Historically tuned around ~4800 background threads on a "typical" phone viewport.
+   * We now keep *density* uniform as height grows by using `particleDensity` rather than
+   * a fixed count, so taller viewports automatically populate new space.
+   */
   backgroundParticleCount: 4800,
   maxTextParticles: 2600,
   minParticles: 4800,
   maxParticles: 7800,
-  particleDensity: 0.000038,
+  /**
+   * Compact density calibrated to yield ~4800 background particles around ~375×812.
+   * (375*812*0.000016 ≈ 4872)
+   */
+  particleDensity: 0.000016,
   targetThreadSizePx: 10.5,
   textTargetThreadSizePx: 9.5,
   textParticleBudgetRatio: 1,
