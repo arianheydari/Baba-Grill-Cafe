@@ -14,7 +14,7 @@ export default function AboutTeaser() {
   return (
     <section
       id="our-story"
-      className="relative -mt-32 flex min-h-[85vh] scroll-mt-28 items-center overflow-hidden pb-20 pt-32 md:-mt-44 md:scroll-mt-32 md:pb-28 md:pt-44"
+      className="relative flex min-h-[85vh] scroll-mt-28 items-center overflow-hidden py-20 md:scroll-mt-32 md:py-28"
     >
       <Image
         src="/Our%20story%20.png"
@@ -25,9 +25,9 @@ export default function AboutTeaser() {
         aria-hidden
       />
 
-      {/* Top matches hero fade; image emerges through the lower gradient */}
+      {/* Overlay — keeps copy readable over the Faravahar */}
       <div
-        className="absolute inset-0 bg-gradient-to-b from-baba-black from-0% via-baba-black/70 via-[38%] to-baba-black/85"
+        className="absolute inset-0 bg-gradient-to-b from-baba-black/88 via-baba-black/70 to-baba-black/85"
         aria-hidden
       />
 

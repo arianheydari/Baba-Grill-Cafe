@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "extract:saffron": "node scripts/extract-saffron-threads.mjs"
+    "extract:saffron": "node scripts/extract-saffron-threads.mjs",
+    "optimize:hero": "node scripts/optimize-hero-video.mjs"
   },
   "dependencies": {
     "framer-motion": "^11.3.8",

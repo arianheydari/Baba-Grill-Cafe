@@ -1,41 +1,95 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
-import { useBooking } from '@/lib/hooks/useBooking';
+import { useHeroVideo } from '@/lib/hooks/useHeroVideo';
 
-const item = {
-  hidden: { opacity: 0, y: 30 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.7, ease: 'easeOut' } },
+/** Soft ease-out — reads smoother than the previous snap on phrase reveals */
+const smoothEase = [0.16, 1, 0.3, 1] as const;
+
+const TAGLINE_PHRASES = [
+  ['Authentic'],
+  ['Persian', 'flavours'],
+  ['crafted', 'with', 'love'],
+  ['in', 'the', 'heart', 'of', 'Manchester'],
+] as const;
+
+const TAGLINE = TAGLINE_PHRASES.flat().join(' ');
+const PHRASE_DURATION = 0.82;
+const TAGLINE_DELAY = 0.2;
+const taglineEnd = TAGLINE_DELAY + TAGLINE_PHRASES.length * PHRASE_DURATION;
+const babaDelay = taglineEnd + 0.35;
+
+const revealTransition = {
+  duration: PHRASE_DURATION,
+  ease: smoothEase,
 };
 
-export default function Hero() {
-  const { openModal } = useBooking();
-  const videoRef = useRef<HTMLVideoElement>(null);
+const babaTransition = {
+  duration: 0.9,
+  ease: smoothEase,
+};
+
+function PhraseTagline({
+  className = '',
+  active,
+}: {
+  className?: string;
+  active: boolean;
+}) {
+  const [reducedMotion, setReducedMotion] = useState(false);
 
   useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
-
-    const motionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
-
-    const syncPlayback = () => {
-      if (motionMq.matches) {
-        video.pause();
-        return;
-      }
-      video.play().catch(() => {});
-    };
-
-    syncPlayback();
-    motionMq.addEventListener('change', syncPlayback);
-    return () => motionMq.removeEventListener('change', syncPlayback);
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    setReducedMotion(mq.matches);
+    const onChange = () => setReducedMotion(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
   }, []);
 
+  if (reducedMotion) {
+    return (
+      <span className={className} aria-label={TAGLINE}>
+        {TAGLINE}
+      </span>
+    );
+  }
+
   return (
-    <section className="relative flex min-h-screen min-h-[100dvh] flex-col items-center justify-center overflow-hidden px-6 text-center">
-      {/* Looping video background — full quality from /public */}
+    <span className={className} aria-label={TAGLINE}>
+      {TAGLINE_PHRASES.map((phrase, phraseIndex) => {
+        const phraseDelay = TAGLINE_DELAY + phraseIndex * PHRASE_DURATION;
+
+        return (
+          <span key={phrase.join('-')} className="inline-block">
+            <span className="inline-block overflow-hidden align-bottom">
+              <motion.span
+                className="inline-block will-change-[transform,opacity]"
+                initial={false}
+                animate={
+                  active
+                    ? { opacity: 1, y: 0 }
+                    : { opacity: 0, y: 28 }
+                }
+                transition={{ ...revealTransition, delay: phraseDelay }}
+              >
+                {phrase.join('\u00A0')}
+              </motion.span>
+            </span>
+            {phraseIndex < TAGLINE_PHRASES.length - 1 ? '\u00A0' : ''}
+          </span>
+        );
+      })}
+    </span>
+  );
+}
+
+export default function Hero() {
+  const { videoRef, isReady } = useHeroVideo();
+
+  return (
+    <section className="relative flex h-screen h-[100dvh] flex-col items-center justify-center overflow-hidden px-4 text-center sm:px-6">
       <video
         ref={videoRef}
         autoPlay
@@ -43,84 +97,51 @@ export default function Hero() {
         loop
         playsInline
         preload="auto"
+        disablePictureInPicture
+        disableRemotePlayback
         aria-hidden
         tabIndex={-1}
-        className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
+        className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center [backface-visibility:hidden] [transform:translateZ(0)]"
       >
         <source src="/Hero.mp4" type="video/mp4" />
       </video>
 
-      {/* Gradient overlay — keeps text readable on all screen sizes */}
-      <div className="absolute inset-0 bg-gradient-to-b from-baba-black/80 via-baba-black/45 to-baba-black/90" />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-baba-black/80 via-baba-black/45 to-baba-black/90" />
 
-      {/* Bottom fade — seamless handoff into Our Story */}
       <div
-        className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-baba-black via-baba-black/90 to-transparent md:h-56"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-baba-black/80 to-transparent md:h-32"
         aria-hidden
       />
 
-      {/* Content */}
-      <motion.div
-        className="relative z-10 flex flex-col items-center"
-        initial="hidden"
-        animate="show"
-        variants={{ show: { transition: { staggerChildren: 0.2 } } }}
-      >
-        <motion.p
-          variants={item}
-          dir="rtl"
-          lang="fa"
-          className="mb-2 font-nastaliq text-2xl text-baba-gold"
-        >
-          خوش آمدید
-        </motion.p>
-
+      <div className="relative z-10 flex w-full max-w-[95vw] flex-col items-center [contain:layout_style]">
         <motion.h1
-          variants={item}
-          className="font-cormorant text-8xl font-light italic tracking-wide text-baba-cream md:text-[10rem]"
+          className="overflow-hidden pb-2 font-cormorant text-8xl font-light italic tracking-wide text-baba-cream md:text-[10rem]"
+          initial={false}
+          animate={
+            isReady ? { maxHeight: 220, opacity: 1 } : { maxHeight: 0, opacity: 0 }
+          }
+          transition={{ ...babaTransition, delay: babaDelay }}
         >
-          Baba
+          <motion.span
+            className="block will-change-[transform,opacity]"
+            initial={false}
+            animate={
+              isReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 36 }
+            }
+            transition={{ ...babaTransition, delay: babaDelay }}
+          >
+            Baba
+          </motion.span>
         </motion.h1>
 
-        <motion.p
-          variants={item}
-          className="mt-1 font-inter text-sm uppercase tracking-[0.4em] text-baba-gold"
-        >
-          Cafe &amp; Grill
-        </motion.p>
+        <p className="mt-6 font-cormorant text-[clamp(1rem,2.8vw,3.25rem)] font-light leading-tight tracking-tight whitespace-nowrap text-baba-cream">
+          <PhraseTagline active={isReady} />
+        </p>
+      </div>
 
-        <motion.hr
-          variants={item}
-          className="my-6 w-full max-w-xs border-baba-gold/40"
-        />
-
-        <motion.p
-          variants={item}
-          className="max-w-lg font-cormorant text-xl italic text-baba-cream/80 md:text-2xl"
-        >
-          Authentic Persian flavours, crafted with love in the heart of
-          Manchester.
-        </motion.p>
-
-        <motion.button
-          variants={item}
-          onClick={openModal}
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.97 }}
-          className="mt-8 min-h-[44px] bg-baba-gold px-10 py-4 font-cormorant text-xl italic text-baba-black transition-colors hover:bg-baba-gold-light"
-        >
-          Book a Table
-        </motion.button>
-      </motion.div>
-
-      {/* Scroll indicator */}
-      <motion.div
-        className="absolute bottom-28 z-10 md:bottom-32"
-        animate={{ y: [0, 10, 0] }}
-        transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
-      >
+      <div className="hero-scroll-hint absolute bottom-8 z-10">
         <ChevronDown className="text-baba-gold/60" size={28} />
-      </motion.div>
+      </div>
     </section>
   );
 }
