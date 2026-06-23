@@ -9,11 +9,11 @@ import type { TextMapOptions } from './buildTextSpawnPoints';
  * | MAX_DEVICE_PIXEL_RATIO (2)| WebGL render resolution cap |
  * | DESKTOP.min/maxParticles  | Desktop particle budget floor/ceiling |
  * | DESKTOP.particleDensity   | Desktop particles per px² when no fixed count |
- * | COMPACT.backgroundParticleCount (3500) | Compact full-screen carpet density reference |
- * | COMPACT.maxTextParticles (2000) | "Baba" text layer cap on compact |
+ * | COMPACT.backgroundParticleCount (2000) | Compact full-screen carpet density reference |
+ * | COMPACT.maxTextParticles (1100) | "Baba" text layer cap on compact |
  * | COMPACT.particleDensity   | Compact density fallback |
- * | COMPACT.targetThreadSizePx (10.5) | Background thread scale on compact |
- * | COMPACT.textTargetThreadSizePx (9.5) | Text thread scale on compact |
+ * | COMPACT.targetThreadSizePx (9) | Background thread scale on compact |
+ * | COMPACT.textTargetThreadSizePx (10.5) | Text thread scale on compact — slightly larger than bg so Baba reads clearly |
  * | COMPACT.textMapOptions.sampleStep (1) | Text mask scan resolution |
  * | COMPACT.textMapOptions.fontWeight (500) | "Baba" letterform thickness |
  * | COMPACT.enableBlendFeather  | Soft edge ring around wordmark on compact |
@@ -75,16 +75,16 @@ const DESKTOP = {
 
 const COMPACT = {
   /**
-   * Compact density calibrated around ~375×812 with a 3500–6500 background budget.
-   * (375*812*0.000016 ≈ 4872 — clamped by min/max below)
+   * Lighter mobile carpet — ~375×812 yields ~2,740 background threads (2000–4000 clamp).
+   * Text cap kept at ~40% of typical bg count; text threads render slightly larger than bg.
    */
-  backgroundParticleCount: 3500,
-  maxTextParticles: 2000,
-  minParticles: 3500,
-  maxParticles: 6500,
-  particleDensity: 0.000016,
-  targetThreadSizePx: 10.5,
-  textTargetThreadSizePx: 9.5,
+  backgroundParticleCount: 2000,
+  maxTextParticles: 1100,
+  minParticles: 2000,
+  maxParticles: 4000,
+  particleDensity: 0.000009,
+  targetThreadSizePx: 9,
+  textTargetThreadSizePx: 10.5,
   textParticleBudgetRatio: 1,
   textHaloBackgroundRatio: 0,
   textHaloPaddingRatio: 0,
