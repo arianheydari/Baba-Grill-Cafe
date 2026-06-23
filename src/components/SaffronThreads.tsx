@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { SaffronParticleEngine } from '@/lib/saffron/SaffronParticleEngine';
+import { prefetchSaffronAssets } from '@/lib/saffron/prefetchSaffronAssets';
 
 interface SaffronThreadsProps {
   className?: string;
@@ -21,7 +22,6 @@ export default function SaffronThreads({
   const onErrorRef = useRef(onError);
   const onFirstTouchRef = useRef(onFirstTouch);
   const [engineReady, setEngineReady] = useState(false);
-  const [hasFailed, setHasFailed] = useState(false);
 
   onErrorRef.current = onError;
   onFirstTouchRef.current = onFirstTouch;
@@ -32,40 +32,47 @@ export default function SaffronThreads({
 
     let cancelled = false;
     let loggedError = false;
+    let engine: SaffronParticleEngine | null = null;
+    let raf1 = 0;
+    let raf2 = 0;
 
     const reportError = (err: unknown) => {
       if (cancelled || loggedError) return;
       loggedError = true;
-      const message = err instanceof Error ? err.message : String(err);
-      if (message !== 'WebGL context lost') {
-        console.error('Saffron particle engine failed:', err);
-      }
-      setHasFailed(true);
+      console.error('Saffron particle engine failed:', err);
       onErrorRef.current?.();
     };
 
     setEngineReady(false);
+    void prefetchSaffronAssets();
 
-    const engine = new SaffronParticleEngine(mount, {
-      interactive,
-      onReady: () => {
-        if (!cancelled) setEngineReady(true);
-      },
-      onFirstTouch: () => onFirstTouchRef.current?.(),
-      onError: reportError,
-    });
+    // Double-rAF: skips React Strict Mode's throwaway mount so only one WebGL context is created.
+    raf1 = requestAnimationFrame(() => {
+      raf2 = requestAnimationFrame(() => {
+        if (cancelled || !mountRef.current) return;
 
-    engine.init().catch((err) => {
-      if (!cancelled) reportError(err);
+        engine = new SaffronParticleEngine(mountRef.current, {
+          interactive,
+          onReady: () => {
+            if (!cancelled) setEngineReady(true);
+          },
+          onFirstTouch: () => onFirstTouchRef.current?.(),
+          onError: reportError,
+        });
+
+        engine.init().catch((err) => {
+          if (!cancelled) reportError(err);
+        });
+      });
     });
 
     return () => {
       cancelled = true;
-      engine.destroy();
+      cancelAnimationFrame(raf1);
+      cancelAnimationFrame(raf2);
+      engine?.destroy();
     };
   }, [interactive]);
-
-  if (hasFailed) return null;
 
   return (
     <div

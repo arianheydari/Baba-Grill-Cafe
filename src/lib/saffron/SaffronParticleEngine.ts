@@ -180,8 +180,12 @@ export class SaffronParticleEngine {
   private debouncedOnResize: (() => void) & { cancel: () => void };
   private tick: () => void;
   private onWebGLContextLost: ((event: Event) => void) | null = null;
+  private onWebGLContextRestored: ((event: Event) => void) | null = null;
   private destroyed = false;
   private contextLost = false;
+  private recovering = false;
+  private idleFrames = 0;
+  private simulationActive = false;
 
   constructor(mountEl: HTMLElement, options: SaffronEngineOptions = {}) {
     this.mountEl = mountEl;
@@ -209,6 +213,7 @@ export class SaffronParticleEngine {
 
     this.onPointerMove = (e) => {
       if (!this.interactive || this.reducedMotion || e.pointerType === 'touch') return;
+      this.ensureTickerRunning();
       this.inputClientX = e.clientX;
       this.inputClientY = e.clientY;
       this.hasPointerInput = true;
@@ -216,6 +221,7 @@ export class SaffronParticleEngine {
 
     this.onPointerDown = (e) => {
       if (!this.interactive || this.reducedMotion || e.pointerType === 'touch') return;
+      this.ensureTickerRunning();
       this.isInteracting = true;
       this.mountEl.setPointerCapture(e.pointerId);
       this.inputClientX = e.clientX;
@@ -238,6 +244,7 @@ export class SaffronParticleEngine {
     this.onTouchStart = (e) => {
       if (!this.interactive || this.reducedMotion) return;
       e.preventDefault();
+      this.ensureTickerRunning();
       this.onFirstTouch?.();
       this.isInteracting = true;
       const touch = e.touches[0];
@@ -257,6 +264,7 @@ export class SaffronParticleEngine {
     this.onTouchMove = (e) => {
       if (!this.interactive || this.reducedMotion) return;
       e.preventDefault();
+      this.ensureTickerRunning();
       const touch = e.touches[0];
       if (!touch) return;
       this.inputClientX = touch.clientX;
@@ -316,112 +324,213 @@ export class SaffronParticleEngine {
         this.sampleFps(this.app.ticker.deltaMS);
       }
       this.processInput();
-      this.integratePhysics();
-      this.rebuildSpatialGrid();
+      const moving = this.integratePhysics();
+      const active =
+        moving
+        || this.isInteracting
+        || this.hasPointerInput
+        || this.pendingShockwave;
+
+      if (active) {
+        this.rebuildSpatialGrid();
+        this.idleFrames = 0;
+        this.simulationActive = true;
+      } else if (this.simulationActive) {
+        this.idleFrames += 1;
+        if (this.idleFrames > 2) {
+          this.simulationActive = false;
+          this.app?.ticker.stop();
+        }
+      }
     };
   }
 
   async init() {
     try {
-      const { Application, Assets, Container, Sprite } = await import('pixi.js');
+      await this.bootRenderer();
       if (this.destroyed) return;
-
-      this.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      this.applyViewportProfile();
-
-      // Drop orphaned canvases from a prior aborted init (e.g. React Strict Mode remount).
-      for (const canvas of this.mountEl.querySelectorAll('canvas')) {
-        canvas.remove();
-      }
-
-      this.app = new Application();
-      await this.app.init({
-        backgroundAlpha: 0,
-        background: 0x000000,
-        resizeTo: this.mountEl,
-        antialias: !this.isCompactProfile,
-        resolution: getCappedDevicePixelRatio(),
-        autoDensity: true,
-        preference: 'webgl',
-      });
-      if (this.destroyed) {
-        this.teardownPixiApp();
-        return;
-      }
-
-      this.mountEl.appendChild(this.app.canvas);
-
-      this.onWebGLContextLost = (event: Event) => {
-        event.preventDefault();
-        if (this.contextLost || this.destroyed) return;
-        this.contextLost = true;
-        this.app?.ticker.remove(this.tick);
-        this.app?.ticker.stop();
-        this.detachInteractionListeners();
-        this.onError?.(new Error('WebGL context lost'));
-      };
-      this.app.canvas.addEventListener('webglcontextlost', this.onWebGLContextLost);
-
-      const mountStyle = this.mountEl.style;
-      mountStyle.transform = 'translateZ(0)';
-      mountStyle.backfaceVisibility = 'hidden';
-      const canvasStyle = this.app.canvas.style;
-      canvasStyle.touchAction = 'none';
-      canvasStyle.background = 'transparent';
-      canvasStyle.display = 'block';
-      canvasStyle.width = '100%';
-      canvasStyle.height = '100%';
-      canvasStyle.transform = 'translateZ(0)';
-      canvasStyle.backfaceVisibility = 'hidden';
-
-      this.textures = await Promise.all(
-        SAFFRON_THREAD_TEXTURES.map((url) => Assets.load<import('pixi.js').Texture>({
-          src: url,
-          parser: 'texture',
-          data: { alphaMode: 'no-premultiply-alpha' },
-        })),
-      );
-      if (this.destroyed) {
-        this.teardownPixiApp();
-        return;
-      }
-
-      for (const texture of this.textures) {
-        if (texture.source) {
-          texture.source.alphaMode = 'no-premultiply-alpha';
-        }
-      }
-
-      this.root = new Container();
-      this.ContainerClass = Container;
-      this.app.stage.addChild(this.root);
-
-      await this.rebuildField(Sprite, {
-        staged: this.isCompactProfile && !this.reducedMotion,
-      });
-      if (this.destroyed) {
-        this.teardownPixiApp();
-        return;
-      }
-
-      this.lastResizeWidth = this.width;
-      this.lastResizeHeight = this.height;
-      this.markReady();
-
-      this.app.ticker.add(this.tick);
-
-      if (this.interactive && !this.reducedMotion) {
-        this.attachInteractionListeners();
-      }
-
-      this.setupReducedMotionListener();
-      window.addEventListener('resize', this.onResize);
+      await this.startSimulation();
     } catch (err) {
       if (!this.destroyed) {
         this.teardownPixiApp();
         this.onError?.(err);
         throw err;
       }
+    }
+  }
+
+  private async bootRenderer() {
+    const { Application, Assets, Container } = await import('pixi.js');
+    if (this.destroyed) return;
+
+    this.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.applyViewportProfile();
+
+    for (const canvas of this.mountEl.querySelectorAll('canvas')) {
+      canvas.remove();
+    }
+
+    this.app = new Application();
+    await this.app.init({
+      backgroundAlpha: 0,
+      background: 0x000000,
+      resizeTo: this.mountEl,
+      antialias: true,
+      resolution: getCappedDevicePixelRatio(),
+      autoDensity: true,
+      preference: 'webgl',
+    });
+    if (this.destroyed) {
+      this.teardownPixiApp();
+      return;
+    }
+
+    this.mountEl.appendChild(this.app.canvas);
+    this.attachContextHandlers();
+
+    const mountStyle = this.mountEl.style;
+    mountStyle.transform = 'translateZ(0)';
+    mountStyle.backfaceVisibility = 'hidden';
+    const canvasStyle = this.app.canvas.style;
+    canvasStyle.touchAction = 'none';
+    canvasStyle.background = 'transparent';
+    canvasStyle.display = 'block';
+    canvasStyle.width = '100%';
+    canvasStyle.height = '100%';
+    canvasStyle.transform = 'translateZ(0)';
+    canvasStyle.backfaceVisibility = 'hidden';
+
+    this.textures = await Promise.all(
+      SAFFRON_THREAD_TEXTURES.map((url) => Assets.load<import('pixi.js').Texture>({
+        src: url,
+        parser: 'texture',
+        data: { alphaMode: 'no-premultiply-alpha' },
+      })),
+    );
+    if (this.destroyed) {
+      this.teardownPixiApp();
+      return;
+    }
+
+    for (const texture of this.textures) {
+      if (texture.source) {
+        texture.source.alphaMode = 'no-premultiply-alpha';
+      }
+    }
+
+    this.root = new Container();
+    this.ContainerClass = Container;
+    this.app.stage.addChild(this.root);
+  }
+
+  private async startSimulation() {
+    if (!this.app || !this.root || this.destroyed) return;
+
+    const { Sprite } = await import('pixi.js');
+    if (this.destroyed) return;
+
+    await this.rebuildField(Sprite, {
+      staged: this.isCompactProfile && !this.reducedMotion,
+    });
+    if (this.destroyed) return;
+
+    this.lastResizeWidth = this.width;
+    this.lastResizeHeight = this.height;
+    this.markReady();
+
+    this.idleFrames = 0;
+    this.simulationActive = true;
+    this.app.ticker.add(this.tick);
+    this.app.ticker.start();
+
+    if (this.interactive && !this.reducedMotion) {
+      this.attachInteractionListeners();
+    }
+
+    this.setupReducedMotionListener();
+    window.addEventListener('resize', this.onResize);
+
+    if (this.reducedMotion) {
+      requestAnimationFrame(() => {
+        this.simulationActive = false;
+        this.app?.ticker.stop();
+      });
+    }
+  }
+
+  private attachContextHandlers() {
+    if (!this.app?.canvas) return;
+
+    this.onWebGLContextLost = (event: Event) => {
+      event.preventDefault();
+      if (this.contextLost || this.destroyed || this.recovering) return;
+      this.contextLost = true;
+      this.app?.ticker.remove(this.tick);
+      this.app?.ticker.stop();
+      void this.recoverContext();
+    };
+
+    this.onWebGLContextRestored = (event: Event) => {
+      event.preventDefault();
+      if (this.destroyed || this.recovering) return;
+      void this.recoverContext();
+    };
+
+    this.app.canvas.addEventListener('webglcontextlost', this.onWebGLContextLost);
+    this.app.canvas.addEventListener('webglcontextrestored', this.onWebGLContextRestored);
+  }
+
+  private detachContextHandlers() {
+    if (!this.app?.canvas) return;
+
+    if (this.onWebGLContextLost) {
+      this.app.canvas.removeEventListener('webglcontextlost', this.onWebGLContextLost);
+    }
+    if (this.onWebGLContextRestored) {
+      this.app.canvas.removeEventListener('webglcontextrestored', this.onWebGLContextRestored);
+    }
+
+    this.onWebGLContextLost = null;
+    this.onWebGLContextRestored = null;
+  }
+
+  private async recoverContext() {
+    if (this.destroyed || this.recovering) return;
+
+    this.recovering = true;
+    this.debouncedOnResize.cancel();
+    this.detachInteractionListeners();
+    window.removeEventListener('resize', this.onResize);
+    if (this.reducedMotionQuery && this.onReducedMotionMediaChange) {
+      this.reducedMotionQuery.removeEventListener('change', this.onReducedMotionMediaChange);
+    }
+
+    try {
+      this.teardownPixiApp();
+      this.contextLost = false;
+      this.engineReady = false;
+
+      if (this.destroyed) return;
+
+      await this.bootRenderer();
+      if (this.destroyed) return;
+
+      await this.startSimulation();
+    } catch (err) {
+      if (!this.destroyed) {
+        this.onError?.(err);
+      }
+    } finally {
+      this.recovering = false;
+    }
+  }
+
+  private ensureTickerRunning() {
+    if (!this.app || this.destroyed) return;
+    this.idleFrames = 0;
+    this.simulationActive = true;
+    if (!this.app.ticker.started) {
+      this.app.ticker.start();
     }
   }
 
@@ -450,10 +559,9 @@ export class SaffronParticleEngine {
       // Context may already be lost.
     }
 
-    if (this.app.canvas && this.onWebGLContextLost) {
-      this.app.canvas.removeEventListener('webglcontextlost', this.onWebGLContextLost);
+    if (this.app.canvas) {
+      this.detachContextHandlers();
     }
-    this.onWebGLContextLost = null;
 
     this.resetParticleState();
 
@@ -618,7 +726,7 @@ export class SaffronParticleEngine {
     this.backgroundParticleCount = profile.backgroundParticleCount;
     this.maxTextParticles = profile.maxTextParticles;
     this.textParticleBudgetRatio = profile.textParticleBudgetRatio;
-    this.enableBlendFeather = profile.enableBlendFeather && this.performanceTier !== 'low';
+    this.enableBlendFeather = profile.enableBlendFeather;
   }
 
   private markReady() {
@@ -631,7 +739,6 @@ export class SaffronParticleEngine {
     if (this.performanceTier === 'low') return;
     this.performanceTier = 'low';
     storePerformanceTier('low');
-    this.enableBlendFeather = false;
     this.velocityEpsilon = DEFAULTS.velocityEpsilon * LOW_TIER_VELOCITY_EPSILON_MULTIPLIER;
   }
 
@@ -901,6 +1008,7 @@ export class SaffronParticleEngine {
     if (!this.interactive || this.reducedMotion) return;
 
     if (this.pendingShockwave) {
+      this.ensureTickerRunning();
       this.clientToLocal(this.pendingShockwaveClientX, this.pendingShockwaveClientY);
       this.shockwaveAt(this.localX, this.localY);
       this.pendingShockwave = false;
@@ -919,8 +1027,8 @@ export class SaffronParticleEngine {
   }
 
   /** Per-frame velocity integration with friction — threads glide to a natural stop. */
-  private integratePhysics() {
-    if (this.reducedMotion) return;
+  private integratePhysics(): boolean {
+    if (this.reducedMotion) return false;
 
     const friction = this.linearFriction;
     const spinFriction = this.spinFriction;
@@ -930,6 +1038,7 @@ export class SaffronParticleEngine {
     const minY = -BOUNDS_MARGIN_PX;
     const maxX = this.width + BOUNDS_MARGIN_PX;
     const maxY = this.height + BOUNDS_MARGIN_PX;
+    let anyMoving = false;
 
     for (let i = 0; i < this.particles.length; i++) {
       const p = this.particles[i];
@@ -942,6 +1051,7 @@ export class SaffronParticleEngine {
         continue;
       }
 
+      anyMoving = true;
       p.x += p.vx;
       p.y += p.vy;
       p.sprite.rotation += p.va;
@@ -973,6 +1083,8 @@ export class SaffronParticleEngine {
       p.sprite.x = p.x;
       p.sprite.y = p.y;
     }
+
+    return anyMoving;
   }
 
   /** Interpolate along fast strokes so the cleared trail stays continuous. */
