@@ -41,7 +41,7 @@ function getRestaurantStatus(): RestaurantStatus {
       closingTime: closingTimeStr,
       nextOpening: nextOpeningStr,
     };
-  } catch (e) {
+  } catch {
     // Fallback in case of locale or timezone calculation errors
     return {
       isOpen: true,
