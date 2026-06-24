@@ -5,7 +5,6 @@ import { Mail, MapPin, Phone } from 'lucide-react';
 import FadeInUp from '@/components/ui/FadeInUp';
 import SectionHeader from '@/components/ui/SectionHeader';
 import PersianPattern from '@/components/ui/PersianPattern';
-import { BeeMark } from '@/components/layout/Logo';
 import Button from '@/components/ui/Button';
 import { useBooking } from '@/lib/hooks/useBooking';
 import { contactInfo, hours } from '@/lib/data/hours';
@@ -228,58 +227,25 @@ export default function HoursLocation() {
               </div>
             </div>
 
-            {/* Custom "Manchester Heart, Persian Soul" Map Card */}
-            <div className="group relative mt-8 overflow-hidden rounded-xl border-2 border-double border-baba-gold/30 bg-baba-black p-1 shadow-lg transition-colors duration-500 hover:border-baba-gold/50">
-              {/* Map graphic background */}
-              <div className="relative h-56 w-full overflow-hidden bg-baba-black/90">
-                {/* Abstract Grid Lines representing streets */}
-                <div className="absolute inset-0 opacity-20">
-                  {/* Barlow Moor Road (Main horizontal line) */}
-                  <div className="absolute top-1/2 left-0 h-[3px] w-full -translate-y-1/2 bg-baba-gold/40" />
-                  {/* Intersecting streets */}
-                  <div className="absolute top-0 left-1/4 h-full w-[2px] bg-baba-gold/30" />
-                  {/* Sandy Lane / Wilbraham Road */}
-                  <div className="absolute top-0 left-2/3 h-full w-[2px] bg-baba-gold/30" />
-                  {/* Angle streets */}
-                  <div className="absolute top-1/4 left-0 h-[2px] w-full rotate-12 bg-baba-gold/20" />
-                  <div className="absolute top-2/3 left-0 h-[2px] w-full -rotate-6 bg-baba-gold/20" />
-                  {/* Concentric rings representing the Chorlton area */}
-                  <div className="absolute top-1/2 left-1/2 h-40 w-40 -translate-x-1/2 -translate-y-1/2 rounded-full border border-baba-gold/10" />
-                  <div className="absolute top-1/2 left-1/2 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full border border-baba-gold/5" />
-                </div>
-
-                {/* Persian star motif overlay on map */}
-                <div className="absolute inset-0 opacity-[0.02] bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-baba-gold to-transparent" />
-
-                {/* Glow effect under the pin */}
-                <div className="absolute top-1/2 left-1/2 h-16 w-16 -translate-x-1/2 -translate-y-1/2 rounded-full bg-baba-gold/15 blur-md animate-pulse" />
-
-                {/* Location Pin (BeeMark) */}
-                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center">
-                  <div className="relative flex h-12 w-12 items-center justify-center rounded-full bg-baba-charcoal border border-baba-gold/40 shadow-[0_0_15px_rgba(196,151,58,0.3)] transition-transform duration-500 group-hover:scale-110">
-                    <BeeMark size={24} />
-                  </div>
-                  <span className="mt-2 rounded bg-baba-black/90 px-2 py-0.5 font-cormorant text-xs italic tracking-wider text-baba-gold border border-baba-gold/20 shadow-md">
-                    Baba Cafe & Grill
-                  </span>
-                </div>
-
-                {/* Map Label / Coordinates */}
-                <div className="absolute bottom-2 left-3 font-mono text-[10px] text-baba-cream/30">
-                  53.4420° N, 2.2770° W
-                </div>
-
-                {/* Direction button overlay */}
-                <div className="absolute inset-0 flex items-center justify-center bg-baba-black/60 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-                  <a
-                    href={contactInfo.mapsUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="transform translate-y-4 rounded-none border border-baba-gold bg-baba-gold px-6 py-2.5 font-cormorant text-base italic text-baba-black shadow-lg transition-all duration-300 hover:bg-baba-gold-light group-hover:translate-y-0"
-                  >
-                    Get Directions →
-                  </a>
-                </div>
+            {/* Google Maps embed */}
+            <div className="mt-8 overflow-hidden rounded-xl border-2 border-double border-baba-gold/30 bg-baba-black shadow-lg">
+              <iframe
+                src={contactInfo.mapsEmbedUrl}
+                title="Baba Cafe & Grill location on Google Maps"
+                className="block aspect-[4/3] w-full border-0"
+                loading="lazy"
+                referrerPolicy="strict-origin-when-cross-origin"
+                allowFullScreen
+              />
+              <div className="border-t border-baba-gold/15 bg-baba-black/60 px-4 py-3 text-center">
+                <a
+                  href={contactInfo.mapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-inter text-xs uppercase tracking-widest text-baba-gold transition-colors hover:text-baba-gold-light"
+                >
+                  Get Directions →
+                </a>
               </div>
             </div>
           </div>

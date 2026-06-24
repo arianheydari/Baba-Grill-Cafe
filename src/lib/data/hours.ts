@@ -17,4 +17,6 @@ export const contactInfo = {
   email: 'hello@babamcr.co.uk',
   mapsUrl:
     'https://www.google.com/maps/place/Baba+Restaurant/@53.4419955,-2.2770233,17z/data=!4m6!3m5!1s0x487bad0052462247:0xfd34c53d39969dab!8m2!3d53.4419955!4d-2.2770233!16s%2Fg%2F11zbt_3gyg',
+  mapsEmbedUrl:
+    'https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d2376.480550067582!2d-2.2770233!3d53.4419955!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x487bad0052462247%3A0xfd34c53d39969dab!2sBaba%20Restaurant!5e0!3m2!1sen!2suk!4v1782290403238!5m2!1sen!2suk',
 };
