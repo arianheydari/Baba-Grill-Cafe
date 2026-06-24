@@ -25,6 +25,10 @@ const config: Config = {
         'baba-gold-light': '#E8C87A',
         'baba-cream': '#F0E3C8',
         'baba-burgundy': '#3D1020',
+        'baba-ember': '#FF6B2B',
+        'baba-ember-soft': '#FF8C42',
+        'baba-ember-glow': 'rgba(255, 107, 43, 0.12)',
+        'baba-ember-glow-strong': 'rgba(255, 140, 66, 0.08)',
       },
       fontFamily: {
         cormorant: ['var(--font-cormorant)', 'serif'],
