@@ -1,7 +1,14 @@
 export const SITE_NAME = 'Baba Cafe & Grill';
 
-export const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
+function normalizeSiteUrl(value: string): string {
+  const withProtocol = /^https?:\/\//i.test(value) ? value : `https://${value}`;
+
+  return withProtocol.replace(/\/+$/, '');
+}
+
+export const SITE_URL = normalizeSiteUrl(
+  process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000',
+);
 
 export const DEFAULT_TITLE = 'Baba | Authentic Persian Flavours in Manchester';
 
@@ -32,8 +39,13 @@ export const OG_IMAGE = {
   alt: 'Baba Cafe & Grill — Authentic Persian flavours crafted with love in the heart of Manchester',
 } as const;
 
+export const OG_SQUARE_IMAGE = {
+  url: '/og/og-square.webp',
+  width: 1200,
+  height: 1200,
+  alt: OG_IMAGE.alt,
+} as const;
+
 export const LOCALE = 'en_GB';
 
 export const THEME_COLOR = '#122018';
-
-export const STATIC_ROUTES = ['/', '/menu', '/about', '/contact'] as const;

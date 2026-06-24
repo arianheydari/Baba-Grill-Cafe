@@ -1,6 +1,10 @@
 import dynamic from 'next/dynamic';
 import Hero from '@/components/sections/Hero';
 import SectionDivider from '@/components/ui/SectionDivider';
+import { buildPageMetadata, PAGE_METADATA } from '@/lib/metadata/pages';
+
+export const metadata = buildPageMetadata(PAGE_METADATA.home);
+
 const OurStoryJourney = dynamic(
   () => import('@/components/sections/OurStoryJourney'),
   {

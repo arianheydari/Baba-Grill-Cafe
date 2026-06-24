@@ -6,6 +6,7 @@ import {
   LOCALE,
   OG_DESCRIPTION,
   OG_IMAGE,
+  OG_SQUARE_IMAGE,
   OG_TITLE,
   SITE_NAME,
   SITE_URL,
@@ -13,6 +14,8 @@ import {
 } from './site';
 
 export function buildDefaultMetadata(): Metadata {
+  const googleVerification = process.env.GOOGLE_SITE_VERIFICATION;
+
   return {
     metadataBase: new URL(SITE_URL),
     title: {
@@ -30,7 +33,7 @@ export function buildDefaultMetadata(): Metadata {
       title: OG_TITLE,
       description: OG_DESCRIPTION,
       url: SITE_URL,
-      images: [OG_IMAGE],
+      images: [OG_IMAGE, OG_SQUARE_IMAGE],
     },
     twitter: {
       card: 'summary_large_image',
@@ -38,6 +41,13 @@ export function buildDefaultMetadata(): Metadata {
       description: OG_DESCRIPTION,
       images: [OG_IMAGE.url],
     },
+    ...(googleVerification
+      ? {
+          verification: {
+            google: googleVerification,
+          },
+        }
+      : {}),
     robots: {
       index: true,
       follow: true,

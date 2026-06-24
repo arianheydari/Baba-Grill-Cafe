@@ -1,7 +1,11 @@
 import type { Viewport } from 'next';
 import dynamic from 'next/dynamic';
 import { buildDefaultMetadata } from '@/lib/metadata/defaults';
-import { buildRestaurantJsonLd } from '@/lib/metadata/jsonLd';
+import {
+  buildOrganizationJsonLd,
+  buildRestaurantJsonLd,
+  buildWebSiteJsonLd,
+} from '@/lib/metadata/jsonLd';
 import { THEME_COLOR } from '@/lib/metadata/site';
 import {
   Cormorant_Garamond,
@@ -54,6 +58,12 @@ export const viewport: Viewport = {
   themeColor: THEME_COLOR,
 };
 
+const rootJsonLd = [
+  buildRestaurantJsonLd(),
+  buildWebSiteJsonLd(),
+  buildOrganizationJsonLd(),
+];
+
 export default function RootLayout({
   children,
 }: {
@@ -65,12 +75,15 @@ export default function RootLayout({
       className={`${cormorant.variable} ${nastaliq.variable} ${inter.variable} ${trajan.variable}`}
     >
       <head>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify(buildRestaurantJsonLd()),
-          }}
-        />
+        {rootJsonLd.map((jsonLd, index) => (
+          <script
+            key={index}
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{
+              __html: JSON.stringify(jsonLd),
+            }}
+          />
+        ))}
       </head>
       <body className="font-inter bg-baba-black text-baba-cream antialiased">
         <BookingProvider>

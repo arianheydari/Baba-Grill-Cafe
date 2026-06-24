@@ -1,4 +1,7 @@
 import { contactInfo, hours, type HoursRow } from '@/lib/data/hours';
+import type { Article } from '@/lib/data/articles';
+import type { FaqItem } from '@/lib/data/faq';
+import type { MenuCategory, MenuItem } from '@/lib/data/menu';
 import { OG_IMAGE, SITE_NAME, SITE_URL } from './site';
 
 /** Chorlton-cum-Hardy — Baba Restaurant on Google Maps */
@@ -6,6 +9,8 @@ const GEO = {
   latitude: 53.4419955,
   longitude: -2.2770233,
 } as const;
+
+type JsonLd = Record<string, unknown>;
 
 const DAY_MAP: Record<number, string> = {
   0: 'Sunday',
@@ -63,6 +68,7 @@ export function buildRestaurantJsonLd() {
   return {
     '@context': 'https://schema.org',
     '@type': 'Restaurant',
+    '@id': `${SITE_URL}/#restaurant`,
     name: SITE_NAME,
     url: SITE_URL,
     image: imageUrl,
@@ -84,5 +90,132 @@ export function buildRestaurantJsonLd() {
     },
     openingHoursSpecification: hours.flatMap(buildOpeningHoursSpecification),
     sameAs: [contactInfo.instagramUrl],
+  };
+}
+
+export function buildWebSiteJsonLd(): JsonLd {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    '@id': `${SITE_URL}/#website`,
+    name: SITE_NAME,
+    url: SITE_URL,
+    publisher: {
+      '@id': `${SITE_URL}/#restaurant`,
+    },
+  };
+}
+
+export function buildOrganizationJsonLd(): JsonLd {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    '@id': `${SITE_URL}/#organization`,
+    name: SITE_NAME,
+    url: SITE_URL,
+    logo: new URL('/icon.png', SITE_URL).toString(),
+    sameAs: [contactInfo.instagramUrl],
+    contactPoint: {
+      '@type': 'ContactPoint',
+      telephone: contactInfo.phone,
+      email: contactInfo.email,
+      contactType: 'customer service',
+      areaServed: 'GB',
+      availableLanguage: ['English'],
+    },
+  };
+}
+
+export function buildBreadcrumbJsonLd(
+  items: Array<{ name: string; path: string }>,
+): JsonLd {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: items.map((item, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: item.name,
+      item: new URL(item.path, SITE_URL).toString(),
+    })),
+  };
+}
+
+export function buildFaqJsonLd(items: FaqItem[]): JsonLd {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: items.map((item) => ({
+      '@type': 'Question',
+      name: item.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: item.answer,
+      },
+    })),
+  };
+}
+
+function parsePrice(item: MenuItem): string | undefined {
+  const match = item.price.match(/\d+(?:\.\d{1,2})?/);
+  return match?.[0];
+}
+
+export function buildMenuJsonLd(categories: MenuCategory[]): JsonLd {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Menu',
+    '@id': `${SITE_URL}/menu#menu`,
+    name: `${SITE_NAME} Menu`,
+    url: `${SITE_URL}/menu`,
+    inLanguage: 'en-GB',
+    hasMenuSection: categories.map((category) => ({
+      '@type': 'MenuSection',
+      '@id': `${SITE_URL}/menu#${category.id}`,
+      name: category.name,
+      hasMenuItem: category.items.map((item) => {
+        const price = parsePrice(item);
+
+        return {
+          '@type': 'MenuItem',
+          '@id': `${SITE_URL}/menu#${item.id}`,
+          name: item.name,
+          description: item.description,
+          ...(price
+            ? {
+                offers: {
+                  '@type': 'Offer',
+                  price,
+                  priceCurrency: 'GBP',
+                },
+              }
+            : {}),
+        };
+      }),
+    })),
+  };
+}
+
+export function buildArticleJsonLd(article: Article): JsonLd {
+  const articleUrl = `${SITE_URL}/articles/${article.slug}`;
+  const imageUrl = new URL(OG_IMAGE.url, SITE_URL).toString();
+
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: article.title,
+    description: article.description,
+    image: imageUrl,
+    datePublished: article.publishedDate,
+    dateModified: article.lastModified,
+    mainEntityOfPage: articleUrl,
+    author: {
+      '@type': 'Organization',
+      name: SITE_NAME,
+      url: SITE_URL,
+    },
+    publisher: {
+      '@id': `${SITE_URL}/#organization`,
+    },
   };
 }
