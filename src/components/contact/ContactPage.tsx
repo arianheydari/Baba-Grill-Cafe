@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import { CheckCircle, Mail, MapPin, Phone } from 'lucide-react';
+import { CheckCircle, Instagram, Mail, MapPin, Phone } from 'lucide-react';
 import PageTransition from '@/components/ui/PageTransition';
 import PersianPattern from '@/components/ui/PersianPattern';
 import FadeInUp from '@/components/ui/FadeInUp';
@@ -59,6 +59,17 @@ export default function ContactPage() {
             <p className="flex items-center gap-3 font-inter text-sm text-baba-cream/80">
               <Mail size={20} className="shrink-0 text-baba-gold" />
               <a href={`mailto:${contactInfo.email}`}>{contactInfo.email}</a>
+            </p>
+            <p className="flex items-center gap-3 font-inter text-sm text-baba-cream/80">
+              <Instagram size={20} className="shrink-0 text-baba-gold" />
+              <a
+                href={contactInfo.instagramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="transition-colors hover:text-baba-gold"
+              >
+                @babamcr
+              </a>
             </p>
           </div>
 

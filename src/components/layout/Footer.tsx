@@ -73,7 +73,7 @@ export default function Footer() {
           </h3>
           <div className="mt-4 flex items-center gap-4">
             <a
-              href="https://instagram.com"
+              href={contactInfo.instagramUrl}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Instagram"

@@ -83,5 +83,6 @@ export function buildRestaurantJsonLd() {
       longitude: GEO.longitude,
     },
     openingHoursSpecification: hours.flatMap(buildOpeningHoursSpecification),
+    sameAs: [contactInfo.instagramUrl],
   };
 }

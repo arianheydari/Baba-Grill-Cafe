@@ -14,7 +14,9 @@ export const contactInfo = {
   address: '579 Barlow Moor Rd, Chorlton-cum-Hardy, Manchester M21 8AE',
   shortAddress: '579 Barlow Moor Rd, Manchester M21 8AE',
   phone: '0161 526 3557',
-  email: 'hello@babamcr.co.uk',
+  email: 'food@dayarestaurant.com',
+  instagramUrl:
+    'https://www.instagram.com/babamcr?igsh=MW91M3hrdTk5MDl3Yw==',
   mapsUrl:
     'https://www.google.com/maps/place/Baba+Restaurant/@53.4419955,-2.2770233,17z/data=!4m6!3m5!1s0x487bad0052462247:0xfd34c53d39969dab!8m2!3d53.4419955!4d-2.2770233!16s%2Fg%2F11zbt_3gyg',
   mapsEmbedUrl:
