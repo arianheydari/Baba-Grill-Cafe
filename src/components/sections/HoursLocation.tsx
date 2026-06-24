@@ -232,7 +232,7 @@ export default function HoursLocation() {
               <iframe
                 src={contactInfo.mapsEmbedUrl}
                 title="Baba Cafe & Grill location on Google Maps"
-                className="block aspect-[4/3] w-full border-0"
+                className="block w-full border-0 aspect-[4/3] md:aspect-[16/10] lg:aspect-[16/9]"
                 loading="lazy"
                 referrerPolicy="strict-origin-when-cross-origin"
                 allowFullScreen
