@@ -432,11 +432,11 @@ yes please you can do phase 2 - [ ] Confirm production domain with owner / deplo
 
 ### Launch & Monitoring
 
-- [ ] Run production build.
-- [ ] Run lint.
-- [ ] Validate all routes.
-- [ ] Validate metadata.
-- [ ] Validate JSON-LD.
+- [x] Run production build.
+- [x] Run lint.
+- [x] Validate all routes.
+- [x] Validate metadata.
+- [x] Validate JSON-LD.
 - [ ] Submit sitemap in Google Search Console.
 - [ ] Request indexing for priority pages.
 - [ ] Refresh social preview caches.
