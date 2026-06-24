@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { motion, type Variants } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
+import Button from '@/components/ui/Button';
+import { useBooking } from '@/lib/hooks/useBooking';
 import {
   useHeroVideo,
 } from '@/lib/hooks/useHeroVideo';
@@ -28,6 +30,7 @@ const taglineEnd =
   (TAGLINE_PHRASES.length - 1) * PHRASE_STAGGER +
   PHRASE_DURATION;
 const BABA_DELAY = taglineEnd + 0.22;
+const CTA_DELAY = BABA_DELAY + 0.55;
 
 const taglineContainer: Variants = {
   hidden: {},
@@ -108,6 +111,7 @@ function PhraseTagline({
 
 export default function Hero() {
   const { videoRef, isReady, useVideo, videoSrc, posterSrc } = useHeroVideo();
+  const { openModal } = useBooking();
 
   return (
     <section className="relative flex h-screen h-[100dvh] flex-col items-center justify-center overflow-hidden px-4 text-center sm:px-6">
@@ -163,6 +167,19 @@ export default function Hero() {
         <p className="mt-6 w-full max-w-xl px-2 font-trajan text-[0.7rem] font-semibold uppercase leading-[1.85] tracking-[0.22em] text-white [text-shadow:0_1px_18px_rgba(0,0,0,0.55)] sm:mt-7 sm:text-xs sm:tracking-[0.24em] md:mt-8 md:max-w-2xl md:text-sm md:tracking-[0.26em]">
           <PhraseTagline active={isReady} />
         </p>
+
+        <motion.div
+          className="mt-8 md:mt-10"
+          initial={false}
+          animate={
+            isReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }
+          }
+          transition={{ duration: 0.8, delay: CTA_DELAY, ease: silkEase }}
+        >
+          <Button onClick={openModal} className="px-10 py-4 text-xl">
+            Book a Table
+          </Button>
+        </motion.div>
       </div>
 
       <div className="hero-scroll-hint absolute bottom-8 z-10 flex flex-col items-center gap-2">

@@ -105,19 +105,26 @@ export default function ContactPage() {
             })}
           </ul>
 
-          {/* Map placeholder */}
-          <div className="mt-6 flex h-48 flex-col items-center justify-center gap-3 border border-baba-gold/20 bg-baba-black">
-            <p className="font-cormorant text-xl italic text-baba-cream/80">
-              📍 Find us in Chorlton
-            </p>
-            <a
-              href={contactInfo.mapsUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-inter text-xs uppercase tracking-widest text-baba-gold transition-colors hover:text-baba-gold-light"
-            >
-              Get Directions →
-            </a>
+          {/* Google Maps embed */}
+          <div className="mt-6 overflow-hidden rounded-xl border-2 border-double border-baba-gold/30 bg-baba-black shadow-lg">
+            <iframe
+              src={contactInfo.mapsEmbedUrl}
+              title="Baba Cafe & Grill location on Google Maps"
+              className="block w-full border-0 aspect-[4/3] md:aspect-[16/10] lg:aspect-[16/9]"
+              loading="lazy"
+              referrerPolicy="strict-origin-when-cross-origin"
+              allowFullScreen
+            />
+            <div className="border-t border-baba-gold/15 bg-baba-black/60 px-4 py-3 text-center">
+              <a
+                href={contactInfo.mapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-inter text-xs uppercase tracking-widest text-baba-gold transition-colors hover:text-baba-gold-light"
+              >
+                Get Directions →
+              </a>
+            </div>
           </div>
         </FadeInUp>
 
