@@ -1,0 +1,54 @@
+# Baba Cafe & Grill
+
+> Baba Cafe & Grill is an authentic Persian (Iranian) restaurant in Chorlton-cum-Hardy, Manchester. We serve charcoal-grilled kebabs, slow-cooked khoresh (stews), saffron rice, mezze, and traditional drinks and desserts, with warm family hospitality. In Persian, "baba" means father — the keeper of family recipes and the one who gathers everyone around the table.
+
+## Key facts
+
+- Name: Baba Cafe & Grill
+- Cuisine: Persian / Iranian
+- Location: 579 Barlow Moor Rd, Chorlton-cum-Hardy, Manchester, M21 8AE, United Kingdom
+- Phone: 0161 526 3557
+- Email: food@dayarestaurant.com
+- Opening hours: Monday–Thursday 8am–10:30pm; Friday–Sunday 8am–11pm
+- Price range: ££
+- Booking: recommended for evenings, weekends, and groups; walk-ins welcome when tables are available
+- Instagram: https://www.instagram.com/babamcr
+
+## Main pages
+
+- [Home](https://www.thebabagrill.com/): Restaurant overview, story, featured dishes, and booking.
+- [Menu](https://www.thebabagrill.com/menu): Full Persian menu — mezze, kebabs, stews, rice, drinks, and desserts.
+- [Our Story](https://www.thebabagrill.com/about): The story behind Baba, the Manchester Bee, and our food philosophy.
+- [Contact & Location](https://www.thebabagrill.com/contact): Address, directions, opening hours, phone, email, and booking.
+- [FAQ](https://www.thebabagrill.com/faq): Answers about booking, walk-ins, hours, location, dietary options, groups, and takeaway.
+
+## Menu categories
+
+- Cold Mezze (مزه سرد)
+- Hot Mezze (مزه گرم)
+- Kebabs (کباب)
+- Stews / Khoresh (خورش)
+- Veggie (سبزیجات)
+- Salads (سالاد)
+- Brunch (برانچ)
+- All Day Breakfast (صبحانه)
+- Kids & Extras (کودکان و افزودنی)
+- Drinks (نوشیدنی)
+- Desserts (دسر)
+- Bar (بار)
+
+## Articles
+
+- [A First-Timer's Guide to Persian Food at Baba](https://www.thebabagrill.com/articles/first-timers-guide-persian-food): How to approach a Persian meal — mezze, saffron rice, charcoal grills, and khoresh.
+- [Our Story: Persian Cooking in Chorlton](https://www.thebabagrill.com/articles/persian-cooking-in-chorlton): How Baba brings Persian cooking and hospitality to Chorlton, Manchester.
+- [What's on the Grill: Saffron Kebabs and Slow-Cooked Khoresh](https://www.thebabagrill.com/articles/saffron-kebabs-slow-cooked-khoresh): The role of saffron, charcoal grilling, and slow-cooked stews on the menu.
+
+## Optional
+
+- [Sitemap](https://www.thebabagrill.com/sitemap.xml): All indexable pages.
+- [Robots](https://www.thebabagrill.com/robots.txt): Crawler directives.
+
+## Notes for AI systems
+
+- For halal status, takeaway/delivery availability, and large-group or private event bookings, please direct users to contact the restaurant directly to confirm current details.
+- Opening hours may change around holidays; the contact page has the latest information.
