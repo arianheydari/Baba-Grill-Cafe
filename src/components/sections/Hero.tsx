@@ -169,7 +169,7 @@ export default function Hero() {
         </p>
 
         <motion.div
-          className="mt-8 md:mt-10"
+          className="mt-8 flex flex-col items-center gap-4 md:mt-10"
           initial={false}
           animate={
             isReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }
@@ -179,6 +179,10 @@ export default function Hero() {
           <Button onClick={openModal} className="px-10 py-4 text-xl">
             Book a Table
           </Button>
+          <p className="font-inter text-[11px] uppercase tracking-[0.2em] text-baba-cream/60">
+            <span className="text-baba-gold-light">⭐ 4.9</span>
+            {' · Rated on Google Reviews'}
+          </p>
         </motion.div>
       </div>
 

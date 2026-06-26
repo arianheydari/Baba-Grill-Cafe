@@ -1,12 +1,42 @@
 'use client';
 
-import { motion } from 'framer-motion';
+import { useRef } from 'react';
+import { motion, useInView, useReducedMotion } from 'framer-motion';
 import { Star } from 'lucide-react';
 import PersianPattern from '@/components/ui/PersianPattern';
 import SectionHeader from '@/components/ui/SectionHeader';
 import StaggerContainer, { staggerItem } from '@/components/ui/StaggerContainer';
 import { contactInfo } from '@/lib/data/hours';
 import { testimonials } from '@/lib/data/testimonials';
+
+function AnimatedStars({ rating }: { rating: number }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const isInView = useInView(ref, { once: true });
+  const prefersReducedMotion = useReducedMotion();
+
+  return (
+    <div ref={ref} className="flex gap-1">
+      {Array.from({ length: rating }).map((_, i) => (
+        <motion.div
+          key={i}
+          initial={prefersReducedMotion ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.5 }}
+          animate={
+            prefersReducedMotion || isInView
+              ? { opacity: 1, scale: 1 }
+              : { opacity: 0, scale: 0.5 }
+          }
+          transition={
+            prefersReducedMotion
+              ? {}
+              : { delay: i * 0.08, duration: 0.3, ease: 'backOut' }
+          }
+        >
+          <Star size={16} className="fill-baba-gold text-baba-gold" />
+        </motion.div>
+      ))}
+    </div>
+  );
+}
 
 export default function Testimonials() {
   return (
@@ -28,15 +58,7 @@ export default function Testimonials() {
               <span className="absolute left-5 top-1 font-cormorant text-7xl leading-none text-baba-gold/30">
                 &ldquo;
               </span>
-              <div className="relative flex gap-1">
-                {Array.from({ length: t.rating }).map((_, i) => (
-                  <Star
-                    key={i}
-                    size={16}
-                    className="fill-baba-gold text-baba-gold"
-                  />
-                ))}
-              </div>
+              <AnimatedStars rating={t.rating} />
               <blockquote className="relative mt-4 font-cormorant text-lg italic text-baba-cream/90">
                 {t.quote}
               </blockquote>

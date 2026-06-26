@@ -22,6 +22,16 @@ const BookingModal = dynamic(() => import('@/components/ui/BookingModal'), {
   ssr: false,
 });
 
+const FloatingBookCTA = dynamic(
+  () => import('@/components/ui/FloatingBookCTA'),
+  { ssr: false },
+);
+
+const MobileBottomNav = dynamic(
+  () => import('@/components/layout/MobileBottomNav'),
+  { ssr: false },
+);
+
 const cormorant = Cormorant_Garamond({
   subsets: ['latin'],
   weight: ['300', '400', '500', '600'],
@@ -88,9 +98,11 @@ export default function RootLayout({
       <body className="font-inter bg-baba-black text-baba-cream antialiased">
         <BookingProvider>
           <Navbar />
-          <main>{children}</main>
+          <main className="pb-20 md:pb-0">{children}</main>
           <Footer />
           <BookingModal />
+          <FloatingBookCTA />
+          <MobileBottomNav />
         </BookingProvider>
       </body>
     </html>

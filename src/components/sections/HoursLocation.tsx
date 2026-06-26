@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
 import { Mail, MapPin, Phone } from 'lucide-react';
 import FadeInUp from '@/components/ui/FadeInUp';
 import SectionHeader from '@/components/ui/SectionHeader';
@@ -52,6 +53,7 @@ function getRestaurantStatus(): RestaurantStatus {
 
 export default function HoursLocation() {
   const { openModal } = useBooking();
+  const prefersReducedMotion = useReducedMotion();
   const [today, setToday] = useState<number>(-1);
   const [status, setStatus] = useState<RestaurantStatus | null>(null);
 
@@ -107,19 +109,36 @@ export default function HoursLocation() {
                   </span>
                 </div>
               ) : status.isOpen ? (
-                <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1">
+                <motion.div
+                  className="inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1"
+                  animate={
+                    prefersReducedMotion
+                      ? { boxShadow: '0 0 12px rgba(74,222,128,0.35)' }
+                      : {
+                          boxShadow: [
+                            '0 0 6px rgba(74,222,128,0.15)',
+                            '0 0 18px rgba(74,222,128,0.45)',
+                            '0 0 6px rgba(74,222,128,0.15)',
+                          ],
+                        }
+                  }
+                  transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
+                >
                   <span className="relative flex h-2 w-2">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
-                    <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500"></span>
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                    <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
                   </span>
                   <span className="font-inter text-xs font-medium uppercase tracking-wider text-emerald-400">
                     Open Now • Serving until {status.closingTime}
                   </span>
-                </div>
+                </motion.div>
               ) : (
-                <div className="inline-flex items-center gap-2 rounded-full border border-baba-ember/20 bg-baba-ember/10 px-3 py-1">
+                <div
+                  className="inline-flex items-center gap-2 rounded-full border border-baba-ember/20 bg-baba-ember/10 px-3 py-1"
+                  style={{ boxShadow: '0 0 12px rgba(248,113,113,0.25)' }}
+                >
                   <span className="relative flex h-2 w-2">
-                    <span className="relative inline-flex h-2 w-2 rounded-full bg-baba-ember"></span>
+                    <span className="relative inline-flex h-2 w-2 rounded-full bg-baba-ember" />
                   </span>
                   <span className="font-inter text-xs font-medium uppercase tracking-wider text-baba-ember-soft">
                     Closed • Opens at {status.nextOpening}

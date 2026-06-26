@@ -1,6 +1,6 @@
 'use client';
 
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import type { MenuItem as MenuItemType, MenuTag } from '@/lib/data/menu';
 import { staggerItem } from '@/components/ui/StaggerContainer';
 
@@ -16,10 +16,28 @@ const tagStyles: Record<MenuTag, { label: string; className: string }> = {
 };
 
 export default function MenuItem({ item }: { item: MenuItemType }) {
+  const prefersReducedMotion = useReducedMotion();
+
+  const cardVariants = {
+    ...staggerItem,
+    hover: {},
+  };
+
+  const priceVariants = prefersReducedMotion
+    ? {}
+    : {
+        hidden: { x: 8, opacity: 0.6 },
+        show:   { x: 8, opacity: 0.6 },
+        hover:  { x: 0, opacity: 1   },
+      };
+
   return (
     <motion.div
-      variants={staggerItem}
-      className="flex items-start justify-between gap-4 border border-baba-gold/15 bg-baba-charcoal p-5 transition-colors duration-300 hover:border-baba-gold/40"
+      layout
+      variants={cardVariants}
+      whileHover="hover"
+      exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.2 } }}
+      className="group flex items-start justify-between gap-4 border border-baba-gold/15 bg-baba-charcoal p-5 transition-colors duration-300 hover:border-baba-gold/40"
     >
       <div className="min-w-0">
         <h3 className="font-cormorant text-xl italic text-baba-cream">
@@ -44,9 +62,14 @@ export default function MenuItem({ item }: { item: MenuItemType }) {
           </div>
         )}
       </div>
-      <span className="shrink-0 font-cormorant text-xl font-semibold text-baba-gold">
+
+      <motion.span
+        variants={priceVariants}
+        transition={{ duration: 0.2 }}
+        className="shrink-0 font-cormorant text-xl font-semibold text-baba-gold group-hover:text-baba-gold-light transition-colors duration-200"
+      >
         {item.price}
-      </span>
+      </motion.span>
     </motion.div>
   );
 }
