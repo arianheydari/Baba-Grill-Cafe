@@ -15,15 +15,28 @@ const tagStyles: Record<MenuTag, { label: string; className: string }> = {
   },
 };
 
-export default function MenuItem({ item }: { item: MenuItemType }) {
+interface MenuItemProps {
+  item: MenuItemType;
+  /** Skip stagger/layout — used when filtering for instant show/hide. */
+  instant?: boolean;
+}
+
+export default function MenuItem({ item, instant = false }: MenuItemProps) {
   const prefersReducedMotion = useReducedMotion();
+  const snappy = instant || prefersReducedMotion;
 
-  const cardVariants = {
-    ...staggerItem,
-    hover: {},
-  };
+  const cardVariants: Variants = snappy
+    ? {
+        hidden: { opacity: 1, y: 0 },
+        show: { opacity: 1, y: 0 },
+        hover: {},
+      }
+    : {
+        ...staggerItem,
+        hover: {},
+      };
 
-  const priceVariants: Variants = prefersReducedMotion
+  const priceVariants: Variants = snappy
     ? {
         hidden: { x: 0, opacity: 1 },
         show: { x: 0, opacity: 1 },
@@ -37,10 +50,15 @@ export default function MenuItem({ item }: { item: MenuItemType }) {
 
   return (
     <motion.div
-      layout
+      layout={false}
+      initial={snappy ? false : undefined}
       variants={cardVariants}
       whileHover="hover"
-      exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.2 } }}
+      exit={
+        snappy
+          ? { opacity: 0, transition: { duration: 0.1 } }
+          : { opacity: 0, scale: 0.98, transition: { duration: 0.15 } }
+      }
       className="group flex items-start justify-between gap-4 border border-baba-gold/15 bg-baba-charcoal p-5 transition-colors duration-300 hover:border-baba-gold/40"
     >
       <div className="min-w-0">

@@ -2,30 +2,24 @@
 
 import Image from 'next/image';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import type { MenuCategory as MenuCategoryType, MenuTag } from '@/lib/data/menu';
+import type { MenuCategory as MenuCategoryType, MenuItem } from '@/lib/data/menu';
 import MenuItem from './MenuItem';
+
+interface MenuCategoryProps {
+  category: MenuCategoryType;
+  items: MenuItem[];
+  isFiltering?: boolean;
+}
 
 export default function MenuCategory({
   category,
-  activeFilters = [],
-}: {
-  category: MenuCategoryType;
-  activeFilters?: MenuTag[];
-}) {
+  items,
+  isFiltering = false,
+}: MenuCategoryProps) {
   const prefersReducedMotion = useReducedMotion();
-
-  const visibleItems =
-    activeFilters.length === 0
-      ? category.items
-      : category.items.filter((item) =>
-          item.tags?.some((tag) => activeFilters.includes(tag)),
-        );
-
-  if (visibleItems.length === 0 && activeFilters.length > 0) return null;
 
   return (
     <section id={category.id} className="scroll-mt-32">
-      {/* Header */}
       <div className="mb-6">
         <h2 className="font-cormorant text-3xl italic text-baba-cream">
           {category.name}
@@ -33,9 +27,13 @@ export default function MenuCategory({
         <p dir="rtl" lang="fa" className="mt-1 font-nastaliq text-lg text-baba-gold/80">
           {category.persianName}
         </p>
+        {isFiltering && (
+          <p className="mt-1 font-inter text-xs text-baba-cream/40">
+            {items.length} {items.length === 1 ? 'item' : 'items'}
+          </p>
+        )}
       </div>
 
-      {/* Hero image with tilt (6b) */}
       {category.heroImage && (
         <div className="mb-8 overflow-hidden rounded-sm">
           <motion.div
@@ -55,21 +53,17 @@ export default function MenuCategory({
         </div>
       )}
 
-      {/* Items grid with AnimatePresence for filter animations (Phase 5) */}
-      <motion.div
-        layout
-        className="grid gap-4 md:grid-cols-2"
-        initial="hidden"
-        whileInView="show"
-        viewport={{ once: true, margin: '-80px' }}
-        variants={{ hidden: {}, show: { transition: { staggerChildren: 0.08 } } }}
-      >
-        <AnimatePresence mode="popLayout">
-          {visibleItems.map((item) => (
-            <MenuItem key={item.id} item={item} />
+      <div className="grid gap-4 md:grid-cols-2">
+        <AnimatePresence initial={false} mode="sync">
+          {items.map((item) => (
+            <MenuItem
+              key={item.id}
+              item={item}
+              instant={isFiltering || prefersReducedMotion}
+            />
           ))}
         </AnimatePresence>
-      </motion.div>
+      </div>
     </section>
   );
 }
