@@ -552,7 +552,7 @@ export default function BookingModal() {
                   {formatDateDisplay(data.selectedDate)} at {data.selectedTime}
                 </p>
                 <p className="mt-3 font-inter text-sm text-baba-cream/70">
-                  We'll confirm your reservation at{' '}
+                  We&apos;ll confirm your reservation at{' '}
                   <span className="text-baba-gold">{data.email || 'your email'}</span>{' '}
                   shortly.
                 </p>

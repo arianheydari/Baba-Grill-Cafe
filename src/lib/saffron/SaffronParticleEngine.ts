@@ -186,6 +186,8 @@ export class SaffronParticleEngine {
   private recovering = false;
   private idleFrames = 0;
   private simulationActive = false;
+  /** Cached bounding rect — invalidated on resize to avoid reflow every tick. */
+  private cachedRect: DOMRect | null = null;
 
   constructor(mountEl: HTMLElement, options: SaffronEngineOptions = {}) {
     this.mountEl = mountEl;
@@ -299,6 +301,7 @@ export class SaffronParticleEngine {
     };
 
     this.debouncedOnResize = debounce(() => {
+      this.cachedRect = null;
       const width = window.innerWidth || this.mountEl.clientWidth;
       const height = window.innerHeight || this.mountEl.clientHeight;
 
@@ -324,7 +327,7 @@ export class SaffronParticleEngine {
         this.sampleFps(this.app.ticker.deltaMS);
       }
       this.processInput();
-      const moving = this.integratePhysics();
+      const moving = this.integratePhysics(this.app?.ticker.deltaMS ?? 16.667);
       const active =
         moving
         || this.isInteracting
@@ -701,9 +704,11 @@ export class SaffronParticleEngine {
   }
 
   private clientToLocal(clientX: number, clientY: number) {
-    const rect = this.mountEl.getBoundingClientRect();
-    this.localX = clientX - rect.left;
-    this.localY = clientY - rect.top;
+    if (!this.cachedRect) {
+      this.cachedRect = this.mountEl.getBoundingClientRect();
+    }
+    this.localX = clientX - this.cachedRect.left;
+    this.localY = clientY - this.cachedRect.top;
   }
 
   /** Apply mobile/desktop particle budgets, touch radii, and text-map settings. */
@@ -1027,11 +1032,15 @@ export class SaffronParticleEngine {
   }
 
   /** Per-frame velocity integration with friction — threads glide to a natural stop. */
-  private integratePhysics(): boolean {
+  private integratePhysics(deltaMS: number): boolean {
     if (this.reducedMotion) return false;
 
-    const friction = this.linearFriction;
-    const spinFriction = this.spinFriction;
+    // Normalise physics to 60 Hz so feel is identical on 60 / 90 / 120 / 144 Hz displays.
+    // Clamped to 2.5× so a tab-return spike doesn't teleport particles.
+    const dt = Math.min(deltaMS / 16.667, 2.5);
+    // Pre-compute per-tick friction as friction^dt — two Math.pow calls per tick, not per particle.
+    const friction = Math.pow(this.linearFriction, dt);
+    const spinFriction = Math.pow(this.spinFriction, dt);
     const velEps = this.velocityEpsilon;
     const spinEps = DEFAULTS.spinEpsilon;
     const minX = -BOUNDS_MARGIN_PX;
@@ -1052,9 +1061,9 @@ export class SaffronParticleEngine {
       }
 
       anyMoving = true;
-      p.x += p.vx;
-      p.y += p.vy;
-      p.sprite.rotation += p.va;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.sprite.rotation += p.va * dt;
 
       p.vx *= friction;
       p.vy *= friction;
@@ -1169,7 +1178,8 @@ export class SaffronParticleEngine {
             p.vx += nx * impulse;
             p.vy += ny * impulse;
 
-            const spinSign = Math.random() > 0.5 ? 1 : -1;
+            // Alternating by index — same visual result as random, zero RNG overhead.
+            const spinSign = (idx & 1) ? 1 : -1;
             p.va += spinSign * torque * falloff * depthFactor * torqueScale;
           }
         }
