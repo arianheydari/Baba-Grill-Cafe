@@ -1,6 +1,6 @@
 'use client';
 
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion, useReducedMotion, type Variants } from 'framer-motion';
 import type { MenuItem as MenuItemType, MenuTag } from '@/lib/data/menu';
 import { staggerItem } from '@/components/ui/StaggerContainer';
 
@@ -23,12 +23,16 @@ export default function MenuItem({ item }: { item: MenuItemType }) {
     hover: {},
   };
 
-  const priceVariants = prefersReducedMotion
-    ? {}
+  const priceVariants: Variants = prefersReducedMotion
+    ? {
+        hidden: { x: 0, opacity: 1 },
+        show: { x: 0, opacity: 1 },
+        hover: { x: 0, opacity: 1 },
+      }
     : {
         hidden: { x: 8, opacity: 0.6 },
-        show:   { x: 8, opacity: 0.6 },
-        hover:  { x: 0, opacity: 1   },
+        show: { x: 8, opacity: 0.6 },
+        hover: { x: 0, opacity: 1 },
       };
 
   return (
