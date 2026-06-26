@@ -9,94 +9,477 @@ import {
   type FormEvent,
 } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { CheckCircle, X } from 'lucide-react';
+import { Check, CheckCircle, ChevronLeft, ChevronRight, Minus, Plus, X } from 'lucide-react';
 import { useBooking } from '@/lib/hooks/useBooking';
 
-/** Build 12:00 → 22:00 in 30-minute increments. */
-function buildTimeOptions(): string[] {
+// ─── Helpers ──────────────────────────────────────────────────────────────────
+
+const MONTH_NAMES = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+];
+const DAY_INITIALS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+
+function buildTimeSlots(): string[] {
   const times: string[] = [];
   for (let h = 12; h <= 22; h++) {
     times.push(`${String(h).padStart(2, '0')}:00`);
-    if (h !== 22) times.push(`${String(h).padStart(2, '0')}:30`);
+    if (h < 22) times.push(`${String(h).padStart(2, '0')}:30`);
   }
   return times;
 }
 
-const partySizes = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10+'];
+function getDayGrid(year: number, month: number): (number | null)[] {
+  const firstDay = new Date(year, month, 1).getDay();
+  const total = new Date(year, month + 1, 0).getDate();
+  const grid: (number | null)[] = Array<null>(firstDay).fill(null);
+  for (let d = 1; d <= total; d++) grid.push(d);
+  return grid;
+}
+
+function toDateString(year: number, month: number, day: number) {
+  return `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+
+function formatDateDisplay(dateStr: string) {
+  if (!dateStr) return '';
+  const [y, m, d] = dateStr.split('-').map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString('en-GB', {
+    weekday: 'long', day: 'numeric', month: 'long',
+  });
+}
+
+// ─── Types ───────────────────────────────────────────────────────────────────
+
+interface WizardData {
+  calYear: number;
+  calMonth: number;
+  selectedDate: string;
+  selectedTime: string;
+  partySize: number;
+  occasions: string[];
+  name: string;
+  email: string;
+  phone: string;
+  notes: string;
+}
+
+function makeInitialData(): WizardData {
+  const now = new Date();
+  return {
+    calYear: now.getFullYear(),
+    calMonth: now.getMonth(),
+    selectedDate: '',
+    selectedTime: '',
+    partySize: 2,
+    occasions: [],
+    name: '',
+    email: '',
+    phone: '',
+    notes: '',
+  };
+}
+
+// ─── Sub-components ──────────────────────────────────────────────────────────
 
 function CornerOrnament({ className }: { className: string }) {
   return (
-    <svg
-      aria-hidden="true"
-      width="28"
-      height="28"
-      viewBox="0 0 28 28"
-      fill="none"
-      className={`absolute text-baba-gold ${className}`}
-    >
+    <svg aria-hidden="true" width="28" height="28" viewBox="0 0 28 28" fill="none"
+      className={`absolute text-baba-gold ${className}`}>
       <path d="M1 1 L1 14 M1 1 L14 1" stroke="currentColor" strokeWidth="2" />
     </svg>
   );
 }
 
+const OCCASIONS = [
+  { id: 'birthday',    label: 'Birthday',       emoji: '🎂' },
+  { id: 'anniversary', label: 'Anniversary',    emoji: '🥂' },
+  { id: 'business',    label: 'Business Lunch', emoji: ''   },
+  { id: 'other',       label: 'Other',          emoji: ''   },
+];
+
+// ─── Step 1: When ────────────────────────────────────────────────────────────
+
+function Step1When({
+  data,
+  onChange,
+  firstRef,
+}: {
+  data: WizardData;
+  onChange: (patch: Partial<WizardData>) => void;
+  firstRef: React.Ref<HTMLButtonElement>;
+}) {
+  const todayMidnight = useMemo(() => {
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    return d;
+  }, []);
+
+  const slots = useMemo(buildTimeSlots, []);
+  const grid  = useMemo(() => getDayGrid(data.calYear, data.calMonth), [data.calYear, data.calMonth]);
+
+  const shiftMonth = (delta: number) => {
+    let m = data.calMonth + delta;
+    let y = data.calYear;
+    if (m < 0)  { m = 11; y--; }
+    if (m > 11) { m = 0;  y++; }
+    onChange({ calMonth: m, calYear: y });
+  };
+
+  const selectDay = (day: number) => {
+    const d = new Date(data.calYear, data.calMonth, day);
+    if (d < todayMidnight) return;
+    onChange({ selectedDate: toDateString(data.calYear, data.calMonth, day) });
+  };
+
+  return (
+    <div role="group" aria-label="Step 1 of 3: When" className="space-y-5">
+      {/* Calendar */}
+      <div>
+        <p className="mb-2 font-inter text-[10px] uppercase tracking-widest text-baba-cream/50">
+          Select Date
+        </p>
+
+        {/* Month nav */}
+        <div className="mb-2 flex items-center justify-between">
+          <button ref={firstRef} type="button" onClick={() => shiftMonth(-1)} aria-label="Previous month"
+            className="flex h-7 w-7 items-center justify-center text-baba-cream/60 transition-colors hover:text-baba-gold focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-baba-gold">
+            <ChevronLeft size={14} />
+          </button>
+          <span className="font-inter text-xs tracking-wide text-baba-cream">
+            {MONTH_NAMES[data.calMonth]} {data.calYear}
+          </span>
+          <button type="button" onClick={() => shiftMonth(1)} aria-label="Next month"
+            className="flex h-7 w-7 items-center justify-center text-baba-cream/60 transition-colors hover:text-baba-gold focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-baba-gold">
+            <ChevronRight size={14} />
+          </button>
+        </div>
+
+        {/* Day names */}
+        <div className="mb-0.5 grid grid-cols-7 text-center">
+          {DAY_INITIALS.map((d, i) => (
+            <span key={i} className="font-inter text-[10px] text-baba-cream/35">{d}</span>
+          ))}
+        </div>
+
+        {/* Day grid */}
+        <div className="grid grid-cols-7 gap-y-0.5 text-center">
+          {grid.map((day, i) => {
+            if (!day) return <span key={`e-${i}`} />;
+            const d = new Date(data.calYear, data.calMonth, day);
+            const isPast     = d < todayMidnight;
+            const isToday    = d.getTime() === todayMidnight.getTime();
+            const dateStr    = toDateString(data.calYear, data.calMonth, day);
+            const isSelected = data.selectedDate === dateStr;
+            return (
+              <button
+                key={day}
+                type="button"
+                onClick={() => selectDay(day)}
+                disabled={isPast}
+                aria-label={dateStr}
+                aria-pressed={isSelected}
+                className={[
+                  'mx-auto flex h-7 w-7 items-center justify-center rounded-full font-inter text-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-baba-gold',
+                  isSelected
+                    ? 'bg-baba-gold font-medium text-baba-black'
+                    : isPast
+                    ? 'pointer-events-none text-baba-cream/25'
+                    : isToday
+                    ? 'ring-1 ring-baba-gold/50 text-baba-cream hover:bg-baba-gold/20'
+                    : 'text-baba-cream hover:bg-baba-gold/20',
+                ].join(' ')}
+              >
+                {day}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Time slots */}
+      <div>
+        <p className="mb-2 font-inter text-[10px] uppercase tracking-widest text-baba-cream/50">
+          Select Time
+        </p>
+        <div className="grid grid-cols-4 gap-1.5">
+          {slots.map((t) => (
+            <button
+              key={t}
+              type="button"
+              onClick={() => onChange({ selectedTime: t })}
+              aria-pressed={data.selectedTime === t}
+              className={[
+                'rounded border py-1.5 font-inter text-[11px] transition-all focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-baba-gold',
+                data.selectedTime === t
+                  ? 'border-baba-gold bg-baba-gold font-medium text-baba-black'
+                  : 'border-baba-gold/20 text-baba-cream/70 hover:border-baba-gold/60',
+              ].join(' ')}
+            >
+              {t}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── Step 2: Who ─────────────────────────────────────────────────────────────
+
+function Step2Who({
+  data,
+  onChange,
+  firstRef,
+}: {
+  data: WizardData;
+  onChange: (patch: Partial<WizardData>) => void;
+  firstRef: React.Ref<HTMLButtonElement>;
+}) {
+  const toggleOccasion = (id: string) =>
+    onChange({
+      occasions: data.occasions.includes(id)
+        ? data.occasions.filter((o) => o !== id)
+        : [...data.occasions, id],
+    });
+
+  return (
+    <div role="group" aria-label="Step 2 of 3: Who" className="space-y-7">
+      {/* Party size stepper */}
+      <div>
+        <p className="mb-4 text-center font-inter text-[10px] uppercase tracking-widest text-baba-cream/50">
+          Party Size
+        </p>
+        <div className="flex items-center justify-center gap-8">
+          <button
+            ref={firstRef}
+            type="button"
+            onClick={() => onChange({ partySize: Math.max(1, data.partySize - 1) })}
+            disabled={data.partySize <= 1}
+            aria-label="Decrease party size"
+            className="flex h-10 w-10 items-center justify-center border border-baba-gold/40 text-baba-cream transition-colors hover:bg-baba-gold/20 disabled:opacity-30 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-baba-gold"
+          >
+            <Minus size={14} />
+          </button>
+          <div className="min-w-[4rem] text-center">
+            <span className="font-cormorant text-5xl italic text-baba-gold">
+              {data.partySize >= 12 ? '12+' : data.partySize}
+            </span>
+            <p className="mt-0.5 font-inter text-xs text-baba-cream/40">
+              {data.partySize === 1 ? 'guest' : 'guests'}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => onChange({ partySize: Math.min(12, data.partySize + 1) })}
+            disabled={data.partySize >= 12}
+            aria-label="Increase party size"
+            className="flex h-10 w-10 items-center justify-center border border-baba-gold/40 text-baba-cream transition-colors hover:bg-baba-gold/20 disabled:opacity-30 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-baba-gold"
+          >
+            <Plus size={14} />
+          </button>
+        </div>
+      </div>
+
+      {/* Occasion (optional multi-select) */}
+      <div>
+        <p className="mb-3 font-inter text-[10px] uppercase tracking-widest text-baba-cream/50">
+          Occasion{' '}
+          <span className="normal-case text-baba-cream/30">(optional)</span>
+        </p>
+        <div className="grid grid-cols-2 gap-2">
+          {OCCASIONS.map(({ id, label, emoji }) => {
+            const active = data.occasions.includes(id);
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => toggleOccasion(id)}
+                aria-pressed={active}
+                className={[
+                  'flex items-center gap-2.5 border px-3 py-2.5 font-inter text-xs transition-all focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-baba-gold',
+                  active
+                    ? 'border-baba-gold bg-baba-gold/15 text-baba-cream'
+                    : 'border-baba-gold/20 text-baba-cream/60 hover:border-baba-gold/50',
+                ].join(' ')}
+              >
+                <span className={[
+                  'flex h-4 w-4 shrink-0 items-center justify-center',
+                  active ? 'bg-baba-gold' : 'border border-baba-gold/40',
+                ].join(' ')}>
+                  {active && <Check size={9} className="text-baba-black" />}
+                </span>
+                <span>{emoji ? `${emoji} ${label}` : label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── Step 3: You ─────────────────────────────────────────────────────────────
+
+function Step3You({
+  formId,
+  data,
+  onChange,
+  onSubmit,
+  fieldClass,
+  labelClass,
+  firstRef,
+}: {
+  formId: string;
+  data: WizardData;
+  onChange: (patch: Partial<WizardData>) => void;
+  onSubmit: (e: FormEvent) => void;
+  fieldClass: string;
+  labelClass: string;
+  firstRef: React.Ref<HTMLInputElement>;
+}) {
+  const id = useId();
+
+  return (
+    <form id={formId} onSubmit={onSubmit} role="group" aria-label="Step 3 of 3: You" className="space-y-4">
+      <div>
+        <label htmlFor={`${id}-name`} className={labelClass}>Full Name</label>
+        <input
+          ref={firstRef}
+          id={`${id}-name`}
+          type="text"
+          required
+          value={data.name}
+          onChange={(e) => onChange({ name: e.target.value })}
+          placeholder="Your full name"
+          className={fieldClass}
+        />
+      </div>
+      <div>
+        <label htmlFor={`${id}-email`} className={labelClass}>Email Address</label>
+        <input
+          id={`${id}-email`}
+          type="email"
+          required
+          value={data.email}
+          onChange={(e) => onChange({ email: e.target.value })}
+          placeholder="your@email.com"
+          className={fieldClass}
+        />
+      </div>
+      <div>
+        <label htmlFor={`${id}-phone`} className={labelClass}>Phone Number</label>
+        <input
+          id={`${id}-phone`}
+          type="tel"
+          required
+          value={data.phone}
+          onChange={(e) => onChange({ phone: e.target.value })}
+          placeholder="+44 ..."
+          className={fieldClass}
+        />
+      </div>
+      <div>
+        <label htmlFor={`${id}-notes`} className={labelClass}>
+          Special Requests{' '}
+          <span className="normal-case text-baba-cream/30">(optional)</span>
+        </label>
+        <textarea
+          id={`${id}-notes`}
+          rows={3}
+          value={data.notes}
+          onChange={(e) => onChange({ notes: e.target.value })}
+          placeholder="Dietary requirements, allergies, occasions..."
+          className={`${fieldClass} resize-none`}
+        />
+      </div>
+    </form>
+  );
+}
+
+// ─── Main Modal ───────────────────────────────────────────────────────────────
+
+const STEP_LABELS = ['When', 'Who', 'You'] as const;
+
+const stepVariants = {
+  enter: (dir: number) => ({ x: dir * 44, opacity: 0 }),
+  center: { x: 0, opacity: 1 },
+  exit:   (dir: number) => ({ x: dir * -44, opacity: 0 }),
+};
+
 export default function BookingModal() {
   const { isOpen, closeModal } = useBooking();
+
+  const [step,      setStep]      = useState<1 | 2 | 3>(1);
+  const [direction, setDirection] = useState<1 | -1>(1);
   const [submitted, setSubmitted] = useState(false);
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
+  const [data,      setData]      = useState<WizardData>(makeInitialData);
 
-  const panelRef = useRef<HTMLDivElement>(null);
-  const firstFieldRef = useRef<HTMLInputElement>(null);
+  const panelRef  = useRef<HTMLDivElement>(null);
+  const step1Ref  = useRef<HTMLButtonElement>(null);
+  const step2Ref  = useRef<HTMLButtonElement>(null);
+  const step3Ref  = useRef<HTMLInputElement>(null);
+  const baseId    = useId();
+  const formId    = `${baseId}-form`;
 
-  const baseId = useId();
-  const times = useMemo(buildTimeOptions, []);
-  const today = useMemo(() => new Date().toISOString().split('T')[0], []);
+  const patch = (p: Partial<WizardData>) => setData((prev) => ({ ...prev, ...p }));
 
-  // Escape to close + lock body scroll while open.
+  const goNext = () => {
+    setDirection(1);
+    setStep((s) => Math.min(3, s + 1) as 1 | 2 | 3);
+  };
+  const goBack = () => {
+    setDirection(-1);
+    setStep((s) => Math.max(1, s - 1) as 1 | 2 | 3);
+  };
+
+  // Focus first interactive element when step changes
   useEffect(() => {
     if (!isOpen) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') closeModal();
-    };
-    document.addEventListener('keydown', onKeyDown);
-    const prevOverflow = document.body.style.overflow;
+    const focusRefs = [step1Ref, step2Ref, step3Ref];
+    const t = window.setTimeout(() => focusRefs[step - 1].current?.focus(), 340);
+    return () => window.clearTimeout(t);
+  }, [step, isOpen]);
+
+  // Escape to close + scroll lock
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') closeModal(); };
+    document.addEventListener('keydown', onKey);
+    const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    // focus first field shortly after open
-    const t = window.setTimeout(() => firstFieldRef.current?.focus(), 50);
     return () => {
-      document.removeEventListener('keydown', onKeyDown);
-      document.body.style.overflow = prevOverflow;
-      window.clearTimeout(t);
+      document.removeEventListener('keydown', onKey);
+      document.body.style.overflow = prev;
     };
   }, [isOpen, closeModal]);
 
-  // Reset form state when fully closed.
+  // Reset all state after close animation finishes
   useEffect(() => {
     if (!isOpen) {
       const t = window.setTimeout(() => {
+        setStep(1);
+        setDirection(1);
         setSubmitted(false);
-        setName('');
-        setEmail('');
+        setData(makeInitialData());
       }, 300);
       return () => window.clearTimeout(t);
     }
   }, [isOpen]);
 
-  // Simple focus trap.
-  const onKeyDownTrap = (e: React.KeyboardEvent) => {
+  // Focus trap
+  const trapFocus = (e: React.KeyboardEvent) => {
     if (e.key !== 'Tab' || !panelRef.current) return;
-    const focusable = panelRef.current.querySelectorAll<HTMLElement>(
-      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
+    const els = panelRef.current.querySelectorAll<HTMLElement>(
+      'button:not([disabled]), [href], input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])',
     );
-    if (focusable.length === 0) return;
-    const first = focusable[0];
-    const last = focusable[focusable.length - 1];
+    if (els.length === 0) return;
+    const first = els[0];
+    const last  = els[els.length - 1];
     if (e.shiftKey && document.activeElement === first) {
-      e.preventDefault();
-      last.focus();
+      e.preventDefault(); last.focus();
     } else if (!e.shiftKey && document.activeElement === last) {
-      e.preventDefault();
-      first.focus();
+      e.preventDefault(); first.focus();
     }
   };
 
@@ -105,6 +488,8 @@ export default function BookingModal() {
     setSubmitted(true);
     window.setTimeout(() => closeModal(), 3000);
   };
+
+  const step1Valid = !!data.selectedDate && !!data.selectedTime;
 
   const fieldClass =
     'w-full min-h-[44px] bg-baba-black text-baba-cream border border-baba-gold/30 px-4 py-2 font-inter text-sm placeholder:text-baba-cream/30 focus:outline-none focus:border-baba-gold transition-colors';
@@ -115,7 +500,7 @@ export default function BookingModal() {
     <AnimatePresence>
       {isOpen && (
         <motion.div
-          className="fixed inset-0 z-[100] flex items-center justify-center p-4"
+          className="fixed inset-0 z-[100] flex items-start justify-center overflow-y-auto px-4 py-8"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -123,7 +508,7 @@ export default function BookingModal() {
         >
           {/* Backdrop */}
           <div
-            className="absolute inset-0 bg-baba-black/95 backdrop-blur-[4px]"
+            className="fixed inset-0 bg-baba-black/95 backdrop-blur-[4px]"
             onClick={closeModal}
             aria-hidden="true"
           />
@@ -134,8 +519,8 @@ export default function BookingModal() {
             role="dialog"
             aria-modal="true"
             aria-labelledby={`${baseId}-title`}
-            onKeyDown={onKeyDownTrap}
-            className="relative z-10 w-full max-w-lg border-2 border-baba-gold bg-baba-charcoal p-8 shadow-2xl"
+            onKeyDown={trapFocus}
+            className="relative z-10 w-full max-w-lg border-2 border-baba-gold bg-baba-charcoal p-6 shadow-2xl"
             initial={{ scale: 0.95, opacity: 0, y: 20 }}
             animate={{ scale: 1, opacity: 1, y: 0 }}
             exit={{ scale: 0.95, opacity: 0, y: 20 }}
@@ -155,28 +540,28 @@ export default function BookingModal() {
               <X size={22} />
             </button>
 
+            {/* ── Success state ── */}
             {submitted ? (
               <div className="flex flex-col items-center py-10 text-center">
                 <CheckCircle className="text-baba-gold" size={56} />
                 <h2 className="mt-5 font-cormorant text-3xl italic text-baba-cream">
-                  Thank you, {name || 'Guest'}
+                  Thank you, {data.name || 'Guest'}
                 </h2>
+                <p className="mt-2 font-inter text-sm font-medium text-baba-gold">
+                  Table for {data.partySize >= 12 ? '12+' : data.partySize} ·{' '}
+                  {formatDateDisplay(data.selectedDate)} at {data.selectedTime}
+                </p>
                 <p className="mt-3 font-inter text-sm text-baba-cream/70">
-                  We’ll confirm your reservation at{' '}
-                  <span className="text-baba-gold">
-                    {email || 'your email'}
-                  </span>{' '}
+                  We'll confirm your reservation at{' '}
+                  <span className="text-baba-gold">{data.email || 'your email'}</span>{' '}
                   shortly.
                 </p>
               </div>
             ) : (
               <>
-                <div className="mb-6 text-center">
-                  <p
-                    dir="rtl"
-                    lang="fa"
-                    className="font-nastaliq text-base text-baba-gold"
-                  >
+                {/* ── Header ── */}
+                <div className="mb-4 text-center">
+                  <p dir="rtl" lang="fa" className="font-nastaliq text-base text-baba-gold">
                     رزرو میز
                   </p>
                   <h2
@@ -187,130 +572,117 @@ export default function BookingModal() {
                   </h2>
                 </div>
 
-                <form onSubmit={handleSubmit} className="space-y-4">
-                  <div>
-                    <label htmlFor={`${baseId}-name`} className={labelClass}>
-                      Full Name
-                    </label>
-                    <input
-                      ref={firstFieldRef}
-                      id={`${baseId}-name`}
-                      type="text"
-                      required
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      className={fieldClass}
-                      aria-label="Full Name"
-                    />
+                {/* ── Progress dots ── */}
+                <div className="relative mx-auto mb-6 w-52">
+                  {/* Base line */}
+                  <div className="absolute left-[14px] right-[14px] top-[14px] h-px bg-baba-gold/20" />
+                  {/* Gold fill */}
+                  <div
+                    className="absolute left-[14px] top-[14px] h-px bg-baba-gold transition-all duration-400"
+                    style={{
+                      width:
+                        step === 1 ? 0
+                        : step === 2 ? 'calc(50% - 14px)'
+                        : 'calc(100% - 28px)',
+                    }}
+                  />
+                  {/* Dots */}
+                  <div className="relative flex justify-between">
+                    {STEP_LABELS.map((label, idx) => {
+                      const num    = idx + 1;
+                      const active = step === num;
+                      const done   = step > num;
+                      return (
+                        <div key={num} className="flex flex-col items-center gap-1.5">
+                          <div
+                            className={[
+                              'flex h-7 w-7 items-center justify-center rounded-full font-inter text-xs transition-all duration-300',
+                              active || done
+                                ? 'bg-baba-gold text-baba-black font-semibold'
+                                : 'border border-baba-gold/30 text-baba-cream/40',
+                            ].join(' ')}
+                            aria-current={active ? 'step' : undefined}
+                          >
+                            {done ? <Check size={11} /> : num}
+                          </div>
+                          <span
+                            className={[
+                              'font-inter text-[9px] uppercase tracking-widest',
+                              active ? 'text-baba-gold' : 'text-baba-cream/40',
+                            ].join(' ')}
+                          >
+                            {label}
+                          </span>
+                        </div>
+                      );
+                    })}
                   </div>
+                </div>
 
-                  <div>
-                    <label htmlFor={`${baseId}-email`} className={labelClass}>
-                      Email Address
-                    </label>
-                    <input
-                      id={`${baseId}-email`}
-                      type="email"
-                      required
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      className={fieldClass}
-                      aria-label="Email Address"
-                    />
-                  </div>
-
-                  <div>
-                    <label htmlFor={`${baseId}-phone`} className={labelClass}>
-                      Phone Number
-                    </label>
-                    <input
-                      id={`${baseId}-phone`}
-                      type="tel"
-                      required
-                      className={fieldClass}
-                      aria-label="Phone Number"
-                    />
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <label htmlFor={`${baseId}-date`} className={labelClass}>
-                        Date
-                      </label>
-                      <input
-                        id={`${baseId}-date`}
-                        type="date"
-                        required
-                        min={today}
-                        className={`${fieldClass} [color-scheme:dark]`}
-                        aria-label="Reservation Date"
-                      />
-                    </div>
-                    <div>
-                      <label htmlFor={`${baseId}-time`} className={labelClass}>
-                        Time
-                      </label>
-                      <select
-                        id={`${baseId}-time`}
-                        required
-                        defaultValue=""
-                        className={fieldClass}
-                        aria-label="Reservation Time"
-                      >
-                        <option value="" disabled>
-                          Select
-                        </option>
-                        {times.map((t) => (
-                          <option key={t} value={t}>
-                            {t}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  </div>
-
-                  <div>
-                    <label htmlFor={`${baseId}-party`} className={labelClass}>
-                      Party Size
-                    </label>
-                    <select
-                      id={`${baseId}-party`}
-                      required
-                      defaultValue=""
-                      className={fieldClass}
-                      aria-label="Party Size"
+                {/* ── Animated step content ── */}
+                <div className="overflow-hidden">
+                  <AnimatePresence custom={direction} mode="wait">
+                    <motion.div
+                      key={step}
+                      custom={direction}
+                      variants={stepVariants}
+                      initial="enter"
+                      animate="center"
+                      exit="exit"
+                      transition={{ duration: 0.3, ease: 'easeInOut' }}
                     >
-                      <option value="" disabled>
-                        Select
-                      </option>
-                      {partySizes.map((p) => (
-                        <option key={p} value={p}>
-                          {p} {p === '1' ? 'guest' : 'guests'}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
+                      {step === 1 && (
+                        <Step1When data={data} onChange={patch} firstRef={step1Ref} />
+                      )}
+                      {step === 2 && (
+                        <Step2Who data={data} onChange={patch} firstRef={step2Ref} />
+                      )}
+                      {step === 3 && (
+                        <Step3You
+                          formId={formId}
+                          data={data}
+                          onChange={patch}
+                          onSubmit={handleSubmit}
+                          fieldClass={fieldClass}
+                          labelClass={labelClass}
+                          firstRef={step3Ref}
+                        />
+                      )}
+                    </motion.div>
+                  </AnimatePresence>
+                </div>
 
-                  <div>
-                    <label htmlFor={`${baseId}-notes`} className={labelClass}>
-                      Special Requests
-                    </label>
-                    <textarea
-                      id={`${baseId}-notes`}
-                      rows={3}
-                      placeholder="Dietary requirements, special occasions..."
-                      className={`${fieldClass} resize-none`}
-                      aria-label="Special Requests"
-                    />
-                  </div>
+                {/* ── Navigation buttons ── */}
+                <div className={`mt-5 flex gap-3 ${step > 1 ? 'justify-between' : 'justify-end'}`}>
+                  {step > 1 && (
+                    <button
+                      type="button"
+                      onClick={goBack}
+                      className="min-h-[44px] border border-baba-gold/40 px-5 py-2 font-inter text-sm text-baba-cream/70 transition-colors hover:border-baba-gold hover:text-baba-cream focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-baba-gold"
+                    >
+                      ← Back
+                    </button>
+                  )}
 
-                  <button
-                    type="submit"
-                    className="w-full min-h-[44px] bg-baba-gold py-3 font-cormorant text-xl italic text-baba-black transition-colors hover:bg-baba-gold-light"
-                  >
-                    Reserve Table
-                  </button>
-                </form>
+                  {step < 3 ? (
+                    <button
+                      type="button"
+                      onClick={goNext}
+                      disabled={step === 1 && !step1Valid}
+                      className="min-h-[44px] flex-1 bg-baba-gold py-2 font-cormorant text-xl italic text-baba-black transition-colors hover:bg-baba-gold-light disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-baba-gold focus-visible:ring-offset-2 focus-visible:ring-offset-baba-charcoal"
+                    >
+                      Next →
+                    </button>
+                  ) : (
+                    <button
+                      type="submit"
+                      form={formId}
+                      className="min-h-[44px] flex-1 bg-baba-gold py-3 font-cormorant text-xl italic text-baba-black transition-colors hover:bg-baba-gold-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-baba-gold focus-visible:ring-offset-2 focus-visible:ring-offset-baba-charcoal"
+                    >
+                      Reserve Table
+                    </button>
+                  )}
+                </div>
               </>
             )}
           </motion.div>

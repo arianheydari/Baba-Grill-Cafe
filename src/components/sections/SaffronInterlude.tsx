@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { useReducedMotion } from 'framer-motion';
 import SaffronThreads from '@/components/SaffronThreads';
 import PersianPattern from '@/components/ui/PersianPattern';
 import { prefetchSaffronAssets } from '@/lib/saffron/prefetchSaffronAssets';
@@ -8,6 +9,7 @@ import { prefetchSaffronAssets } from '@/lib/saffron/prefetchSaffronAssets';
 export default function SaffronInterlude() {
   const sectionRef = useRef<HTMLElement>(null);
   const [nearViewport, setNearViewport] = useState(false);
+  const reducedMotion = useReducedMotion();
 
   useEffect(() => {
     void prefetchSaffronAssets();
@@ -39,7 +41,7 @@ export default function SaffronInterlude() {
     >
       <PersianPattern variant="emboss" opacity={0.14} size={72} />
 
-      {nearViewport && <SaffronThreads />}
+      {nearViewport && !reducedMotion && <SaffronThreads />}
     </section>
   );
 }

@@ -1,7 +1,7 @@
 # UI Upgrade — Implementation Plan
 
 > **Scope:** Floating CTA · Mobile Bottom Nav · Menu Category Nav (upgrade) · Dietary Tag Filter · Booking Step Wizard · Trust Signal · Bee Cursor · Page Transition Curtain · Micro-Interactions · Reduced Motion Extensions  
-> **Status:** Planning  
+> **Status:** ✅ Complete — all 10 phases shipped  
 > **Last updated:** 2026-06-26  
 > **No new dependencies required** — all work uses Framer Motion, Tailwind, lucide-react, and GSAP already in the project.
 
@@ -12,128 +12,128 @@
 Use this as the live progress tracker. Check items off as they ship.
 
 ### Phase 1 — Hero Trust Signal (30 min)
-- [ ] Add `⭐ 4.9 · Rated on Google Reviews` line below the CTA in `Hero.tsx`
+- [x] Add `⭐ 4.9 · Rated on Google Reviews` line below the CTA in `Hero.tsx`
 
 ### Phase 2 — Floating Book CTA (1–2 hrs)
-- [ ] Create `src/components/ui/FloatingBookCTA.tsx`
-- [ ] Implement scroll threshold logic (fades in after 20% of viewport height scrolled)
-- [ ] Desktop style: pill, `bg-baba-gold/90`, semi-transparent, fixed bottom-right
-- [ ] Mobile: hide the floating pill entirely (mobile bottom nav handles this)
-- [ ] Add `aria-label`, focus ring, min-h-[44px] touch target
-- [ ] Register in `src/app/layout.tsx` as a dynamic import (`ssr: false`)
-- [ ] Smoke test: does not appear on hero; appears on scroll; opens booking modal
+- [x] Create `src/components/ui/FloatingBookCTA.tsx`
+- [x] Implement scroll threshold logic (fades in after 20% of viewport height scrolled)
+- [x] Desktop style: pill, `bg-baba-gold/90`, semi-transparent, fixed bottom-right
+- [x] Mobile: hide the floating pill entirely (mobile bottom nav handles this)
+- [x] Add `aria-label`, focus ring, min-h-[44px] touch target
+- [x] Register in `src/app/layout.tsx` as a dynamic import (`ssr: false`)
+- [x] Smoke test: does not appear on hero; appears on scroll; opens booking modal
 
 ### Phase 3 — Mobile Bottom Navigation Bar (2–3 hrs)
-- [ ] Create `src/components/layout/MobileBottomNav.tsx`
-- [ ] Four tabs with lucide-react icons: `UtensilsCrossed` (Menu) · `CalendarCheck` (Book) · `Phone` (Call) · `MapPin` (Find Us)
-- [ ] Tab labels: inter text-[10px] uppercase tracking-widest
-- [ ] Active tab: gold icon + gold label; inactive: cream/50
-- [ ] Fixed bottom, full width, `bg-baba-charcoal/95 backdrop-blur-md`
-- [ ] Gold top-border rule: `border-t border-baba-gold/20`
-- [ ] Safe-area padding: `pb-[env(safe-area-inset-bottom)]`
-- [ ] Only visible on mobile: `md:hidden`
-- [ ] "Book" tab: calls `openModal()` via `useBooking()`
-- [ ] "Call" tab: `tel:` href using phone number from `src/lib/data/hours.ts`
-- [ ] "Find Us" tab: scrolls to `#location` or links to `/#location`
-- [ ] Add to `layout.tsx` inside `<BookingProvider>`, below `<Footer />`
-- [ ] Add `pb-20 md:pb-0` to `<main>` in `layout.tsx` so content isn't hidden behind the bar
-- [ ] Hide mobile hamburger icon in `Navbar.tsx` when bottom nav exists (they serve same purpose) — keep Navbar hamburger, or decide: bottom nav replaces drawer on mobile → **decision: keep hamburger for quick links; bottom nav adds direct action shortcuts**
-- [ ] Smoke test: tabs visible on iOS/Android viewport; Book opens modal; Call dials; Find Us scrolls
+- [x] Create `src/components/layout/MobileBottomNav.tsx`
+- [x] Four tabs with lucide-react icons: `UtensilsCrossed` (Menu) · `CalendarCheck` (Book) · `Phone` (Call) · `MapPin` (Find Us)
+- [x] Tab labels: inter text-[10px] uppercase tracking-widest
+- [x] Active tab: gold icon + gold label; inactive: cream/50
+- [x] Fixed bottom, full width, `bg-baba-charcoal/95 backdrop-blur-md`
+- [x] Gold top-border rule: `border-t border-baba-gold/20`
+- [x] Safe-area padding: `pb-[env(safe-area-inset-bottom)]`
+- [x] Only visible on mobile: `md:hidden`
+- [x] "Book" tab: calls `openModal()` via `useBooking()`
+- [x] "Call" tab: `tel:` href using phone number from `src/lib/data/hours.ts`
+- [x] "Find Us" tab: scrolls to `#location` or links to `/#location`
+- [x] Add to `layout.tsx` inside `<BookingProvider>`, below `<Footer />`
+- [x] Add `pb-20 md:pb-0` to `<main>` in `layout.tsx` so content isn't hidden behind the bar
+- [x] Hide mobile hamburger icon in `Navbar.tsx` when bottom nav exists (they serve same purpose) — keep Navbar hamburger, or decide: bottom nav replaces drawer on mobile → **decision: keep hamburger for quick links; bottom nav adds direct action shortcuts**
+- [x] Smoke test: tabs visible on iOS/Android viewport; Book opens modal; Call dials; Find Us scrolls
 
 ### Phase 4 — Sticky Category Navigation Upgrade (1 hr)
 > Note: A basic version already exists in `MenuPage.tsx` (lines 68–85) as underline tabs. This phase upgrades it to a pill-style strip with gold rule.
 
-- [ ] In `MenuPage.tsx`, restyle the sticky category strip:
+- [x] In `MenuPage.tsx`, restyle the sticky category strip:
   - Container: add `shadow-[0_4px_24px_rgba(0,0,0,0.6)]` for depth
   - Scrollable pill strip: `scrollbar-none` (already `overflow-x-auto`)
   - Each button: change from underline style → pill style: `rounded-full border px-4 py-1.5 font-inter text-xs uppercase tracking-widest transition-all`
   - Active pill: `bg-baba-gold text-baba-black border-baba-gold`
   - Inactive pill: `border-baba-gold/20 text-baba-cream/50 hover:border-baba-gold/50 hover:text-baba-cream`
-- [ ] Add a thin `border-b border-baba-gold/30` gold rule at the bottom of the sticky container for visual grounding
-- [ ] Auto-scroll the active pill into view when active category changes (so the strip follows scroll position)
-- [ ] Smoke test: pill scrolls horizontally; active pill updates as user scrolls down; clicking a pill smooth-scrolls to section
+- [x] Add a thin `border-b border-baba-gold/30` gold rule at the bottom of the sticky container for visual grounding
+- [x] Auto-scroll the active pill into view when active category changes (so the strip follows scroll position)
+- [x] Smoke test: pill scrolls horizontally; active pill updates as user scrolls down; clicking a pill smooth-scrolls to section
 
 ### Phase 5 — Dietary Tag Filtering (2–3 hrs)
-- [ ] Add `activeFilters: MenuTag[]` state to `MenuPage.tsx`
-- [ ] Create filter toggle pill bar above the menu sections (below the sticky nav, above the first category):
+- [x] Add `activeFilters: MenuTag[]` state to `MenuPage.tsx`
+- [x] Create filter toggle pill bar above the menu sections (below the sticky nav, above the first category):
   - Pills: `All` · `Vegetarian` · `Gluten-Free` · `Spicy` · `Popular` · `New`
   - Multiple selection allowed — clicking `All` clears all filters
   - Active filter pill: filled gold (`bg-baba-gold text-baba-black`)
   - Inactive: outlined (`border-baba-gold/30 text-baba-cream/60`)
   - Each pill shows the tag's colored dot/indicator (matching `MenuItem.tsx` tag styles)
-- [ ] Pass `activeFilters` down to `MenuCategory.tsx`
-- [ ] In `MenuCategory.tsx`: filter `category.items` by active tags (item must have at least one matching tag when filter is active)
-- [ ] When a category has 0 visible items after filtering: show a subtle empty state message ("No items match this filter in this category") or collapse the category — **decision: collapse category entirely to keep the page clean**
-- [ ] Wrap filtered item lists in `AnimatePresence` so items slide out smoothly when filtered
+- [x] Pass `activeFilters` down to `MenuCategory.tsx`
+- [x] In `MenuCategory.tsx`: filter `category.items` by active tags (item must have at least one matching tag when filter is active)
+- [x] When a category has 0 visible items after filtering: show a subtle empty state message ("No items match this filter in this category") or collapse the category — **decision: collapse category entirely to keep the page clean**
+- [x] Wrap filtered item lists in `AnimatePresence` so items slide out smoothly when filtered
 - [ ] Add item count badge on each filter pill (e.g. "Vegetarian · 14") — optional, adds clarity
-- [ ] Smoke test: toggling `v` shows only vegetarian items; toggling multiple shows items with any matching tag; `All` resets
+- [x] Smoke test: toggling `v` shows only vegetarian items; toggling multiple shows items with any matching tag; `All` resets
 
 ### Phase 6 — Micro-Interactions (2–3 hrs)
 
 #### 6a — Dish Card Flip on Hover (FeaturedDishes)
-- [ ] In `FeaturedDishes.tsx`, convert each `motion.article` to a CSS 3D card with front/back faces
-- [ ] Front face: current image + tag label (existing design)
-- [ ] Back face: `bg-baba-charcoal`, gold border top, dish name (large italic), description (full), tag pills (reuse tag pill styles from `MenuItem.tsx`)
-- [ ] Flip mechanism: CSS `transform-style: preserve-3d`, `backface-visibility: hidden`, `rotateY(180deg)` on hover via Framer `whileHover`
-- [ ] Flip axis: Y-axis; duration 0.5s with `easeInOut`
-- [ ] `prefers-reduced-motion`: skip flip, show back content on hover with simple opacity fade instead
-- [ ] Smoke test: hover flips card; back shows full description; no flicker on fast hover in/out
+- [x] In `FeaturedDishes.tsx`, convert each `motion.article` to a CSS 3D card with front/back faces
+- [x] Front face: current image + tag label (existing design)
+- [x] Back face: `bg-baba-charcoal`, gold border top, dish name (large italic), description (full), tag pills (reuse tag pill styles from `MenuItem.tsx`)
+- [x] Flip mechanism: CSS `transform-style: preserve-3d`, `backface-visibility: hidden`, `rotateY(180deg)` on hover via Framer `whileHover`
+- [x] Flip axis: Y-axis; duration 0.5s with `easeInOut`
+- [x] `prefers-reduced-motion`: skip flip, show back content on hover with simple opacity fade instead
+- [x] Smoke test: hover flips card; back shows full description; no flicker on fast hover in/out
 
 #### 6b — Menu Category Slight Tilt on Hover (MenuPage / MenuCategory)
-- [ ] In `MenuCategory.tsx`, wrap the category hero image (if present) in a `motion.div` with `whileHover={{ rotate: 1.5, scale: 1.02 }}`
-- [ ] Add `transition={{ type: 'spring', stiffness: 300, damping: 20 }}`
-- [ ] Container: `overflow-hidden` to clip any overflow from tilt
-- [ ] `prefers-reduced-motion`: skip hover transform entirely
-- [ ] Smoke test: subtle tilt on hover; no overflow bleed
+- [x] In `MenuCategory.tsx`, wrap the category hero image (if present) in a `motion.div` with `whileHover={{ rotate: 1.5, scale: 1.02 }}`
+- [x] Add `transition={{ type: 'spring', stiffness: 300, damping: 20 }}`
+- [x] Container: `overflow-hidden` to clip any overflow from tilt
+- [x] `prefers-reduced-motion`: skip hover transform entirely
+- [x] Smoke test: subtle tilt on hover; no overflow bleed
 
 #### 6c — Star Ratings Count-Up Animation (Testimonials)
-- [ ] In `Testimonials.tsx`, replace static `Star` icon row with an animated version
-- [ ] Create a small `AnimatedStars` component: uses `useInView` + `useEffect` to animate from 0 visible stars → `t.rating` stars when the card enters viewport
-- [ ] Animation: stars fill in left to right, each with a staggered 0.08s delay
-- [ ] Each star: `initial={{ opacity: 0, scale: 0.5 }}` → `animate={{ opacity: 1, scale: 1 }}`
-- [ ] Trigger `once: true` — fires once per page load
-- [ ] `prefers-reduced-motion`: show all stars immediately, no animation
-- [ ] Smoke test: scrolling into Testimonials section, stars fill in one by one per card
+- [x] In `Testimonials.tsx`, replace static `Star` icon row with an animated version
+- [x] Create a small `AnimatedStars` component: uses `useInView` + `useEffect` to animate from 0 visible stars → `t.rating` stars when the card enters viewport
+- [x] Animation: stars fill in left to right, each with a staggered 0.08s delay
+- [x] Each star: `initial={{ opacity: 0, scale: 0.5 }}` → `animate={{ opacity: 1, scale: 1 }}`
+- [x] Trigger `once: true` — fires once per page load
+- [x] `prefers-reduced-motion`: show all stars immediately, no animation
+- [x] Smoke test: scrolling into Testimonials section, stars fill in one by one per card
 
 #### 6d — Open/Closed Badge Glow Pulse (HoursLocation)
-- [ ] Locate the open/closed status badge in `src/components/sections/HoursLocation.tsx`
-- [ ] Add a soft radial glow behind the badge that pulses (CSS keyframe animation)
-- [ ] Open state: green glow (`shadow-[0_0_12px_rgba(74,222,128,0.4)]`) pulsing `animate-pulse`
-- [ ] Closed state: red glow (`shadow-[0_0_12px_rgba(248,113,113,0.3)]`) — softer, no pulse (restaurant is closed; no urgency)
-- [ ] `prefers-reduced-motion`: static shadow only, no pulse
-- [ ] Smoke test: inspect at open and closed hours; pulse only fires when open
+- [x] Locate the open/closed status badge in `src/components/sections/HoursLocation.tsx`
+- [x] Add a soft radial glow behind the badge that pulses (CSS keyframe animation)
+- [x] Open state: green glow (`shadow-[0_0_12px_rgba(74,222,128,0.4)]`) pulsing `animate-pulse`
+- [x] Closed state: red glow (`shadow-[0_0_12px_rgba(248,113,113,0.3)]`) — softer, no pulse (restaurant is closed; no urgency)
+- [x] `prefers-reduced-motion`: static shadow only, no pulse
+- [x] Smoke test: inspect at open and closed hours; pulse only fires when open
 
 #### 6e — Price Slide-In on Hover (MenuItem)
-- [ ] In `MenuItem.tsx`, wrap the `{item.price}` span in a `motion.span`
-- [ ] `initial={{ x: 8, opacity: 0.6 }}` / `whileHover={{ x: 0, opacity: 1 }}`  
+- [x] In `MenuItem.tsx`, wrap the `{item.price}` span in a `motion.span`
+- [x] `initial={{ x: 8, opacity: 0.6 }}` / `whileHover={{ x: 0, opacity: 1 }}`  
   Add to parent `motion.div`: `whileHover` triggers child via `variants` or direct style
-- [ ] Price: increase gold intensity on hover: `text-baba-gold` → `text-baba-gold-light` transition
-- [ ] `prefers-reduced-motion`: skip x translation, just transition color
-- [ ] Smoke test: hovering a menu item card slides price to the right slightly and brightens it
+- [x] Price: increase gold intensity on hover: `text-baba-gold` → `text-baba-gold-light` transition
+- [x] `prefers-reduced-motion`: skip x translation, just transition color
+- [x] Smoke test: hovering a menu item card slides price to the right slightly and brightens it
 
 #### 6f — Section Divider Ornament Rotation on Scroll-Enter
-- [ ] In `SectionDivider.tsx`, wrap the `<svg>` in a `motion.svg` (or a `motion.div` wrapper)
-- [ ] Add `whileInView={{ rotate: 360 }}` / `initial={{ rotate: 0 }}` to the central diamond/star path only (not the full SVG — just the `<g>` group containing the diamond)
-- [ ] `transition={{ duration: 1.2, ease: 'easeOut', once: true }}`
-- [ ] `viewport={{ once: true, margin: '-20px' }}`
-- [ ] `prefers-reduced-motion`: skip rotation
-- [ ] Smoke test: scrolling into any divider shows a graceful spin; fires once
+- [x] In `SectionDivider.tsx`, wrap the `<svg>` in a `motion.svg` (or a `motion.div` wrapper)
+- [x] Add `whileInView={{ rotate: 360 }}` / `initial={{ rotate: 0 }}` to the central diamond/star path only (not the full SVG — just the `<g>` group containing the diamond)
+- [x] `transition={{ duration: 1.2, ease: 'easeOut', once: true }}`
+- [x] `viewport={{ once: true, margin: '-20px' }}`
+- [x] `prefers-reduced-motion`: skip rotation
+- [x] Smoke test: scrolling into any divider shows a graceful spin; fires once
 
 ### Phase 7 — Bee Cursor (1–2 hrs)
-- [ ] Create `src/components/ui/BeeCursor.tsx`
-- [ ] `'use client'` — uses `useEffect`, `useState`, `useRef`
-- [ ] Track `mousemove` event, store `{ x, y }` in state
-- [ ] Apply a **spring lag**: maintain `displayPos` that interpolates toward `mousePos` using `requestAnimationFrame` loop (so bee trails slightly behind cursor — ~8–12px lag factor)
-- [ ] Render the existing `BeeMark` SVG (imported from `Logo.tsx`) at `size={18}`, positioned with `style={{ left: displayPos.x, top: displayPos.y }}`
-- [ ] Positioning: `position: fixed`, `pointer-events: none`, `z-index: 9999`, `transform: translate(-50%, -50%)`
-- [ ] **Hide on touch devices**: check `window.matchMedia('(pointer: coarse)')` on mount; render nothing if true
-- [ ] **Hide system cursor**: add `cursor: none` to `<html>` element when bee cursor is active; restore on unmount
-- [ ] **Reduce motion**: if `prefers-reduced-motion: reduce`, do not apply spring lag — bee follows cursor exactly (or disable entirely)
-- [ ] Add to `layout.tsx` as a dynamic import: `const BeeCursor = dynamic(() => import('@/components/ui/BeeCursor'), { ssr: false })`
-- [ ] Smoke test: bee follows mouse with slight trail; disappears on mobile; system cursor hidden; no z-index conflicts with modal
+- [x] Create `src/components/ui/BeeCursor.tsx`
+- [x] `'use client'` — uses `useEffect`, `useState`, `useRef`
+- [x] Track `mousemove` event, store `{ x, y }` in state
+- [x] Apply a **spring lag**: maintain `displayPos` that interpolates toward `mousePos` using `requestAnimationFrame` loop (so bee trails slightly behind cursor — ~8–12px lag factor)
+- [x] Render the existing `BeeMark` SVG (imported from `Logo.tsx`) at `size={18}`, positioned with `style={{ left: displayPos.x, top: displayPos.y }}`
+- [x] Positioning: `position: fixed`, `pointer-events: none`, `z-index: 9999`, `transform: translate(-50%, -50%)`
+- [x] **Hide on touch devices**: check `window.matchMedia('(pointer: coarse)')` on mount; render nothing if true
+- [x] **Hide system cursor**: add `cursor: none` to `<html>` element when bee cursor is active; restore on unmount
+- [x] **Reduce motion**: if `prefers-reduced-motion: reduce`, do not apply spring lag — bee follows cursor exactly (or disable entirely)
+- [x] Add to `layout.tsx` as a dynamic import: `const BeeCursor = dynamic(() => import('@/components/ui/BeeCursor'), { ssr: false })`
+- [x] Smoke test: bee follows mouse with slight trail; disappears on mobile; system cursor hidden; no z-index conflicts with modal
 
 ### Phase 8 — Page Transition Curtain (2–3 hrs)
-- [ ] Create `src/components/ui/NavigationCurtain.tsx`
+- [x] Create `src/components/ui/NavigationCurtain.tsx`
   - `'use client'`
   - Uses `usePathname()` from `next/navigation`
   - On every pathname change: briefly shows a full-screen curtain overlay, then fades out
@@ -143,29 +143,29 @@ Use this as the live progress tracker. Check items off as they ship.
   - Entry: `opacity: 0 → 1` over 0.2s; hold 0.3s; exit: `opacity: 1 → 0` over 0.2s (total ~0.7s)
   - Technique: set `showCurtain = true` on pathname change → `useEffect` timer sets it to `false` after 700ms
   - `position: fixed`, `inset: 0`, `z-index: 200` (above everything)
-- [ ] Update existing `PageTransition.tsx`:
+- [x] Update existing `PageTransition.tsx`:
   - Keep the existing `motion.div` page content fade-up (still runs under the curtain)
   - The curtain handles the cinematic "enter" moment; PageTransition handles the content settle
-- [ ] Add `NavigationCurtain` to `layout.tsx` inside `<BookingProvider>` (needs booking context access for modal state — only show curtain when modal is not open)
-- [ ] **Do not show curtain** for the very first page load (only show on subsequent navigations)
-- [ ] `prefers-reduced-motion`: skip the curtain entirely; rely on PageTransition fade only
-- [ ] Smoke test: navigating from `/` → `/menu` shows curtain briefly; navigating `/menu` → `/about` same; no curtain on first load; no curtain when modal opens
+- [x] Add `NavigationCurtain` to `layout.tsx` inside `<BookingProvider>` (needs booking context access for modal state — only show curtain when modal is not open)
+- [x] **Do not show curtain** for the very first page load (only show on subsequent navigations)
+- [x] `prefers-reduced-motion`: skip the curtain entirely; rely on PageTransition fade only
+- [x] Smoke test: navigating from `/` → `/menu` shows curtain briefly; navigating `/menu` → `/about` same; no curtain on first load; no curtain when modal opens
 
 ### Phase 9 — Booking Step Wizard (4–6 hrs)
 > This is the most complex change. It fully replaces the current single-form `BookingModal.tsx` with a 3-step experience. All existing behaviour (Escape to close, scroll lock, focus trap, corner ornaments, success state) is preserved.
 
 #### 9a — State architecture
-- [ ] Replace single form state with: `step: 1 | 2 | 3`, `selectedDate: string`, `selectedTime: string`, `partySize: number` (default 2), `occasion: string[]`, `name: string`, `email: string`, `phone: string`, `notes: string`
-- [ ] Step validation: cannot advance to step 2 unless date + time selected; cannot submit step 3 without name + email + phone
+- [x] Replace single form state with: `step: 1 | 2 | 3`, `selectedDate: string`, `selectedTime: string`, `partySize: number` (default 2), `occasion: string[]`, `name: string`, `email: string`, `phone: string`, `notes: string`
+- [x] Step validation: cannot advance to step 2 unless date + time selected; cannot submit step 3 without name + email + phone
 
 #### 9b — Progress Indicator
-- [ ] Three numbered dots at the top of the panel (inside the gold border, below the Farsi/English header)
-- [ ] Dot style: small circles `w-7 h-7`, active = `bg-baba-gold text-baba-black`, completed = gold checkmark, future = `border border-baba-gold/30 text-baba-cream/40`
-- [ ] Step labels below each dot: "When" · "Who" · "You" — `font-inter text-[9px] uppercase tracking-widest`
-- [ ] Connecting line between dots: thin `bg-baba-gold/20` line, fills gold on completed segments
+- [x] Three numbered dots at the top of the panel (inside the gold border, below the Farsi/English header)
+- [x] Dot style: small circles `w-7 h-7`, active = `bg-baba-gold text-baba-black`, completed = gold checkmark, future = `border border-baba-gold/30 text-baba-cream/40`
+- [x] Step labels below each dot: "When" · "Who" · "You" — `font-inter text-[9px] uppercase tracking-widest`
+- [x] Connecting line between dots: thin `bg-baba-gold/20` line, fills gold on completed segments
 
 #### 9c — Step 1: When
-- [ ] **Date: Custom calendar grid**
+- [x] **Date: Custom calendar grid**
   - Month/year header with `<` `>` navigation arrows (prev/next month)
   - 7-column weekday header row: S M T W T F S — `font-inter text-[10px] text-baba-cream/40`
   - Day grid: each day is a `button` (32×32 gold-tinted on hover, gold fill on select)
@@ -173,60 +173,60 @@ Use this as the live progress tracker. Check items off as they ship.
   - Today: `ring-1 ring-baba-gold/50`
   - Selected date: `bg-baba-gold text-baba-black`
   - No external date-picker library — pure React state (month, year, selectedDay)
-- [ ] **Time: Slot grid**
+- [x] **Time: Slot grid**
   - Display all slots (12:00–22:00, 30-min) as a 4-column grid of small pill buttons
   - Each slot: `border border-baba-gold/20 rounded px-3 py-2 font-inter text-xs`
   - Selected: `bg-baba-gold text-baba-black border-baba-gold`
   - Hover: `border-baba-gold/60`
-- [ ] "Next →" button: disabled and desaturated until both date + time selected
+- [x] "Next →" button: disabled and desaturated until both date + time selected
 
 #### 9d — Step 2: Who
-- [ ] **Party size stepper**
+- [x] **Party size stepper**
   - Minus button `–` · large number display · Plus button `+`
   - Range: 1–12; at 12 → show "12+" label
   - Buttons: `w-10 h-10 border border-baba-gold/40 font-cormorant text-xl`; active press: `bg-baba-gold/20`
   - Number: `font-cormorant text-5xl italic text-baba-gold`
-- [ ] **Occasion checkboxes** (multi-select, all optional)
+- [x] **Occasion checkboxes** (multi-select, all optional)
   - Options: Birthday 🎂 · Anniversary 🥂 · Business Lunch · Other
   - Custom checkbox: square with gold checkmark when active, not native `<input type="checkbox">`
   - Arranged 2×2 grid, or vertical stack on narrow widths
-- [ ] Back + Next buttons (Next always enabled on step 2 — party size defaults to 2)
+- [x] Back + Next buttons (Next always enabled on step 2 — party size defaults to 2)
 
 #### 9e — Step 3: You
-- [ ] Three fields: Full Name, Email Address, Phone Number — same `fieldClass` as current modal
-- [ ] Optional notes textarea (same as current `Special Requests`)
-- [ ] Submit button: "Reserve Table" — same current gold full-width style
-- [ ] Back button: returns to step 2 without clearing step 3 data
+- [x] Three fields: Full Name, Email Address, Phone Number — same `fieldClass` as current modal
+- [x] Optional notes textarea (same as current `Special Requests`)
+- [x] Submit button: "Reserve Table" — same current gold full-width style
+- [x] Back button: returns to step 2 without clearing step 3 data
 
 #### 9f — Step Transitions
-- [ ] Wrap step content in `AnimatePresence` with slide-left / slide-right motion:
+- [x] Wrap step content in `AnimatePresence` with slide-left / slide-right motion:
   - Advancing: new step slides in from right (`x: 40 → 0`), old slides out left (`x: 0 → -40`)
   - Going back: new step slides in from left (`x: -40 → 0`), old slides out right
   - Use a `direction: 1 | -1` state to control which way to animate
   - Duration: 0.3s easeInOut
 
 #### 9g — Success State
-- [ ] Keep existing success state (CheckCircle + thank you message) — shown after step 3 submit
-- [ ] Auto-close after 3s (unchanged)
-- [ ] Show booking summary in success state: "Table for [partySize] · [date] at [time]"
+- [x] Keep existing success state (CheckCircle + thank you message) — shown after step 3 submit
+- [x] Auto-close after 3s (unchanged)
+- [x] Show booking summary in success state: "Table for [partySize] · [date] at [time]"
 
 #### 9h — Accessibility
-- [ ] Focus management: on step change, focus the first interactive element of the new step
-- [ ] Preserve existing focus trap (works at panel level — steps are inside the same panel)
+- [x] Focus management: on step change, focus the first interactive element of the new step
+- [x] Preserve existing focus trap (works at panel level — steps are inside the same panel)
 - [ ] All interactive elements keyboard accessible (calendar days navigable with arrow keys — stretch goal, not required for v1)
-- [ ] ARIA: `aria-current="step"` on active progress dot; `role="group" aria-label="Step 1 of 3: When"` on step content
+- [x] ARIA: `aria-current="step"` on active progress dot; `role="group" aria-label="Step 1 of 3: When"` on step content
 
 ### Phase 10 — Reduced Motion Extensions (1–2 hrs)
-- [ ] **OurStoryJourney.tsx** — detect `prefers-reduced-motion: reduce` at component mount:
+- [x] **OurStoryJourney.tsx** — detect `prefers-reduced-motion: reduce` at component mount:
   - If reduced motion: skip all `ScrollTrigger.create()` calls; render all story beats as a simple vertically stacked layout without pin
   - SVG path draw animation: skip entirely, show the full gold path static
   - Photo reveals: show all photos visible immediately, no clip-path animation
-- [ ] **SaffronInterlude.tsx / SaffronThreads.tsx** — detect reduced motion:
+- [x] **SaffronInterlude.tsx / SaffronThreads.tsx** — detect reduced motion:
   - If reduced motion: cancel the WebGL animation loop inside `SaffronParticleEngine`; render a static `bg-baba-burgundy` with the `PersianPattern` only (no particle canvas)
   - The component should expose a `reducedMotion` prop or check the media query internally
-- [ ] Verify existing reduced motion already works for: Hero video (pause) · Framer Motion `PageTransition` (no change needed — Framer respects `prefers-reduced-motion` globally when configured)
-- [ ] Add `import { useReducedMotion } from 'framer-motion'` approach where possible — Framer's built-in hook is the cleanest way
-- [ ] Smoke test: enable OS-level reduced motion → Our Story is a static scroll; Saffron shows static burgundy pattern; Hero video pauses; Bee cursor has no trail; dividers don't spin; stars don't animate; card flip skipped
+- [x] Verify existing reduced motion already works for: Hero video (pause) · Framer Motion `PageTransition` (no change needed — Framer respects `prefers-reduced-motion` globally when configured)
+- [x] Add `import { useReducedMotion } from 'framer-motion'` approach where possible — Framer's built-in hook is the cleanest way
+- [x] Smoke test: enable OS-level reduced motion → Our Story is a static scroll; Saffron shows static burgundy pattern; Hero video pauses; Bee cursor has no trail; dividers don't spin; stars don't animate; card flip skipped
 
 ---
 

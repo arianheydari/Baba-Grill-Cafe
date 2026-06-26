@@ -32,6 +32,16 @@ const MobileBottomNav = dynamic(
   { ssr: false },
 );
 
+const BeeCursor = dynamic(
+  () => import('@/components/ui/BeeCursor'),
+  { ssr: false },
+);
+
+const NavigationCurtain = dynamic(
+  () => import('@/components/ui/NavigationCurtain'),
+  { ssr: false },
+);
+
 const cormorant = Cormorant_Garamond({
   subsets: ['latin'],
   weight: ['300', '400', '500', '600'],
@@ -103,6 +113,8 @@ export default function RootLayout({
           <BookingModal />
           <FloatingBookCTA />
           <MobileBottomNav />
+          <BeeCursor />
+          <NavigationCurtain />
         </BookingProvider>
       </body>
     </html>

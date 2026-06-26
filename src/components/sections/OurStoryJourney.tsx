@@ -328,10 +328,10 @@ export default function OurStoryJourney() {
       aria-label="Our story"
       className="relative scroll-mt-28 bg-baba-black md:scroll-mt-32"
     >
-      <div
-        ref={pinRef}
-        className="relative h-screen w-full overflow-hidden"
-      >
+        <div
+          ref={pinRef}
+          className="relative h-screen w-full overflow-hidden motion-reduce:h-auto motion-reduce:overflow-visible"
+        >
         <Image
           src="/Bottom/IMG_7544.webp"
           alt=""
