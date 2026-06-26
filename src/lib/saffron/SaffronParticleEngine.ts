@@ -177,6 +177,7 @@ export class SaffronParticleEngine {
   private onTouchMove: (e: TouchEvent) => void;
   private onTouchEnd: () => void;
   private onResize: () => void;
+  private invalidateRect: () => void;
   private debouncedOnResize: (() => void) & { cancel: () => void };
   private tick: () => void;
   private onWebGLContextLost: ((event: Event) => void) | null = null;
@@ -215,6 +216,10 @@ export class SaffronParticleEngine {
 
     this.onPointerMove = (e) => {
       if (!this.interactive || this.reducedMotion || e.pointerType === 'touch') return;
+      if (!this.isPointInMount(e.clientX, e.clientY)) {
+        if (this.hasPointerInput) this.onPointerUp();
+        return;
+      }
       this.ensureTickerRunning();
       this.inputClientX = e.clientX;
       this.inputClientY = e.clientY;
@@ -223,9 +228,14 @@ export class SaffronParticleEngine {
 
     this.onPointerDown = (e) => {
       if (!this.interactive || this.reducedMotion || e.pointerType === 'touch') return;
+      if (!this.isPointInMount(e.clientX, e.clientY)) return;
       this.ensureTickerRunning();
       this.isInteracting = true;
-      this.mountEl.setPointerCapture(e.pointerId);
+      try {
+        this.mountEl.setPointerCapture(e.pointerId);
+      } catch {
+        // setPointerCapture can fail if the target is outside mountEl.
+      }
       this.inputClientX = e.clientX;
       this.inputClientY = e.clientY;
       this.hasPointerInput = true;
@@ -322,9 +332,21 @@ export class SaffronParticleEngine {
       this.debouncedOnResize();
     };
 
+    this.invalidateRect = () => {
+      this.cachedRect = null;
+    };
+
     this.tick = () => {
       if (this.app) {
         this.sampleFps(this.app.ticker.deltaMS);
+      }
+      // Rebuild grid before impulses when input is pending (e.g. ticker restarted from idle).
+      if (
+        !this.reducedMotion
+        && this.gridHead.length > 0
+        && (this.hasPointerInput || this.pendingShockwave || this.isInteracting)
+      ) {
+        this.rebuildSpatialGrid();
       }
       this.processInput();
       const moving = this.integratePhysics(this.app?.ticker.deltaMS ?? 16.667);
@@ -395,6 +417,8 @@ export class SaffronParticleEngine {
     mountStyle.transform = 'translateZ(0)';
     mountStyle.backfaceVisibility = 'hidden';
     const canvasStyle = this.app.canvas.style;
+    // Let pointer events reach mountEl / window handlers — Pixi canvas must not steal them.
+    canvasStyle.pointerEvents = 'none';
     canvasStyle.touchAction = 'none';
     canvasStyle.background = 'transparent';
     canvasStyle.display = 'block';
@@ -423,6 +447,8 @@ export class SaffronParticleEngine {
 
     this.root = new Container();
     this.ContainerClass = Container;
+    this.root.eventMode = 'none';
+    this.app.stage.eventMode = 'none';
     this.app.stage.addChild(this.root);
   }
 
@@ -643,11 +669,12 @@ export class SaffronParticleEngine {
   private attachInteractionListeners() {
     if (!this.interactive || this.reducedMotion || this.interactionListenersAttached) return;
 
-    this.mountEl.addEventListener('pointermove', this.onPointerMove, { passive: true });
-    this.mountEl.addEventListener('pointerdown', this.onPointerDown);
-    this.mountEl.addEventListener('pointerup', this.onPointerUp);
-    this.mountEl.addEventListener('pointercancel', this.onPointerUp);
-    this.mountEl.addEventListener('pointerleave', this.onPointerUp);
+    // Window-level pointer listeners — reliable with custom cursor + Pixi canvas overlay.
+    window.addEventListener('pointermove', this.onPointerMove, { passive: true });
+    window.addEventListener('pointerdown', this.onPointerDown);
+    window.addEventListener('pointerup', this.onPointerUp);
+    window.addEventListener('pointercancel', this.onPointerUp);
+    window.addEventListener('scroll', this.invalidateRect, { passive: true, capture: true });
 
     this.mountEl.addEventListener('touchstart', this.onTouchStart, { passive: false });
     this.mountEl.addEventListener('touchmove', this.onTouchMove, { passive: false });
@@ -659,16 +686,25 @@ export class SaffronParticleEngine {
   private detachInteractionListeners() {
     if (!this.interactionListenersAttached) return;
 
-    this.mountEl.removeEventListener('pointermove', this.onPointerMove);
-    this.mountEl.removeEventListener('pointerdown', this.onPointerDown);
-    this.mountEl.removeEventListener('pointerup', this.onPointerUp);
-    this.mountEl.removeEventListener('pointercancel', this.onPointerUp);
-    this.mountEl.removeEventListener('pointerleave', this.onPointerUp);
+    window.removeEventListener('pointermove', this.onPointerMove);
+    window.removeEventListener('pointerdown', this.onPointerDown);
+    window.removeEventListener('pointerup', this.onPointerUp);
+    window.removeEventListener('pointercancel', this.onPointerUp);
+    window.removeEventListener('scroll', this.invalidateRect, true);
+
     this.mountEl.removeEventListener('touchstart', this.onTouchStart);
     this.mountEl.removeEventListener('touchmove', this.onTouchMove);
     this.mountEl.removeEventListener('touchend', this.onTouchEnd);
     this.mountEl.removeEventListener('touchcancel', this.onTouchEnd);
     this.interactionListenersAttached = false;
+  }
+
+  private isPointInMount(clientX: number, clientY: number): boolean {
+    if (!this.cachedRect) {
+      this.cachedRect = this.mountEl.getBoundingClientRect();
+    }
+    const r = this.cachedRect;
+    return clientX >= r.left && clientX <= r.right && clientY >= r.top && clientY <= r.bottom;
   }
 
   private setupReducedMotionListener() {
@@ -704,11 +740,9 @@ export class SaffronParticleEngine {
   }
 
   private clientToLocal(clientX: number, clientY: number) {
-    if (!this.cachedRect) {
-      this.cachedRect = this.mountEl.getBoundingClientRect();
-    }
-    this.localX = clientX - this.cachedRect.left;
-    this.localY = clientY - this.cachedRect.top;
+    const rect = this.mountEl.getBoundingClientRect();
+    this.localX = clientX - rect.left;
+    this.localY = clientY - rect.top;
   }
 
   /** Apply mobile/desktop particle budgets, touch radii, and text-map settings. */
