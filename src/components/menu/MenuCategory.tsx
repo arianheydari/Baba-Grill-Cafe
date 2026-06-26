@@ -2,12 +2,12 @@
 
 import Image from 'next/image';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import type { MenuCategory as MenuCategoryType, MenuItem } from '@/lib/data/menu';
+import type { MenuCategory as MenuCategoryType, MenuItem as MenuItemType } from '@/lib/data/menu';
 import MenuItem from './MenuItem';
 
 interface MenuCategoryProps {
   category: MenuCategoryType;
-  items: MenuItem[];
+  items: MenuItemType[];
   isFiltering?: boolean;
 }
 
@@ -59,7 +59,7 @@ export default function MenuCategory({
             <MenuItem
               key={item.id}
               item={item}
-              instant={isFiltering || prefersReducedMotion}
+              instant={isFiltering || !!prefersReducedMotion}
             />
           ))}
         </AnimatePresence>
