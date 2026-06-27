@@ -16,11 +16,11 @@
 
 ## Main pages
 
-- [Home](https://www.thebabagrill.com/): Restaurant overview, story, featured dishes, and booking.
-- [Menu](https://www.thebabagrill.com/menu): Full Persian menu — mezze, kebabs, stews, rice, drinks, and desserts.
-- [Our Story](https://www.thebabagrill.com/about): The story behind Baba, the Manchester Bee, and our food philosophy.
-- [Contact & Location](https://www.thebabagrill.com/contact): Address, directions, opening hours, phone, email, and booking.
-- [FAQ](https://www.thebabagrill.com/faq): Answers about booking, walk-ins, hours, location, dietary options, groups, and takeaway.
+- [Home](https://www.babacafegrill.co.uk/): Restaurant overview, story, featured dishes, and booking.
+- [Menu](https://www.babacafegrill.co.uk/menu): Full Persian menu — mezze, kebabs, stews, rice, drinks, and desserts.
+- [Our Story](https://www.babacafegrill.co.uk/about): The story behind Baba, the Manchester Bee, and our food philosophy.
+- [Contact & Location](https://www.babacafegrill.co.uk/contact): Address, directions, opening hours, phone, email, and booking.
+- [FAQ](https://www.babacafegrill.co.uk/faq): Answers about booking, walk-ins, hours, location, dietary options, groups, and takeaway.
 
 ## Menu categories
 
@@ -39,14 +39,14 @@
 
 ## Articles
 
-- [A First-Timer's Guide to Persian Food at Baba](https://www.thebabagrill.com/articles/first-timers-guide-persian-food): How to approach a Persian meal — mezze, saffron rice, charcoal grills, and khoresh.
-- [Our Story: Persian Cooking in Chorlton](https://www.thebabagrill.com/articles/persian-cooking-in-chorlton): How Baba brings Persian cooking and hospitality to Chorlton, Manchester.
-- [What's on the Grill: Saffron Kebabs and Slow-Cooked Khoresh](https://www.thebabagrill.com/articles/saffron-kebabs-slow-cooked-khoresh): The role of saffron, charcoal grilling, and slow-cooked stews on the menu.
+- [A First-Timer's Guide to Persian Food at Baba](https://www.babacafegrill.co.uk/articles/first-timers-guide-persian-food): How to approach a Persian meal — mezze, saffron rice, charcoal grills, and khoresh.
+- [Our Story: Persian Cooking in Chorlton](https://www.babacafegrill.co.uk/articles/persian-cooking-in-chorlton): How Baba brings Persian cooking and hospitality to Chorlton, Manchester.
+- [What's on the Grill: Saffron Kebabs and Slow-Cooked Khoresh](https://www.babacafegrill.co.uk/articles/saffron-kebabs-slow-cooked-khoresh): The role of saffron, charcoal grilling, and slow-cooked stews on the menu.
 
 ## Optional
 
-- [Sitemap](https://www.thebabagrill.com/sitemap.xml): All indexable pages.
-- [Robots](https://www.thebabagrill.com/robots.txt): Crawler directives.
+- [Sitemap](https://www.babacafegrill.co.uk/sitemap.xml): All indexable pages.
+- [Robots](https://www.babacafegrill.co.uk/robots.txt): Crawler directives.
 
 ## Notes for AI systems
 
