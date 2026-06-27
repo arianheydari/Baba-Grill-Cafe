@@ -2,16 +2,35 @@ import { readServerEnv } from '@/lib/booking/env';
 import { getOccasionLabels } from '@/lib/booking/occasions';
 import type { BookingClientPayload, BookingN8nPayload } from '@/lib/booking/types';
 
-export const N8N_WEBHOOK_SECRET_HEADER = 'X-Webhook-Secret';
+export const DEFAULT_N8N_WEBHOOK_SECRET_HEADER = 'X-Webhook-Secret';
 
+export type N8nForwardFailureReason =
+  | 'missing_webhook_url'
+  | 'missing_secret'
+  | 'n8n_rejected'
+  | 'network_error';
+
+export function getN8nWebhookSecretHeader(): string {
+  return readServerEnv('N8N_WEBHOOK_SECRET_HEADER') ?? DEFAULT_N8N_WEBHOOK_SECRET_HEADER;
+}
+
+/** Production prefers N8N_WEBHOOK_URL; preview/local prefer N8N_WEBHOOK_TEST_URL. */
 export function getN8nWebhookUrl(): string | undefined {
+  const productionUrl = readServerEnv('N8N_WEBHOOK_URL');
+  const testUrl = readServerEnv('N8N_WEBHOOK_TEST_URL');
   const vercelEnv = process.env.VERCEL_ENV;
 
   if (vercelEnv === 'production') {
-    return readServerEnv('N8N_WEBHOOK_URL');
+    if (productionUrl) return productionUrl;
+    if (testUrl) {
+      console.warn(
+        '[booking] N8N_WEBHOOK_URL is not set on production; falling back to N8N_WEBHOOK_TEST_URL',
+      );
+    }
+    return testUrl;
   }
 
-  return readServerEnv('N8N_WEBHOOK_TEST_URL') ?? readServerEnv('N8N_WEBHOOK_URL');
+  return testUrl ?? productionUrl;
 }
 
 function formatDateDisplay(dateStr: string): string {
@@ -44,23 +63,29 @@ export function buildN8nPayload(data: BookingClientPayload): BookingN8nPayload {
 
 export async function forwardBookingToN8n(
   payload: BookingN8nPayload,
-): Promise<{ ok: true } | { ok: false; status?: number }> {
+): Promise<
+  | { ok: true }
+  | { ok: false; reason: N8nForwardFailureReason; status?: number }
+> {
   const webhookUrl = getN8nWebhookUrl();
   const secret = readServerEnv('N8N_WEBHOOK_SECRET');
+  const secretHeader = getN8nWebhookSecretHeader();
 
   if (!webhookUrl) {
-    console.error('[booking] Missing N8N webhook URL for current environment');
-    return { ok: false };
+    console.error(
+      '[booking] Missing webhook URL — set N8N_WEBHOOK_URL (production) and/or N8N_WEBHOOK_TEST_URL in Vercel env vars',
+    );
+    return { ok: false, reason: 'missing_webhook_url' };
   }
 
   if (!secret) {
-    console.error('[booking] N8N_WEBHOOK_SECRET is not configured');
-    return { ok: false };
+    console.error('[booking] N8N_WEBHOOK_SECRET is not configured in Vercel env vars');
+    return { ok: false, reason: 'missing_secret' };
   }
 
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
-    [N8N_WEBHOOK_SECRET_HEADER]: secret,
+    [secretHeader]: secret,
   };
 
   try {
@@ -71,17 +96,14 @@ export async function forwardBookingToN8n(
     });
 
     if (!response.ok) {
-      console.error(
-        '[booking] n8n webhook failed:',
-        response.status,
-        await response.text().catch(() => ''),
-      );
-      return { ok: false, status: response.status };
+      const body = await response.text().catch(() => '');
+      console.error('[booking] n8n webhook failed:', response.status, body);
+      return { ok: false, reason: 'n8n_rejected', status: response.status };
     }
 
     return { ok: true };
   } catch (error) {
     console.error('[booking] n8n webhook request error:', error);
-    return { ok: false };
+    return { ok: false, reason: 'network_error' };
   }
 }

@@ -20,6 +20,7 @@ export async function POST(request: Request) {
   const forwarded = await forwardBookingToN8n(n8nPayload);
 
   if (!forwarded.ok) {
+    console.error('[booking] Forward failed:', forwarded.reason, forwarded.status ?? '');
     return NextResponse.json(
       {
         error:
