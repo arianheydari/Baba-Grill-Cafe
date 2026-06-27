@@ -10,7 +10,10 @@ import {
 } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Check, CheckCircle, ChevronLeft, ChevronRight, Minus, Plus, X } from 'lucide-react';
+import { BOOKING_OCCASIONS } from '@/lib/booking/occasions';
+import { submitBooking } from '@/lib/booking/submitBooking';
 import { useBooking } from '@/lib/hooks/useBooking';
+import { contactInfo } from '@/lib/data/hours';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -62,6 +65,7 @@ interface WizardData {
   email: string;
   phone: string;
   notes: string;
+  website: string;
 }
 
 function makeInitialData(): WizardData {
@@ -77,6 +81,7 @@ function makeInitialData(): WizardData {
     email: '',
     phone: '',
     notes: '',
+    website: '',
   };
 }
 
@@ -90,13 +95,6 @@ function CornerOrnament({ className }: { className: string }) {
     </svg>
   );
 }
-
-const OCCASIONS = [
-  { id: 'birthday',    label: 'Birthday',       emoji: '🎂' },
-  { id: 'anniversary', label: 'Anniversary',    emoji: '🥂' },
-  { id: 'business',    label: 'Business Lunch', emoji: ''   },
-  { id: 'other',       label: 'Other',          emoji: ''   },
-];
 
 // ─── Step 1: When ────────────────────────────────────────────────────────────
 
@@ -288,7 +286,7 @@ function Step2Who({
           <span className="normal-case text-baba-cream/30">(optional)</span>
         </p>
         <div className="grid grid-cols-2 gap-2">
-          {OCCASIONS.map(({ id, label, emoji }) => {
+          {BOOKING_OCCASIONS.map(({ id, label, emoji }) => {
             const active = data.occasions.includes(id);
             return (
               <button
@@ -342,6 +340,16 @@ function Step3You({
 
   return (
     <form id={formId} onSubmit={onSubmit} role="group" aria-label="Step 3 of 3: You" className="space-y-4">
+      <input
+        type="text"
+        name="website"
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+        value={data.website}
+        onChange={(e) => onChange({ website: e.target.value })}
+        className="pointer-events-none absolute h-0 w-0 overflow-hidden opacity-0"
+      />
       <div>
         <label htmlFor={`${id}-name`} className={labelClass}>Full Name</label>
         <input
@@ -412,8 +420,10 @@ export default function BookingModal() {
 
   const [step,      setStep]      = useState<1 | 2 | 3>(1);
   const [direction, setDirection] = useState<1 | -1>(1);
-  const [submitted, setSubmitted] = useState(false);
-  const [data,      setData]      = useState<WizardData>(makeInitialData);
+  const [submitted,    setSubmitted]    = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError,  setSubmitError]  = useState<string | null>(null);
+  const [data,         setData]         = useState<WizardData>(makeInitialData);
 
   const panelRef  = useRef<HTMLDivElement>(null);
   const step1Ref  = useRef<HTMLButtonElement>(null);
@@ -461,6 +471,8 @@ export default function BookingModal() {
         setStep(1);
         setDirection(1);
         setSubmitted(false);
+        setIsSubmitting(false);
+        setSubmitError(null);
         setData(makeInitialData());
       }, 300);
       return () => window.clearTimeout(t);
@@ -483,10 +495,36 @@ export default function BookingModal() {
     }
   };
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    setSubmitted(true);
-    window.setTimeout(() => closeModal(), 3000);
+    if (isSubmitting) return;
+
+    setSubmitError(null);
+    setIsSubmitting(true);
+
+    try {
+      await submitBooking({
+        date: data.selectedDate,
+        time: data.selectedTime,
+        partySize: data.partySize,
+        occasions: data.occasions,
+        name: data.name,
+        email: data.email,
+        phone: data.phone,
+        notes: data.notes,
+        website: data.website,
+      });
+      setSubmitted(true);
+      window.setTimeout(() => closeModal(), 3000);
+    } catch (err) {
+      setSubmitError(
+        err instanceof Error
+          ? err.message
+          : 'Something went wrong. Please try again or contact us directly.',
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const step1Valid = !!data.selectedDate && !!data.selectedTime;
@@ -552,9 +590,8 @@ export default function BookingModal() {
                   {formatDateDisplay(data.selectedDate)} at {data.selectedTime}
                 </p>
                 <p className="mt-3 font-inter text-sm text-baba-cream/70">
-                  We&apos;ll confirm your reservation at{' '}
-                  <span className="text-baba-gold">{data.email || 'your email'}</span>{' '}
-                  shortly.
+                  We&apos;ve received your reservation request. Our team will be in
+                  touch shortly.
                 </p>
               </div>
             ) : (
@@ -652,6 +689,30 @@ export default function BookingModal() {
                   </AnimatePresence>
                 </div>
 
+                {submitError && (
+                  <p
+                    role="alert"
+                    className="mt-4 border border-red-500/40 bg-red-950/30 px-4 py-3 font-inter text-sm text-red-200/90"
+                  >
+                    {submitError}{' '}
+                    Call{' '}
+                    <a
+                      href={`tel:${contactInfo.phone.replace(/\s/g, '')}`}
+                      className="text-baba-gold underline underline-offset-2"
+                    >
+                      {contactInfo.phone}
+                    </a>{' '}
+                    or email{' '}
+                    <a
+                      href={`mailto:${contactInfo.email}`}
+                      className="text-baba-gold underline underline-offset-2"
+                    >
+                      {contactInfo.email}
+                    </a>
+                    .
+                  </p>
+                )}
+
                 {/* ── Navigation buttons ── */}
                 <div className={`mt-5 flex gap-3 ${step > 1 ? 'justify-between' : 'justify-end'}`}>
                   {step > 1 && (
@@ -677,9 +738,11 @@ export default function BookingModal() {
                     <button
                       type="submit"
                       form={formId}
-                      className="min-h-[44px] flex-1 bg-baba-gold py-3 font-cormorant text-xl italic text-baba-black transition-colors hover:bg-baba-gold-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-baba-gold focus-visible:ring-offset-2 focus-visible:ring-offset-baba-charcoal"
+                      disabled={isSubmitting}
+                      aria-busy={isSubmitting}
+                      className="min-h-[44px] flex-1 bg-baba-gold py-3 font-cormorant text-xl italic text-baba-black transition-colors hover:bg-baba-gold-light disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-baba-gold focus-visible:ring-offset-2 focus-visible:ring-offset-baba-charcoal"
                     >
-                      Reserve Table
+                      {isSubmitting ? 'Reserving…' : 'Reserve Table'}
                     </button>
                   )}
                 </div>

@@ -62,6 +62,9 @@ category browsing:
 
 - The "Book a Table" buttons across the site open a global booking modal
   (state managed via `BookingContext` / `useBooking`).
-- Forms are front-end only (no backend) and show a success state on submit.
+- Booking submissions are sent to `POST /api/bookings`, which forwards the
+  payload to n8n. Configure server env vars (see `.env.example`):
+  `N8N_WEBHOOK_URL`, `N8N_WEBHOOK_TEST_URL`, `N8N_WEBHOOK_SECRET`.
+- The contact form is still front-end only (success state on submit).
 - Images are loaded from Unsplash; `images.unsplash.com` is whitelisted in
   `next.config.js`.
