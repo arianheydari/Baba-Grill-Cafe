@@ -53,6 +53,32 @@ function parseDateOnly(dateStr: string): Date | null {
   return date;
 }
 
+export function isSameCalendarDate(
+  dateStr: string,
+  reference: Date = new Date(),
+): boolean {
+  const parsed = parseDateOnly(dateStr);
+  if (!parsed) return false;
+  return (
+    parsed.getFullYear() === reference.getFullYear() &&
+    parsed.getMonth() === reference.getMonth() &&
+    parsed.getDate() === reference.getDate()
+  );
+}
+
+export function getCurrentMinutesOfDay(now: Date = new Date()): number {
+  return now.getHours() * 60 + now.getMinutes();
+}
+
+export function isSlotTimeInPast(
+  dateStr: string,
+  slot: string,
+  now: Date = new Date(),
+): boolean {
+  if (!isSameCalendarDate(dateStr, now)) return false;
+  return timeToMinutes(slot) <= getCurrentMinutesOfDay(now);
+}
+
 export function getCloseTimeForDate(dateStr: string): string | null {
   const date = parseDateOnly(dateStr);
   if (!date) return null;

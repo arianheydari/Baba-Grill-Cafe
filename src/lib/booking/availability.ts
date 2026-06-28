@@ -1,6 +1,7 @@
 import {
   getBookingSlotsForDate,
-  isWithinBookingSchedule,
+  isSameCalendarDate,
+  isSlotTimeInPast,
 } from '@/lib/booking/slots';
 
 export type DateAvailabilityStatus = 'normal' | 'limited' | 'closed';
@@ -41,13 +42,43 @@ export function getAvailabilityRule(
   return rulesByDate.get(date);
 }
 
+function filterPastSlotsForToday(
+  date: string,
+  slots: readonly string[],
+  now: Date,
+): string[] {
+  if (!isSameCalendarDate(date, now)) return [...slots];
+  return slots.filter((slot) => !isSlotTimeInPast(date, slot, now));
+}
+
+export function filterBookableTimeSlots(
+  date: string,
+  slots: readonly string[],
+): string[] {
+  const rule = getAvailabilityRule(date);
+  if (rule?.status === 'closed') return [];
+  if (rule?.status === 'limited') {
+    return slots.filter((slot) => slot <= rule.lastBookableTime);
+  }
+  return [...slots];
+}
+
+export function getBookableSlotsForDate(
+  date: string,
+  now: Date = new Date(),
+): string[] {
+  const slots = filterBookableTimeSlots(date, getBookingSlotsForDate(date));
+  return filterPastSlotsForToday(date, slots, now);
+}
+
 export function getDateAvailabilityStatus(
   dateStr: string,
+  now: Date = new Date(),
 ): DateAvailabilityStatus {
   const rule = getAvailabilityRule(dateStr);
   if (rule?.status === 'closed') return 'closed';
 
-  const bookable = getBookableSlotsForDate(dateStr);
+  const bookable = getBookableSlotsForDate(dateStr, now);
   if (bookable.length === 0) return 'closed';
 
   const fullSchedule = getBookingSlotsForDate(dateStr);
@@ -61,10 +92,16 @@ export function getDateAvailabilityStatus(
   return 'normal';
 }
 
-export function getAvailabilityNotice(dateStr: string): string | null {
+export function getAvailabilityNotice(
+  dateStr: string,
+  now: Date = new Date(),
+): string | null {
   const rule = getAvailabilityRule(dateStr);
   if (rule?.notice) return rule.notice;
-  if (getDateAvailabilityStatus(dateStr) === 'closed') {
+  if (getDateAvailabilityStatus(dateStr, now) === 'closed') {
+    if (isSameCalendarDate(dateStr, now)) {
+      return 'No more reservations are available for today.';
+    }
     return 'No reservations are available for this date.';
   }
   return null;
@@ -90,26 +127,10 @@ export function getAvailabilityNotesForMonth(
   }));
 }
 
-export function filterBookableTimeSlots(
+export function isBookableTime(
   date: string,
-  slots: readonly string[],
-): string[] {
-  const rule = getAvailabilityRule(date);
-  if (rule?.status === 'closed') return [];
-  if (rule?.status === 'limited') {
-    return slots.filter((slot) => slot <= rule.lastBookableTime);
-  }
-  return [...slots];
-}
-
-export function getBookableSlotsForDate(date: string): string[] {
-  return filterBookableTimeSlots(date, getBookingSlotsForDate(date));
-}
-
-export function isBookableTime(date: string, time: string): boolean {
-  if (!date || !isWithinBookingSchedule(date, time)) return false;
-  const rule = getAvailabilityRule(date);
-  if (rule?.status === 'closed') return false;
-  if (rule?.status === 'limited') return time <= rule.lastBookableTime;
-  return true;
+  time: string,
+  now: Date = new Date(),
+): boolean {
+  return getBookableSlotsForDate(date, now).includes(time);
 }

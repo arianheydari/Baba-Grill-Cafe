@@ -27,6 +27,7 @@ import {
 } from '@/lib/booking/slots';
 import { submitBooking } from '@/lib/booking/submitBooking';
 import { useBooking } from '@/lib/hooks/useBooking';
+import { useBookingClock } from '@/lib/hooks/useBookingClock';
 import { contactInfo } from '@/lib/data/hours';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -210,14 +211,16 @@ function TimeSlotPicker({
   selectedDate,
   selectedTime,
   onSelectTime,
+  now,
 }: {
   selectedDate: string;
   selectedTime: string;
   onSelectTime: (time: string) => void;
+  now: Date;
 }) {
   const bookableSlots = useMemo(
-    () => getBookableSlotsForDate(selectedDate),
-    [selectedDate],
+    () => getBookableSlotsForDate(selectedDate, now),
+    [selectedDate, now],
   );
   const groups = useMemo(
     () => groupBookingSlots(bookableSlots),
@@ -235,9 +238,11 @@ function TimeSlotPicker({
     groups.find((group) => group.id === activeGroupId) ?? groups[0];
 
   const dateStatus = selectedDate
-    ? getDateAvailabilityStatus(selectedDate)
+    ? getDateAvailabilityStatus(selectedDate, now)
     : 'normal';
-  const dateNotice = selectedDate ? getAvailabilityNotice(selectedDate) : null;
+  const dateNotice = selectedDate
+    ? getAvailabilityNotice(selectedDate, now)
+    : null;
 
   if (!selectedDate) {
     return (
@@ -337,17 +342,29 @@ function Step1When({
   onChange: (patch: Partial<WizardData>) => void;
   firstRef: React.Ref<HTMLButtonElement>;
 }) {
+  const now = useBookingClock();
+
   const todayMidnight = useMemo(() => {
-    const d = new Date();
+    const d = new Date(now);
     d.setHours(0, 0, 0, 0);
     return d;
-  }, []);
+  }, [now]);
 
   const grid  = useMemo(() => getDayGrid(data.calYear, data.calMonth), [data.calYear, data.calMonth]);
   const availabilityNotes = useMemo(
     () => getAvailabilityNotesForMonth(data.calYear, data.calMonth),
     [data.calYear, data.calMonth],
   );
+
+  useEffect(() => {
+    if (
+      data.selectedDate &&
+      data.selectedTime &&
+      !isBookableTime(data.selectedDate, data.selectedTime, now)
+    ) {
+      onChange({ selectedTime: '' });
+    }
+  }, [data.selectedDate, data.selectedTime, now, onChange]);
 
   const shiftMonth = (delta: number) => {
     let m = data.calMonth + delta;
@@ -364,7 +381,7 @@ function Step1When({
     const patch: Partial<WizardData> = { selectedDate };
     if (
       data.selectedTime &&
-      !isBookableTime(selectedDate, data.selectedTime)
+      !isBookableTime(selectedDate, data.selectedTime, now)
     ) {
       patch.selectedTime = '';
     }
@@ -430,7 +447,7 @@ function Step1When({
             const isSelected = data.selectedDate === dateStr;
             const dayStatus  = isPast
               ? 'normal'
-              : getDateAvailabilityStatus(dateStr);
+              : getDateAvailabilityStatus(dateStr, now);
             const statusLabel =
               dayStatus === 'limited'
                 ? ', limited availability'
@@ -469,6 +486,7 @@ function Step1When({
           selectedDate={data.selectedDate}
           selectedTime={data.selectedTime}
           onSelectTime={(selectedTime) => onChange({ selectedTime })}
+          now={now}
         />
       </div>
     </div>

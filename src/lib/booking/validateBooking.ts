@@ -65,7 +65,7 @@ export function validateBookingPayload(
     return { ok: false, error: 'A valid time is required' };
   }
 
-  if (!isBookableTime(date, time)) {
+  if (!isBookableTime(date, time, new Date())) {
     return {
       ok: false,
       error: 'That time is no longer available on the selected date',
