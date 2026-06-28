@@ -11,6 +11,11 @@ import {
 import { AnimatePresence, motion } from 'framer-motion';
 import { Check, CheckCircle, ChevronLeft, ChevronRight, Minus, Plus, X } from 'lucide-react';
 import { BOOKING_OCCASIONS } from '@/lib/booking/occasions';
+import {
+  filterBookableTimeSlots,
+  getAvailabilityNotesForMonth,
+  isBookableTime,
+} from '@/lib/booking/availability';
 import { submitBooking } from '@/lib/booking/submitBooking';
 import { useBooking } from '@/lib/hooks/useBooking';
 import { contactInfo } from '@/lib/data/hours';
@@ -115,6 +120,14 @@ function Step1When({
 
   const slots = useMemo(buildTimeSlots, []);
   const grid  = useMemo(() => getDayGrid(data.calYear, data.calMonth), [data.calYear, data.calMonth]);
+  const availabilityNotes = useMemo(
+    () => getAvailabilityNotesForMonth(data.calYear, data.calMonth),
+    [data.calYear, data.calMonth],
+  );
+  const bookableSlots = useMemo(
+    () => filterBookableTimeSlots(data.selectedDate, slots),
+    [data.selectedDate, slots],
+  );
 
   const shiftMonth = (delta: number) => {
     let m = data.calMonth + delta;
@@ -127,11 +140,35 @@ function Step1When({
   const selectDay = (day: number) => {
     const d = new Date(data.calYear, data.calMonth, day);
     if (d < todayMidnight) return;
-    onChange({ selectedDate: toDateString(data.calYear, data.calMonth, day) });
+    const selectedDate = toDateString(data.calYear, data.calMonth, day);
+    const patch: Partial<WizardData> = { selectedDate };
+    if (
+      data.selectedTime &&
+      !isBookableTime(selectedDate, data.selectedTime)
+    ) {
+      patch.selectedTime = '';
+    }
+    onChange(patch);
   };
 
   return (
     <div role="group" aria-label="Step 1 of 3: When" className="space-y-5">
+      {availabilityNotes.length > 0 && (
+        <div
+          role="note"
+          className="rounded border border-baba-gold/30 bg-baba-gold/10 px-3 py-2.5"
+        >
+          {availabilityNotes.map((note) => (
+            <p
+              key={note}
+              className="font-inter text-xs leading-relaxed text-baba-cream/85"
+            >
+              {note}
+            </p>
+          ))}
+        </div>
+      )}
+
       {/* Calendar */}
       <div>
         <p className="mb-2 font-inter text-[10px] uppercase tracking-widest text-baba-cream/50">
@@ -201,7 +238,7 @@ function Step1When({
           Select Time
         </p>
         <div className="grid grid-cols-4 gap-1.5">
-          {slots.map((t) => (
+          {bookableSlots.map((t) => (
             <button
               key={t}
               type="button"

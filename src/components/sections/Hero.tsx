@@ -180,7 +180,7 @@ export default function Hero() {
             Book a Table
           </Button>
           <p className="font-inter text-[11px] uppercase tracking-[0.2em] text-baba-cream/60">
-            <span className="text-baba-gold-light">⭐ 4.9</span>
+            <span className="text-baba-gold-light">⭐ 5</span>
             {' · Rated on Google Reviews'}
           </p>
         </motion.div>

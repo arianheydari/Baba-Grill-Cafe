@@ -1,3 +1,4 @@
+import { isBookableTime } from '@/lib/booking/availability';
 import { BOOKING_OCCASIONS } from '@/lib/booking/occasions';
 import type { BookingClientPayload } from '@/lib/booking/types';
 
@@ -62,6 +63,13 @@ export function validateBookingPayload(
 
   if (!time || !TIME_RE.test(time)) {
     return { ok: false, error: 'A valid time is required' };
+  }
+
+  if (!isBookableTime(date, time)) {
+    return {
+      ok: false,
+      error: 'That time is no longer available on the selected date',
+    };
   }
 
   if (!Number.isInteger(partySize) || partySize < 1 || partySize > 12) {
