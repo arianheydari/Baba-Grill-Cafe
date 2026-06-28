@@ -158,7 +158,7 @@ body {
   }
 }
 
-/* Hamburger menu — cascading line lengths: long / mid / short → short / mid / long
+/* Hamburger menu — left-anchored cascade: right edge pulses long / mid / short ↔ short / mid / long
    0.2s loop = 12 frames @ 60 fps; transform-only for compositor-thread playback */
 @keyframes hamburger-line-wave-top {
   from {
@@ -186,7 +186,7 @@ body {
 }
 
 .hamburger-line-wave {
-  transform-origin: center center;
+  transform-origin: left center;
   animation-duration: 0.2s;
   animation-timing-function: cubic-bezier(0.45, 0.05, 0.55, 0.95);
   animation-iteration-count: infinite;
@@ -208,18 +208,21 @@ body {
   animation-name: hamburger-line-wave-btm;
 }
 
-/* Open state — pause wave, morph to × */
+/* Open state — pause wave, morph to × (centre-origin for rotation) */
 .hamburger-line-open-top {
+  transform-origin: center center;
   top: 50%;
   transform: translateY(-50%) rotate(45deg);
 }
 
 .hamburger-line-open-mid {
+  transform-origin: center center;
   opacity: 0;
   transform: translateY(-50%) scaleX(0);
 }
 
 .hamburger-line-open-btm {
+  transform-origin: center center;
   bottom: auto;
   top: 50%;
   transform: translateY(-50%) rotate(-45deg);

@@ -7,9 +7,8 @@ interface HamburgerButtonProps {
 }
 
 /**
- * Three-line hamburger with a cascading length wave (closed):
- * top long → mid medium → bottom short, then inverts by loop end.
- * Opens to × with transform-only motion — fixed 44 × 44 px footprint.
+ * Three-line hamburger with a left-anchored length cascade (closed):
+ * right edges pulse long / mid / short, then invert. Opens to × — fixed 44 × 44 px footprint.
  */
 export default function HamburgerButton({
   isOpen,
