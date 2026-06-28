@@ -3,6 +3,7 @@
 import {
   useEffect,
   useId,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -12,10 +13,18 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Check, CheckCircle, ChevronLeft, ChevronRight, Minus, Plus, X } from 'lucide-react';
 import { BOOKING_OCCASIONS } from '@/lib/booking/occasions';
 import {
-  filterBookableTimeSlots,
   getAvailabilityNotesForMonth,
+  getAvailabilityNotice,
+  getBookableSlotsForDate,
+  getDateAvailabilityStatus,
   isBookableTime,
+  type DateAvailabilityStatus,
 } from '@/lib/booking/availability';
+import {
+  findGroupForTime,
+  groupBookingSlots,
+  type TimeSlotGroupId,
+} from '@/lib/booking/slots';
 import { submitBooking } from '@/lib/booking/submitBooking';
 import { useBooking } from '@/lib/hooks/useBooking';
 import { contactInfo } from '@/lib/data/hours';
@@ -27,15 +36,6 @@ const MONTH_NAMES = [
   'July', 'August', 'September', 'October', 'November', 'December',
 ];
 const DAY_INITIALS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
-
-function buildTimeSlots(): string[] {
-  const times: string[] = [];
-  for (let h = 12; h <= 22; h++) {
-    times.push(`${String(h).padStart(2, '0')}:00`);
-    if (h < 22) times.push(`${String(h).padStart(2, '0')}:30`);
-  }
-  return times;
-}
 
 function getDayGrid(year: number, month: number): (number | null)[] {
   const firstDay = new Date(year, month, 1).getDay();
@@ -101,6 +101,231 @@ function CornerOrnament({ className }: { className: string }) {
   );
 }
 
+type BookingNoticeVariant = 'waiting' | 'limited' | 'closed';
+
+function BookingNotice({
+  variant,
+  title,
+  children,
+}: {
+  variant: BookingNoticeVariant;
+  title: string;
+  children?: React.ReactNode;
+}) {
+  const styles: Record<BookingNoticeVariant, string> = {
+    waiting:
+      'border-dashed border-baba-gold/25 bg-baba-charcoal/40 text-baba-cream/55',
+    limited:
+      'border-amber-400/50 bg-amber-400/10 text-amber-100/90 booking-notice-pulse-amber',
+    closed:
+      'border-red-400/50 bg-red-400/10 text-red-100/90 booking-notice-pulse-red',
+  };
+
+  const titleStyles: Record<BookingNoticeVariant, string> = {
+    waiting: 'font-cormorant text-base italic text-baba-cream/70',
+    limited: 'font-cormorant text-base italic text-amber-200',
+    closed: 'font-cormorant text-base italic text-red-200',
+  };
+
+  return (
+    <div
+      role={variant === 'waiting' ? 'status' : 'alert'}
+      className={`rounded border px-4 py-4 text-center ${styles[variant]}`}
+    >
+      <p className={titleStyles[variant]}>{title}</p>
+      {children && (
+        <p className="mt-1.5 font-inter text-xs leading-relaxed opacity-90">
+          {children}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function getCalendarDayClasses({
+  isPast,
+  isSelected,
+  isToday,
+  status,
+}: {
+  isPast: boolean;
+  isSelected: boolean;
+  isToday: boolean;
+  status: DateAvailabilityStatus;
+}): string {
+  const base =
+    'mx-auto flex h-7 w-7 items-center justify-center rounded-full font-inter text-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-baba-gold';
+
+  if (isSelected) {
+    if (status === 'limited') {
+      return `${base} bg-amber-400 font-medium text-baba-black ring-2 ring-amber-300`;
+    }
+    if (status === 'closed') {
+      return `${base} bg-red-400 font-medium text-baba-black ring-2 ring-red-300`;
+    }
+    return `${base} bg-baba-gold font-medium text-baba-black`;
+  }
+
+  if (isPast) {
+    return `${base} pointer-events-none text-baba-cream/25`;
+  }
+
+  if (status === 'limited') {
+    return `${base} booking-day-pulse-amber text-amber-300 ring-1 ring-amber-400/70 hover:bg-amber-400/15`;
+  }
+
+  if (status === 'closed') {
+    return `${base} booking-day-pulse-red text-red-300 ring-1 ring-red-400/70 hover:bg-red-400/15`;
+  }
+
+  if (isToday) {
+    return `${base} text-baba-cream ring-1 ring-baba-gold/50 hover:bg-baba-gold/20`;
+  }
+
+  return `${base} text-baba-cream hover:bg-baba-gold/20`;
+}
+
+function CalendarLegend() {
+  return (
+    <div className="mt-2.5 flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
+      <span className="flex items-center gap-1.5 font-inter text-[10px] text-baba-cream/45">
+        <span
+          aria-hidden="true"
+          className="h-2 w-2 rounded-full bg-amber-400 booking-day-pulse-amber"
+        />
+        Limited availability
+      </span>
+      <span className="flex items-center gap-1.5 font-inter text-[10px] text-baba-cream/45">
+        <span
+          aria-hidden="true"
+          className="h-2 w-2 rounded-full bg-red-400 booking-day-pulse-red"
+        />
+        Fully booked
+      </span>
+    </div>
+  );
+}
+
+function TimeSlotPicker({
+  selectedDate,
+  selectedTime,
+  onSelectTime,
+}: {
+  selectedDate: string;
+  selectedTime: string;
+  onSelectTime: (time: string) => void;
+}) {
+  const bookableSlots = useMemo(
+    () => getBookableSlotsForDate(selectedDate),
+    [selectedDate],
+  );
+  const groups = useMemo(
+    () => groupBookingSlots(bookableSlots),
+    [bookableSlots],
+  );
+  const [activeGroupId, setActiveGroupId] = useState<TimeSlotGroupId>('morning');
+
+  useLayoutEffect(() => {
+    if (groups.length === 0) return;
+    const groupWithSelection = findGroupForTime(groups, selectedTime);
+    setActiveGroupId(groupWithSelection ?? groups[0].id);
+  }, [selectedDate, groups, selectedTime]);
+
+  const activeGroup =
+    groups.find((group) => group.id === activeGroupId) ?? groups[0];
+
+  const dateStatus = selectedDate
+    ? getDateAvailabilityStatus(selectedDate)
+    : 'normal';
+  const dateNotice = selectedDate ? getAvailabilityNotice(selectedDate) : null;
+
+  if (!selectedDate) {
+    return (
+      <BookingNotice variant="waiting" title="Choose a date above">
+        Times from 8:30 am will appear here — morning, afternoon & evening.
+      </BookingNotice>
+    );
+  }
+
+  if (groups.length === 0) {
+    return (
+      <BookingNotice
+        variant="closed"
+        title="No times available for this date"
+      >
+        {dateNotice ?? 'Please choose another date or contact us for assistance.'}
+      </BookingNotice>
+    );
+  }
+
+  return (
+    <div>
+      {dateStatus === 'limited' && dateNotice && (
+        <div className="mb-3">
+          <BookingNotice variant="limited" title="Limited availability">
+            {dateNotice}
+          </BookingNotice>
+        </div>
+      )}
+      <div
+        role="tablist"
+        aria-label="Time of day"
+        className="mb-3 grid gap-1 rounded border border-baba-gold/20 bg-baba-black/30 p-1"
+        style={{ gridTemplateColumns: `repeat(${groups.length}, minmax(0, 1fr))` }}
+      >
+        {groups.map((group) => {
+          const isActive = activeGroupId === group.id;
+          return (
+            <button
+              key={group.id}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              aria-controls={`time-panel-${group.id}`}
+              id={`time-tab-${group.id}`}
+              onClick={() => setActiveGroupId(group.id)}
+              className={[
+                'rounded px-2 py-2 font-inter text-[11px] tracking-wide transition-colors duration-100 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-baba-gold',
+                isActive
+                  ? 'bg-baba-gold font-medium text-baba-black'
+                  : 'text-baba-cream/65 hover:bg-baba-gold/10 hover:text-baba-cream',
+              ].join(' ')}
+            >
+              {group.label}
+            </button>
+          );
+        })}
+      </div>
+
+      {activeGroup && (
+        <div
+          id={`time-panel-${activeGroup.id}`}
+          role="tabpanel"
+          aria-labelledby={`time-tab-${activeGroup.id}`}
+          className="grid grid-cols-4 gap-1.5"
+        >
+          {activeGroup.slots.map((time) => (
+            <button
+              key={time}
+              type="button"
+              onClick={() => onSelectTime(time)}
+              aria-pressed={selectedTime === time}
+              className={[
+                'rounded border py-1.5 font-inter text-[11px] transition-colors duration-100 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-baba-gold',
+                selectedTime === time
+                  ? 'border-baba-gold bg-baba-gold font-medium text-baba-black'
+                  : 'border-baba-gold/20 text-baba-cream/70 hover:border-baba-gold/60',
+              ].join(' ')}
+            >
+              {time}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 // ─── Step 1: When ────────────────────────────────────────────────────────────
 
 function Step1When({
@@ -118,15 +343,10 @@ function Step1When({
     return d;
   }, []);
 
-  const slots = useMemo(buildTimeSlots, []);
   const grid  = useMemo(() => getDayGrid(data.calYear, data.calMonth), [data.calYear, data.calMonth]);
   const availabilityNotes = useMemo(
     () => getAvailabilityNotesForMonth(data.calYear, data.calMonth),
     [data.calYear, data.calMonth],
-  );
-  const bookableSlots = useMemo(
-    () => filterBookableTimeSlots(data.selectedDate, slots),
-    [data.selectedDate, slots],
   );
 
   const shiftMonth = (delta: number) => {
@@ -154,17 +374,19 @@ function Step1When({
   return (
     <div role="group" aria-label="Step 1 of 3: When" className="space-y-5">
       {availabilityNotes.length > 0 && (
-        <div
-          role="note"
-          className="rounded border border-baba-gold/30 bg-baba-gold/10 px-3 py-2.5"
-        >
+        <div className="space-y-2">
           {availabilityNotes.map((note) => (
-            <p
-              key={note}
-              className="font-inter text-xs leading-relaxed text-baba-cream/85"
+            <BookingNotice
+              key={note.date}
+              variant={note.status === 'closed' ? 'closed' : 'limited'}
+              title={
+                note.status === 'closed'
+                  ? 'Fully booked'
+                  : 'Limited availability'
+              }
             >
-              {note}
-            </p>
+              {note.notice}
+            </BookingNotice>
           ))}
         </div>
       )}
@@ -206,30 +428,36 @@ function Step1When({
             const isToday    = d.getTime() === todayMidnight.getTime();
             const dateStr    = toDateString(data.calYear, data.calMonth, day);
             const isSelected = data.selectedDate === dateStr;
+            const dayStatus  = isPast
+              ? 'normal'
+              : getDateAvailabilityStatus(dateStr);
+            const statusLabel =
+              dayStatus === 'limited'
+                ? ', limited availability'
+                : dayStatus === 'closed'
+                ? ', fully booked'
+                : '';
             return (
               <button
                 key={day}
                 type="button"
                 onClick={() => selectDay(day)}
                 disabled={isPast}
-                aria-label={dateStr}
+                aria-label={`${dateStr}${statusLabel}`}
                 aria-pressed={isSelected}
-                className={[
-                  'mx-auto flex h-7 w-7 items-center justify-center rounded-full font-inter text-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-baba-gold',
-                  isSelected
-                    ? 'bg-baba-gold font-medium text-baba-black'
-                    : isPast
-                    ? 'pointer-events-none text-baba-cream/25'
-                    : isToday
-                    ? 'ring-1 ring-baba-gold/50 text-baba-cream hover:bg-baba-gold/20'
-                    : 'text-baba-cream hover:bg-baba-gold/20',
-                ].join(' ')}
+                className={getCalendarDayClasses({
+                  isPast,
+                  isSelected,
+                  isToday,
+                  status: dayStatus,
+                })}
               >
                 {day}
               </button>
             );
           })}
         </div>
+        <CalendarLegend />
       </div>
 
       {/* Time slots */}
@@ -237,24 +465,11 @@ function Step1When({
         <p className="mb-2 font-inter text-[10px] uppercase tracking-widest text-baba-cream/50">
           Select Time
         </p>
-        <div className="grid grid-cols-4 gap-1.5">
-          {bookableSlots.map((t) => (
-            <button
-              key={t}
-              type="button"
-              onClick={() => onChange({ selectedTime: t })}
-              aria-pressed={data.selectedTime === t}
-              className={[
-                'rounded border py-1.5 font-inter text-[11px] transition-all focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-baba-gold',
-                data.selectedTime === t
-                  ? 'border-baba-gold bg-baba-gold font-medium text-baba-black'
-                  : 'border-baba-gold/20 text-baba-cream/70 hover:border-baba-gold/60',
-              ].join(' ')}
-            >
-              {t}
-            </button>
-          ))}
-        </div>
+        <TimeSlotPicker
+          selectedDate={data.selectedDate}
+          selectedTime={data.selectedTime}
+          onSelectTime={(selectedTime) => onChange({ selectedTime })}
+        />
       </div>
     </div>
   );

@@ -79,3 +79,81 @@ body {
     transform: none !important;
   }
 }
+
+/* Booking modal — calendar day availability pulses */
+@keyframes booking-day-neon-amber {
+  0%,
+  100% {
+    box-shadow:
+      0 0 4px rgba(251, 191, 36, 0.45),
+      0 0 12px rgba(251, 191, 36, 0.2);
+  }
+  50% {
+    box-shadow:
+      0 0 10px rgba(251, 191, 36, 0.9),
+      0 0 20px rgba(251, 191, 36, 0.45);
+  }
+}
+
+@keyframes booking-day-neon-red {
+  0%,
+  100% {
+    box-shadow:
+      0 0 4px rgba(248, 113, 113, 0.45),
+      0 0 12px rgba(248, 113, 113, 0.2);
+  }
+  50% {
+    box-shadow:
+      0 0 10px rgba(248, 113, 113, 0.9),
+      0 0 20px rgba(248, 113, 113, 0.45);
+  }
+}
+
+@keyframes booking-notice-neon-amber {
+  0%,
+  100% {
+    box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.35);
+  }
+  50% {
+    box-shadow:
+      0 0 0 1px rgba(251, 191, 36, 0.65),
+      0 0 14px rgba(251, 191, 36, 0.25);
+  }
+}
+
+@keyframes booking-notice-neon-red {
+  0%,
+  100% {
+    box-shadow: 0 0 0 1px rgba(248, 113, 113, 0.35);
+  }
+  50% {
+    box-shadow:
+      0 0 0 1px rgba(248, 113, 113, 0.65),
+      0 0 14px rgba(248, 113, 113, 0.25);
+  }
+}
+
+.booking-day-pulse-amber {
+  animation: booking-day-neon-amber 2.2s ease-in-out infinite;
+}
+
+.booking-day-pulse-red {
+  animation: booking-day-neon-red 2.2s ease-in-out infinite;
+}
+
+.booking-notice-pulse-amber {
+  animation: booking-notice-neon-amber 2.4s ease-in-out infinite;
+}
+
+.booking-notice-pulse-red {
+  animation: booking-notice-neon-red 2.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .booking-day-pulse-amber,
+  .booking-day-pulse-red,
+  .booking-notice-pulse-amber,
+  .booking-notice-pulse-red {
+    animation: none;
+  }
+}
