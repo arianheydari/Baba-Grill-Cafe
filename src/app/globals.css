@@ -157,3 +157,80 @@ body {
     animation: none;
   }
 }
+
+/* Hamburger menu — cascading line lengths: long / mid / short → short / mid / long
+   0.2s loop = 12 frames @ 60 fps; transform-only for compositor-thread playback */
+@keyframes hamburger-line-wave-top {
+  from {
+    transform: scaleX(1) translateZ(0);
+  }
+  to {
+    transform: scaleX(0.42) translateZ(0);
+  }
+}
+
+@keyframes hamburger-line-wave-mid {
+  from,
+  to {
+    transform: translateY(-50%) scaleX(0.7) translateZ(0);
+  }
+}
+
+@keyframes hamburger-line-wave-btm {
+  from {
+    transform: scaleX(0.42) translateZ(0);
+  }
+  to {
+    transform: scaleX(1) translateZ(0);
+  }
+}
+
+.hamburger-line-wave {
+  transform-origin: center center;
+  animation-duration: 0.2s;
+  animation-timing-function: cubic-bezier(0.45, 0.05, 0.55, 0.95);
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
+.hamburger-line-wave--top {
+  animation-name: hamburger-line-wave-top;
+}
+
+.hamburger-line-wave--mid {
+  top: 50%;
+  animation-name: hamburger-line-wave-mid;
+}
+
+.hamburger-line-wave--btm {
+  animation-name: hamburger-line-wave-btm;
+}
+
+/* Open state — pause wave, morph to × */
+.hamburger-line-open-top {
+  top: 50%;
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.hamburger-line-open-mid {
+  opacity: 0;
+  transform: translateY(-50%) scaleX(0);
+}
+
+.hamburger-line-open-btm {
+  bottom: auto;
+  top: 50%;
+  transform: translateY(-50%) rotate(-45deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hamburger-line-wave {
+    animation: none;
+  }
+
+  .hamburger-line-wave--mid {
+    transform: translateY(-50%) scaleX(1);
+  }
+}

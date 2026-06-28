@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Menu, X } from 'lucide-react';
+import HamburgerButton from '@/components/ui/HamburgerButton';
 import { useScrolled } from '@/lib/hooks/useScrolled';
 import { useBooking } from '@/lib/hooks/useBooking';
 import Logo from './Logo';
@@ -90,14 +90,12 @@ export default function Navbar() {
           Book a Table
         </button>
 
-        {/* Mobile hamburger */}
-        <button
-          onClick={() => setMobileOpen(true)}
-          aria-label="Open menu"
-          className="text-baba-cream md:hidden"
-        >
-          <Menu size={26} />
-        </button>
+        {/* Mobile hamburger — morphs to × when drawer is open */}
+        <HamburgerButton
+          isOpen={mobileOpen}
+          onClick={() => setMobileOpen((v) => !v)}
+          className="md:hidden"
+        />
       </nav>
 
       {/* Mobile drawer */}
@@ -112,6 +110,7 @@ export default function Navbar() {
               onClick={() => setMobileOpen(false)}
             />
             <motion.aside
+              id="mobile-drawer"
               className="fixed right-0 top-0 z-50 flex h-full w-72 max-w-[80%] flex-col bg-baba-charcoal p-6 md:hidden"
               initial={{ x: '100%' }}
               animate={{ x: 0 }}
@@ -120,12 +119,14 @@ export default function Navbar() {
             >
               <div className="mb-10 flex items-center justify-between">
                 <Logo heightClass="h-10" />
+                {/* Secondary close — the hamburger button in the navbar is
+                    the primary toggle; this keeps the drawer self-contained */}
                 <button
                   onClick={() => setMobileOpen(false)}
                   aria-label="Close menu"
-                  className="text-baba-cream transition-colors hover:text-baba-gold"
+                  className="font-cormorant text-sm italic text-baba-cream/60 transition-colors hover:text-baba-gold"
                 >
-                  <X size={24} />
+                  close
                 </button>
               </div>
 
