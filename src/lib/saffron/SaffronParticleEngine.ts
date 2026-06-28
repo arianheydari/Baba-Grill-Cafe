@@ -101,7 +101,7 @@ const SWEEP_INTERVAL_MS = 5000;
 /** Duration of one full sweep pass (ms). */
 const SWEEP_DURATION_MS = 1900;
 /** Half-width of the illuminated beam as a fraction of canvas width. */
-const SWEEP_BEAM_FRACTION = 0.22;
+const SWEEP_BEAM_FRACTION = 0.30;
 /** tan(~18°) — diagonal angle of the sweep, matching the design spec. */
 const SWEEP_SKEW = 0.325;
 
@@ -222,6 +222,7 @@ export class SaffronParticleEngine {
   private sweepActive = false;
   private sweepElapsedMs = 0;
   private sweepTimer: ReturnType<typeof setTimeout> | null = null;
+  private glowBeamGfx: import('pixi.js').Graphics | null = null;
   /** Cached bounding rect — invalidated on resize to avoid reflow every tick. */
   private cachedRect: DOMRect | null = null;
   constructor(mountEl: HTMLElement, options: SaffronEngineOptions = {}) {
@@ -450,7 +451,7 @@ export class SaffronParticleEngine {
   }
 
   private async bootRenderer() {
-    const { Application, Assets, Container } = await import('pixi.js');
+    const { Application, Assets, Container, Graphics } = await import('pixi.js');
     if (this.destroyed) return;
 
     this.applyViewportProfile();
@@ -514,6 +515,9 @@ export class SaffronParticleEngine {
     this.root.eventMode = 'none';
     this.app.stage.eventMode = 'none';
     this.app.stage.addChild(this.root);
+
+    this.glowBeamGfx = new Graphics();
+    this.glowBeamGfx.eventMode = 'none';
   }
 
   private async startSimulation() {
@@ -672,6 +676,7 @@ export class SaffronParticleEngine {
     this.textLayer = null;
     this.backgroundBuckets = [];
     this.textBuckets = [];
+    this.glowBeamGfx = null;
   }
 
   private resetParticleState() {
@@ -692,6 +697,7 @@ export class SaffronParticleEngine {
     this.gridCols = 0;
     this.gridRows = 0;
     this.sweepActive = false;
+    this.glowBeamGfx?.clear();
     this.backgroundBuckets = [];
     this.textBuckets = [];
     this.backgroundLayer = null;
@@ -727,6 +733,11 @@ export class SaffronParticleEngine {
     }
 
     this.root.addChild(this.backgroundLayer, this.textLayer);
+    // Glow beam sits above the thread layers — additive blend brightens thread pixels only.
+    if (this.glowBeamGfx) {
+      this.glowBeamGfx.blendMode = 'add';
+      this.root.addChild(this.glowBeamGfx);
+    }
   }
 
   private attachInteractionListeners() {
@@ -1330,50 +1341,65 @@ export class SaffronParticleEngine {
   }
 
   /**
-   * Per-tick glow update. Moves a diagonal beam from left to right, brightening
-   * each thread's alpha and warming its tint as the beam passes through it.
-   * Restores all sprites to their baseAlpha / white-tint when the sweep ends.
+   * Per-tick glow update. Moves a diagonal additive beam from left to right.
+   * Threads in the beam path are brightened via their own colour — additive
+   * blending adds light to bright pixels (threads) and barely touches dark ones
+   * (background), so the glow feels intrinsic to the threads themselves.
    */
   private tickGlowSweep(deltaMS: number) {
     this.sweepElapsedMs += deltaMS;
 
     const t = Math.min(this.sweepElapsedMs / SWEEP_DURATION_MS, 1);
-    const beamHalfWidth = this.width * SWEEP_BEAM_FRACTION;
-    // Total travel: canvas width + diagonal offset + beam margins so it fully exits.
-    const sweepTotalRange = this.width + this.height * SWEEP_SKEW + 2 * beamHalfWidth;
-    const sweepX = -beamHalfWidth + sweepTotalRange * t;
+    const beamHW = this.width * SWEEP_BEAM_FRACTION;
+    // Total travel accounts for canvas width + diagonal offset so beam fully exits.
+    const sweepTotalRange = this.width + this.height * SWEEP_SKEW + 2 * beamHW;
+    const sweepX = -beamHW + sweepTotalRange * t;
 
+    // ── Per-particle alpha lift (secondary — supports the Graphics glow) ──────
     const particles = this.particles;
-
     for (let i = 0; i < particles.length; i++) {
       const p = particles[i];
-      // Diagonal beam: beam centre shifts right by SWEEP_SKEW per pixel of y.
       const beamCenterAtY = sweepX + p.y * SWEEP_SKEW;
       const dist = Math.abs(p.x - beamCenterAtY);
-      const raw = Math.max(0, 1 - dist / beamHalfWidth);
-      // Smoothstep for soft edges.
-      const illumination = raw * raw * (3 - 2 * raw);
+      const raw = Math.max(0, 1 - dist / beamHW);
+      const illumination = raw * raw * (3 - 2 * raw); // smoothstep
+      p.sprite.alpha = illumination > 0.001
+        ? p.baseAlpha + (1.0 - p.baseAlpha) * illumination * 0.7
+        : p.baseAlpha;
+    }
 
-      if (illumination > 0.001) {
-        // Alpha: partial boost toward 1.0 so threads visibly intensify.
-        p.sprite.alpha = p.baseAlpha + (1.0 - p.baseAlpha) * illumination * 0.9;
-        // Tint: lerp from white (0xFFFFFF) toward warm saffron gold (0xFFD060).
-        const factor = illumination * 0.65;
-        const g = Math.round(0xFF - (0xFF - 0xD0) * factor); // 255 → 208
-        const b = Math.round(0xFF - (0xFF - 0x60) * factor); // 255 → 96
-        p.sprite.tint = (0xFF << 16) | (g << 8) | b;
-      } else {
-        p.sprite.alpha = p.baseAlpha;
-        p.sprite.tint = 0xFFFFFF;
+    // ── Additive Graphics beam (primary — makes threads visibly glow) ─────────
+    if (this.glowBeamGfx) {
+      this.glowBeamGfx.clear();
+      if (t < 1) {
+        const h = this.height;
+        const sk = SWEEP_SKEW;
+        // Three concentric parallelograms: outer feather → inner core.
+        // Additive alpha values sum at the centre, creating a natural hotspot.
+        const layers: Array<{ hw: number; alpha: number }> = [
+          { hw: beamHW * 1.8, alpha: 0.09 },
+          { hw: beamHW * 1.0, alpha: 0.14 },
+          { hw: beamHW * 0.4, alpha: 0.18 },
+        ];
+        for (const layer of layers) {
+          const lx = sweepX;
+          this.glowBeamGfx.poly([
+            lx - layer.hw,            0,
+            lx + layer.hw,            0,
+            lx + layer.hw + h * sk,   h,
+            lx - layer.hw + h * sk,   h,
+          ]);
+          this.glowBeamGfx.fill({ color: 0xFFD060, alpha: layer.alpha });
+        }
       }
     }
 
     if (t >= 1) {
-      // Sweep complete — restore every particle to its resting state.
+      // Restore all particles and clear the beam graphic.
       for (let i = 0; i < particles.length; i++) {
         particles[i].sprite.alpha = particles[i].baseAlpha;
-        particles[i].sprite.tint = 0xFFFFFF;
       }
+      this.glowBeamGfx?.clear();
       this.sweepActive = false;
     }
   }
