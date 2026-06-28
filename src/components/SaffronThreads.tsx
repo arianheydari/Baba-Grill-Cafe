@@ -6,10 +6,12 @@ import { prefetchSaffronAssets } from '@/lib/saffron/prefetchSaffronAssets';
 
 interface SaffronThreadsProps {
   className?: string;
-  /** Disable pointer displacement (e.g. reduced-motion fallback still renders the field). */
+  /** Disable pointer displacement. */
   interactive?: boolean;
   onError?: () => void;
   onFirstTouch?: () => void;
+  /** Fired once when the HOLD phase ends and full interaction is live. */
+  onRevealComplete?: () => void;
 }
 
 export default function SaffronThreads({
@@ -17,22 +19,26 @@ export default function SaffronThreads({
   interactive = true,
   onError,
   onFirstTouch,
+  onRevealComplete,
 }: SaffronThreadsProps) {
   const mountRef = useRef<HTMLDivElement>(null);
+  const engineRef = useRef<SaffronParticleEngine | null>(null);
   const onErrorRef = useRef(onError);
   const onFirstTouchRef = useRef(onFirstTouch);
+  const onRevealCompleteRef = useRef(onRevealComplete);
   const [engineReady, setEngineReady] = useState(false);
 
   onErrorRef.current = onError;
   onFirstTouchRef.current = onFirstTouch;
+  onRevealCompleteRef.current = onRevealComplete;
 
+  // Mount / unmount engine.
   useEffect(() => {
     const mount = mountRef.current;
     if (!mount) return;
 
     let cancelled = false;
     let loggedError = false;
-    let engine: SaffronParticleEngine | null = null;
     let raf1 = 0;
     let raf2 = 0;
 
@@ -51,14 +57,17 @@ export default function SaffronThreads({
       raf2 = requestAnimationFrame(() => {
         if (cancelled || !mountRef.current) return;
 
-        engine = new SaffronParticleEngine(mountRef.current, {
+        const engine = new SaffronParticleEngine(mountRef.current, {
           interactive,
           onReady: () => {
             if (!cancelled) setEngineReady(true);
           },
           onFirstTouch: () => onFirstTouchRef.current?.(),
+          onRevealComplete: () => onRevealCompleteRef.current?.(),
           onError: reportError,
         });
+
+        engineRef.current = engine;
 
         engine.init().catch((err) => {
           if (!cancelled) reportError(err);
@@ -70,7 +79,8 @@ export default function SaffronThreads({
       cancelled = true;
       cancelAnimationFrame(raf1);
       cancelAnimationFrame(raf2);
-      engine?.destroy();
+      engineRef.current?.destroy();
+      engineRef.current = null;
     };
   }, [interactive]);
 

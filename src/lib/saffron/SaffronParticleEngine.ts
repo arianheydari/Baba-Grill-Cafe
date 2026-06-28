@@ -15,6 +15,14 @@ import {
   storePerformanceTier,
   type PerformanceTier,
 } from './viewportProfile';
+import {
+  computeScatterPosition,
+  INTRO_ASSEMBLE_DURATION_MS,
+  INTRO_ASSEMBLE_DURATION_COMPACT_MS,
+  INTRO_HOLD_DURATION_MS,
+  INTRO_INITIAL_SPIN,
+  INTRO_LERP_STRENGTH,
+} from './introSequence';
 
 export interface SaffronEngineOptions {
   brushRadius?: number;
@@ -31,6 +39,10 @@ export interface SaffronEngineOptions {
   onReady?: () => void;
   onError?: (err: unknown) => void;
   onFirstTouch?: () => void;
+  /** Fired once when HOLD phase ends and interaction becomes live. */
+  onRevealComplete?: () => void;
+  /** Set false to skip the intro arc entirely (e.g. on context recovery). Default: true. */
+  introEnabled?: boolean;
 }
 
 interface Particle {
@@ -44,9 +56,12 @@ interface Particle {
   vy: number;
   va: number;
   depth: number;
+  /** Alpha value set at spawn — restored after each glow sweep. */
+  baseAlpha: number;
 }
 
 type ParticleLayer = 'background' | 'text';
+type IntroPhase = 'assemble' | 'hold' | 'interactive';
 
 const DEFAULTS = {
   brushRadius: 60,
@@ -77,9 +92,18 @@ const FPS_SAMPLE_FRAMES = 30;
 const FPS_LOW_THRESHOLD = 45;
 const FPS_LOW_DURATION_MS = 1000;
 const LOW_TIER_VELOCITY_EPSILON_MULTIPLIER = 1.6;
-const REDUCED_MOTION_PARTICLE_COUNT = 2000;
 /** Upper bound for spatial-hash cell queries (shockwave radius / grid cell). */
 const MAX_NEAR_CELLS = 64;
+/** Delay before the first glow sweep fires after the reveal completes (ms). */
+const SWEEP_FIRST_DELAY_MS = 1200;
+/** Interval between subsequent sweeps when the field is untouched (ms). */
+const SWEEP_INTERVAL_MS = 5000;
+/** Duration of one full sweep pass (ms). */
+const SWEEP_DURATION_MS = 1900;
+/** Half-width of the illuminated beam as a fraction of canvas width. */
+const SWEEP_BEAM_FRACTION = 0.22;
+/** tan(~18°) — diagonal angle of the sweep, matching the design spec. */
+const SWEEP_SKEW = 0.325;
 
 function yieldToNextFrame(): Promise<void> {
   return new Promise((resolve) => {
@@ -153,7 +177,6 @@ export class SaffronParticleEngine {
   /** Scratch locals — converted once per tick, never allocated. */
   private localX = 0;
   private localY = 0;
-  private reducedMotion = false;
   private performanceTier: PerformanceTier = 'high';
   private velocityEpsilon: number = DEFAULTS.velocityEpsilon;
   private fpsSampleFrames = 0;
@@ -166,8 +189,17 @@ export class SaffronParticleEngine {
   private onReady?: () => void;
   private onError?: (err: unknown) => void;
   private onFirstTouch?: () => void;
-  private reducedMotionQuery: MediaQueryList | null = null;
-  private onReducedMotionMediaChange: ((e: MediaQueryListEvent) => void) | null = null;
+  private onRevealComplete?: () => void;
+  /** Whether to run the SCATTER → ASSEMBLE → HOLD arc on first init. */
+  private introEnabled: boolean;
+  /** Current intro phase — 'interactive' means normal play. */
+  private introPhase: IntroPhase = 'interactive';
+  private introElapsedMs = 0;
+  /**
+   * Prevents the intro from replaying on context recovery (WebGL context loss).
+   * Once the arc has run once, skip on any subsequent startSimulation call.
+   */
+  private hasRunIntroOnce = false;
   private interactionListenersAttached = false;
   private mountEl: HTMLElement;
   private onPointerMove: (e: PointerEvent) => void;
@@ -187,9 +219,11 @@ export class SaffronParticleEngine {
   private recovering = false;
   private idleFrames = 0;
   private simulationActive = false;
+  private sweepActive = false;
+  private sweepElapsedMs = 0;
+  private sweepTimer: ReturnType<typeof setTimeout> | null = null;
   /** Cached bounding rect — invalidated on resize to avoid reflow every tick. */
   private cachedRect: DOMRect | null = null;
-
   constructor(mountEl: HTMLElement, options: SaffronEngineOptions = {}) {
     this.mountEl = mountEl;
     this.brushRadius = options.brushRadius ?? DEFAULTS.brushRadius;
@@ -209,13 +243,15 @@ export class SaffronParticleEngine {
     this.onReady = options.onReady;
     this.onError = options.onError;
     this.onFirstTouch = options.onFirstTouch;
+    this.onRevealComplete = options.onRevealComplete;
+    this.introEnabled = options.introEnabled ?? true;
     this.performanceTier = getStoredPerformanceTier();
     if (this.performanceTier === 'low') {
       this.velocityEpsilon = DEFAULTS.velocityEpsilon * LOW_TIER_VELOCITY_EPSILON_MULTIPLIER;
     }
 
     this.onPointerMove = (e) => {
-      if (!this.interactive || this.reducedMotion || e.pointerType === 'touch') return;
+      if (!this.interactive || e.pointerType === 'touch') return;
       if (!this.isPointInMount(e.clientX, e.clientY)) {
         if (this.hasPointerInput) this.onPointerUp();
         return;
@@ -227,8 +263,13 @@ export class SaffronParticleEngine {
     };
 
     this.onPointerDown = (e) => {
-      if (!this.interactive || this.reducedMotion || e.pointerType === 'touch') return;
+      if (!this.interactive || e.pointerType === 'touch') return;
       if (!this.isPointInMount(e.clientX, e.clientY)) return;
+      // First desktop click during intro: skip to interactive immediately.
+      if (this.introPhase !== 'interactive') {
+        this.skipIntroToInteractive();
+        return;
+      }
       this.ensureTickerRunning();
       this.isInteracting = true;
       try {
@@ -254,9 +295,14 @@ export class SaffronParticleEngine {
     };
 
     this.onTouchStart = (e) => {
-      if (!this.interactive || this.reducedMotion) return;
+      if (!this.interactive) return;
       e.preventDefault();
       this.ensureTickerRunning();
+      // First touch during intro: skip arc, snap to formation, enable interaction.
+      if (this.introPhase !== 'interactive') {
+        this.skipIntroToInteractive();
+        return;
+      }
       this.onFirstTouch?.();
       this.isInteracting = true;
       const touch = e.touches[0];
@@ -274,7 +320,7 @@ export class SaffronParticleEngine {
     };
 
     this.onTouchMove = (e) => {
-      if (!this.interactive || this.reducedMotion) return;
+      if (!this.interactive) return;
       e.preventDefault();
       this.ensureTickerRunning();
       const touch = e.touches[0];
@@ -312,8 +358,9 @@ export class SaffronParticleEngine {
 
     this.debouncedOnResize = debounce(() => {
       this.cachedRect = null;
-      const width = window.innerWidth || this.mountEl.clientWidth;
-      const height = window.innerHeight || this.mountEl.clientHeight;
+      // Prefer section dimensions so the engine matches the 70vh shell exactly.
+      const width = this.mountEl.clientWidth || window.innerWidth;
+      const height = this.mountEl.clientHeight || window.innerHeight;
 
       if (
         Math.abs(width - this.lastResizeWidth) < RESIZE_MIN_DELTA_PX
@@ -337,34 +384,52 @@ export class SaffronParticleEngine {
     };
 
     this.tick = () => {
+      const deltaMS = this.app?.ticker.deltaMS ?? 16.667;
       if (this.app) {
-        this.sampleFps(this.app.ticker.deltaMS);
+        this.sampleFps(deltaMS);
       }
-      // Rebuild grid before impulses when input is pending (e.g. ticker restarted from idle).
-      if (
-        !this.reducedMotion
-        && this.gridHead.length > 0
-        && (this.hasPointerInput || this.pendingShockwave || this.isInteracting)
-      ) {
-        this.rebuildSpatialGrid();
-      }
-      this.processInput();
-      const moving = this.integratePhysics(this.app?.ticker.deltaMS ?? 16.667);
-      const active =
-        moving
-        || this.isInteracting
-        || this.hasPointerInput
-        || this.pendingShockwave;
 
-      if (active) {
-        this.rebuildSpatialGrid();
+      const inIntro = this.introPhase !== 'interactive';
+
+      if (!inIntro) {
+        // Normal operation: rebuild grid on demand before impulse processing.
+        if (
+          this.gridHead.length > 0
+          && (this.hasPointerInput || this.pendingShockwave || this.isInteracting)
+        ) {
+          this.rebuildSpatialGrid();
+        }
+        this.processInput();
+      }
+
+      const moving = this.integratePhysics(deltaMS);
+
+      if (inIntro) {
+        // Keep ticker alive through all intro phases regardless of motion.
+        this.tickIntro(deltaMS);
         this.idleFrames = 0;
         this.simulationActive = true;
-      } else if (this.simulationActive) {
-        this.idleFrames += 1;
-        if (this.idleFrames > 2) {
-          this.simulationActive = false;
-          this.app?.ticker.stop();
+      } else {
+        if (this.sweepActive) {
+          this.tickGlowSweep(deltaMS);
+        }
+        const active =
+          moving
+          || this.isInteracting
+          || this.hasPointerInput
+          || this.pendingShockwave
+          || this.sweepActive;
+
+        if (active) {
+          this.rebuildSpatialGrid();
+          this.idleFrames = 0;
+          this.simulationActive = true;
+        } else if (this.simulationActive) {
+          this.idleFrames += 1;
+          if (this.idleFrames > 2) {
+            this.simulationActive = false;
+            this.app?.ticker.stop();
+          }
         }
       }
     };
@@ -388,7 +453,6 @@ export class SaffronParticleEngine {
     const { Application, Assets, Container } = await import('pixi.js');
     if (this.destroyed) return;
 
-    this.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.applyViewportProfile();
 
     for (const canvas of this.mountEl.querySelectorAll('canvas')) {
@@ -459,9 +523,20 @@ export class SaffronParticleEngine {
     if (this.destroyed) return;
 
     await this.rebuildField(Sprite, {
-      staged: this.isCompactProfile && !this.reducedMotion,
+      staged: this.isCompactProfile,
     });
     if (this.destroyed) return;
+
+    // Intro arc runs only on first simulation start, not on context recovery.
+    if (this.introEnabled && !this.hasRunIntroOnce) {
+      this.scatterParticlesForIntro();
+      this.introPhase = 'assemble';
+      this.introElapsedMs = 0;
+      this.hasRunIntroOnce = true;
+    } else {
+      this.introPhase = 'interactive';
+      this.scheduleGlowSweep(SWEEP_INTERVAL_MS);
+    }
 
     this.lastResizeWidth = this.width;
     this.lastResizeHeight = this.height;
@@ -472,19 +547,11 @@ export class SaffronParticleEngine {
     this.app.ticker.add(this.tick);
     this.app.ticker.start();
 
-    if (this.interactive && !this.reducedMotion) {
+    if (this.interactive) {
       this.attachInteractionListeners();
     }
 
-    this.setupReducedMotionListener();
     window.addEventListener('resize', this.onResize);
-
-    if (this.reducedMotion) {
-      requestAnimationFrame(() => {
-        this.simulationActive = false;
-        this.app?.ticker.stop();
-      });
-    }
   }
 
   private attachContextHandlers() {
@@ -530,9 +597,6 @@ export class SaffronParticleEngine {
     this.debouncedOnResize.cancel();
     this.detachInteractionListeners();
     window.removeEventListener('resize', this.onResize);
-    if (this.reducedMotionQuery && this.onReducedMotionMediaChange) {
-      this.reducedMotionQuery.removeEventListener('change', this.onReducedMotionMediaChange);
-    }
 
     try {
       this.teardownPixiApp();
@@ -567,10 +631,8 @@ export class SaffronParticleEngine {
     if (this.destroyed) return;
     this.destroyed = true;
 
+    this.clearGlowSweepTimer();
     this.debouncedOnResize.cancel();
-    if (this.reducedMotionQuery && this.onReducedMotionMediaChange) {
-      this.reducedMotionQuery.removeEventListener('change', this.onReducedMotionMediaChange);
-    }
     window.removeEventListener('resize', this.onResize);
     this.detachInteractionListeners();
 
@@ -629,6 +691,7 @@ export class SaffronParticleEngine {
     this.visitedStamp = new Uint32Array(0);
     this.gridCols = 0;
     this.gridRows = 0;
+    this.sweepActive = false;
     this.backgroundBuckets = [];
     this.textBuckets = [];
     this.backgroundLayer = null;
@@ -667,7 +730,7 @@ export class SaffronParticleEngine {
   }
 
   private attachInteractionListeners() {
-    if (!this.interactive || this.reducedMotion || this.interactionListenersAttached) return;
+    if (!this.interactive || this.interactionListenersAttached) return;
 
     // Window-level pointer listeners — reliable with custom cursor + Pixi canvas overlay.
     window.addEventListener('pointermove', this.onPointerMove, { passive: true });
@@ -707,38 +770,6 @@ export class SaffronParticleEngine {
     return clientX >= r.left && clientX <= r.right && clientY >= r.top && clientY <= r.bottom;
   }
 
-  private setupReducedMotionListener() {
-    this.reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    this.onReducedMotionMediaChange = (event) => {
-      void this.setReducedMotion(event.matches);
-    };
-    this.reducedMotionQuery.addEventListener('change', this.onReducedMotionMediaChange);
-  }
-
-  private async setReducedMotion(enabled: boolean) {
-    if (this.reducedMotion === enabled) return;
-    this.reducedMotion = enabled;
-
-    if (enabled) {
-      this.detachInteractionListeners();
-      this.isInteracting = false;
-      this.hasPointerInput = false;
-      this.strokeLastX = -9999;
-      this.strokeLastY = -9999;
-    } else {
-      this.applyViewportProfile();
-    }
-
-    const { Sprite } = await import('pixi.js');
-    await this.rebuildField(Sprite, {
-      staged: !enabled && this.isCompactProfile,
-    });
-
-    if (!enabled && this.interactive) {
-      this.attachInteractionListeners();
-    }
-  }
-
   private clientToLocal(clientX: number, clientY: number) {
     const rect = this.mountEl.getBoundingClientRect();
     this.localX = clientX - rect.left;
@@ -747,8 +778,9 @@ export class SaffronParticleEngine {
 
   /** Apply mobile/desktop particle budgets, touch radii, and text-map settings. */
   private applyViewportProfile() {
-    const width = window.innerWidth || this.mountEl.clientWidth;
-    const height = window.innerHeight || this.mountEl.clientHeight;
+    // Prefer section dimensions so profile matches actual canvas size (e.g. 70vh mobile).
+    const width = this.mountEl.clientWidth || window.innerWidth;
+    const height = this.mountEl.clientHeight || window.innerHeight;
     const profile = getViewportProfile(width, height);
 
     this.minParticles = profile.minParticles;
@@ -861,6 +893,7 @@ export class SaffronParticleEngine {
 
     buckets[textureIndex]!.addChild(sprite);
 
+    const baseAlpha = sprite.alpha;
     const particle: Particle = {
       sprite,
       textureIndex,
@@ -872,6 +905,7 @@ export class SaffronParticleEngine {
       vy: 0,
       va: 0,
       depth,
+      baseAlpha,
     };
 
     this.particles.push(particle);
@@ -938,20 +972,14 @@ export class SaffronParticleEngine {
   ) {
     if (!this.app || !this.root) return;
 
-    this.width = window.innerWidth || this.mountEl.clientWidth;
-    this.height = window.innerHeight || this.mountEl.clientHeight;
+    // Use section dimensions (matches Pixi resizeTo: mountEl) for correct particle positioning.
+    this.width = this.mountEl.clientWidth || window.innerWidth;
+    this.height = this.mountEl.clientHeight || window.innerHeight;
     if (this.width > 0 && this.height > 0) {
       this.app.renderer?.resize?.(this.width, this.height);
     }
     this.clearParticles();
     this.initRenderLayers();
-
-    if (this.reducedMotion) {
-      this.spawnBackgroundField(Sprite, REDUCED_MOTION_PARTICLE_COUNT);
-      this.initSpatialGrid();
-      this.rebuildSpatialGrid();
-      return;
-    }
 
     const textCandidates = await buildTextSpawnPoints(
       this.width,
@@ -995,7 +1023,7 @@ export class SaffronParticleEngine {
 
   /** Per-frame O(N) grid reindex — no allocations, linked-list insert per particle. */
   private rebuildSpatialGrid() {
-    if (this.reducedMotion || this.gridHead.length === 0) return;
+    if (this.gridHead.length === 0) return;
 
     this.gridHead.fill(-1);
     const cols = this.gridCols;
@@ -1044,7 +1072,7 @@ export class SaffronParticleEngine {
 
   /** All input physics runs in the animation tick — events only write the cache. */
   private processInput() {
-    if (!this.interactive || this.reducedMotion) return;
+    if (!this.interactive) return;
 
     if (this.pendingShockwave) {
       this.ensureTickerRunning();
@@ -1067,8 +1095,6 @@ export class SaffronParticleEngine {
 
   /** Per-frame velocity integration with friction — threads glide to a natural stop. */
   private integratePhysics(deltaMS: number): boolean {
-    if (this.reducedMotion) return false;
-
     // Normalise physics to 60 Hz so feel is identical on 60 / 90 / 120 / 144 Hz displays.
     // Clamped to 2.5× so a tab-return spike doesn't teleport particles.
     const dt = Math.min(deltaMS / 16.667, 2.5);
@@ -1077,14 +1103,38 @@ export class SaffronParticleEngine {
     const spinFriction = Math.pow(this.spinFriction, dt);
     const velEps = this.velocityEpsilon;
     const spinEps = DEFAULTS.spinEpsilon;
-    const minX = -BOUNDS_MARGIN_PX;
-    const minY = -BOUNDS_MARGIN_PX;
-    const maxX = this.width + BOUNDS_MARGIN_PX;
-    const maxY = this.height + BOUNDS_MARGIN_PX;
+
+    const isAssembling = this.introPhase === 'assemble';
+    // Lerp factor for ASSEMBLE — dt-normalised so behaviour is identical at all refresh rates.
+    const lerpFactor = isAssembling ? INTRO_LERP_STRENGTH * dt : 0;
+
+    // During assemble, lerp handles position directly — no velocity integration needed.
+    // Bounds clamping applies only during interactive physics.
+    const boundsMargin = BOUNDS_MARGIN_PX;
+    const minX = -boundsMargin;
+    const minY = -boundsMargin;
+    const maxX = this.width + boundsMargin;
+    const maxY = this.height + boundsMargin;
+
     let anyMoving = false;
 
     for (let i = 0; i < this.particles.length; i++) {
       const p = this.particles[i];
+
+      if (isAssembling) {
+        // Direct lerp — smooth ease-out, no overshoot.
+        p.x += (p.homeX - p.x) * lerpFactor;
+        p.y += (p.homeY - p.y) * lerpFactor;
+        // Let threads spin gently as they arrive; dampen toward zero.
+        p.sprite.rotation += p.va * dt;
+        p.va *= Math.pow(0.92, dt);
+        p.vx = 0;
+        p.vy = 0;
+        p.sprite.x = p.x;
+        p.sprite.y = p.y;
+        anyMoving = true;
+        continue;
+      }
 
       if (
         Math.abs(p.vx) < velEps
@@ -1219,6 +1269,168 @@ export class SaffronParticleEngine {
         }
 
         idx = next[idx];
+      }
+    }
+  }
+
+  // ─── Intro sequence ──────────────────────────────────────────────────────────
+
+  /**
+   * Place all particles at radially scattered positions outside the canvas bounds.
+   * Each particle's home position determines its incoming direction, so the
+   * ASSEMBLE phase looks like threads converging from all edges.
+   */
+  private scatterParticlesForIntro() {
+    for (let i = 0; i < this.particles.length; i++) {
+      const p = this.particles[i];
+      const pos = computeScatterPosition(
+        p.homeX,
+        p.homeY,
+        this.width,
+        this.height,
+        Math.random,
+      );
+      p.x = pos.x;
+      p.y = pos.y;
+      p.vx = 0;
+      p.vy = 0;
+      // Alternate spin direction by index for visual variety without RNG per particle.
+      p.va = (i & 1 ? 1 : -1) * INTRO_INITIAL_SPIN * (0.5 + Math.random() * 0.5);
+      p.sprite.x = p.x;
+      p.sprite.y = p.y;
+    }
+  }
+
+  // ─── Glow sweep ──────────────────────────────────────────────────────────────
+
+  private clearGlowSweepTimer() {
+    if (this.sweepTimer !== null) {
+      clearTimeout(this.sweepTimer);
+      this.sweepTimer = null;
+    }
+  }
+
+  /**
+   * Schedule a glow sweep after `delayMs`. Always reschedules itself at
+   * SWEEP_INTERVAL_MS so the beam repeats indefinitely.
+   */
+  private scheduleGlowSweep(delayMs: number) {
+    this.clearGlowSweepTimer();
+    this.sweepTimer = setTimeout(() => {
+      this.sweepTimer = null;
+      if (this.introPhase === 'interactive' && !this.destroyed && !this.sweepActive) {
+        this.sweepActive = true;
+        this.sweepElapsedMs = 0;
+        this.ensureTickerRunning();
+      }
+      if (!this.destroyed) {
+        this.scheduleGlowSweep(SWEEP_INTERVAL_MS);
+      }
+    }, delayMs);
+  }
+
+  /**
+   * Per-tick glow update. Moves a diagonal beam from left to right, brightening
+   * each thread's alpha and warming its tint as the beam passes through it.
+   * Restores all sprites to their baseAlpha / white-tint when the sweep ends.
+   */
+  private tickGlowSweep(deltaMS: number) {
+    this.sweepElapsedMs += deltaMS;
+
+    const t = Math.min(this.sweepElapsedMs / SWEEP_DURATION_MS, 1);
+    const beamHalfWidth = this.width * SWEEP_BEAM_FRACTION;
+    // Total travel: canvas width + diagonal offset + beam margins so it fully exits.
+    const sweepTotalRange = this.width + this.height * SWEEP_SKEW + 2 * beamHalfWidth;
+    const sweepX = -beamHalfWidth + sweepTotalRange * t;
+
+    const particles = this.particles;
+
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      // Diagonal beam: beam centre shifts right by SWEEP_SKEW per pixel of y.
+      const beamCenterAtY = sweepX + p.y * SWEEP_SKEW;
+      const dist = Math.abs(p.x - beamCenterAtY);
+      const raw = Math.max(0, 1 - dist / beamHalfWidth);
+      // Smoothstep for soft edges.
+      const illumination = raw * raw * (3 - 2 * raw);
+
+      if (illumination > 0.001) {
+        // Alpha: partial boost toward 1.0 so threads visibly intensify.
+        p.sprite.alpha = p.baseAlpha + (1.0 - p.baseAlpha) * illumination * 0.9;
+        // Tint: lerp from white (0xFFFFFF) toward warm saffron gold (0xFFD060).
+        const factor = illumination * 0.65;
+        const g = Math.round(0xFF - (0xFF - 0xD0) * factor); // 255 → 208
+        const b = Math.round(0xFF - (0xFF - 0x60) * factor); // 255 → 96
+        p.sprite.tint = (0xFF << 16) | (g << 8) | b;
+      } else {
+        p.sprite.alpha = p.baseAlpha;
+        p.sprite.tint = 0xFFFFFF;
+      }
+    }
+
+    if (t >= 1) {
+      // Sweep complete — restore every particle to its resting state.
+      for (let i = 0; i < particles.length; i++) {
+        particles[i].sprite.alpha = particles[i].baseAlpha;
+        particles[i].sprite.tint = 0xFFFFFF;
+      }
+      this.sweepActive = false;
+    }
+  }
+
+  /** Snap every particle exactly to its home position and zero all velocity. */
+  private snapParticlesToHome() {
+    for (const p of this.particles) {
+      p.x = p.homeX;
+      p.y = p.homeY;
+      p.vx = 0;
+      p.vy = 0;
+      p.va = 0;
+      p.sprite.x = p.x;
+      p.sprite.y = p.y;
+    }
+  }
+
+  /**
+   * User-initiated skip: snap formation, enter interactive mode, fire both
+   * onRevealComplete and onFirstTouch so copy appears and hint is pre-dismissed.
+   */
+  private skipIntroToInteractive() {
+    if (this.introPhase === 'interactive') return;
+    this.snapParticlesToHome();
+    this.introPhase = 'interactive';
+    this.introElapsedMs = 0;
+    this.rebuildSpatialGrid();
+    this.onRevealComplete?.();
+    this.onFirstTouch?.();
+    this.scheduleGlowSweep(SWEEP_FIRST_DELAY_MS);
+  }
+
+  /**
+   * Called each tick while introPhase !== 'interactive'.
+   * Advances the ASSEMBLE → HOLD → INTERACTIVE state machine.
+   */
+  private tickIntro(deltaMS: number) {
+    this.introElapsedMs += deltaMS;
+
+    if (this.introPhase === 'assemble') {
+      const assembleDuration = this.isCompactProfile
+        ? INTRO_ASSEMBLE_DURATION_COMPACT_MS
+        : INTRO_ASSEMBLE_DURATION_MS;
+
+      if (this.introElapsedMs >= assembleDuration) {
+        // Hard-snap remaining stragglers so the wordmark reads cleanly.
+        this.snapParticlesToHome();
+        this.introPhase = 'hold';
+        this.introElapsedMs = 0;
+        this.rebuildSpatialGrid();
+      }
+    } else if (this.introPhase === 'hold') {
+      if (this.introElapsedMs >= INTRO_HOLD_DURATION_MS) {
+        this.introPhase = 'interactive';
+        this.introElapsedMs = 0;
+        this.onRevealComplete?.();
+        this.scheduleGlowSweep(SWEEP_FIRST_DELAY_MS);
       }
     }
   }

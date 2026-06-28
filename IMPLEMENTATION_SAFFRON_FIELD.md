@@ -65,7 +65,7 @@ The mobile saffron interlude should read as a premium tactile moment: edge-to-ed
 | **G3** | Refined, legible "Baba" from fine threads on dense background |
 | **G4** | Fast perceived load; no multi-second blank burgundy flash |
 | **G5** | Correct behavior on hybrid touch laptops |
-| **G6** | Graceful degradation for `prefers-reduced-motion` |
+| **G6** | ~~Graceful degradation for `prefers-reduced-motion`~~ **Superseded** by `IMPLEMENTATION_SAFFRON_IMPRO.md` P5 — full WebGL field runs on all devices unconditionally. OS reduced-motion setting is intentionally ignored for the saffron section per stakeholder decision (2026-06-28). |
 | **G7** | Trackable, incremental delivery with verifiable checklist |
 
 ### Non-Goals
