@@ -159,7 +159,7 @@ body {
 }
 
 /* Hamburger menu — left-anchored cascade: right edge pulses long / mid / short ↔ short / mid / long
-   0.2s loop = 12 frames @ 60 fps; transform-only for compositor-thread playback */
+   0.25s loop = 15 frames @ 60 fps; transform-only for compositor-thread playback */
 @keyframes hamburger-line-wave-top {
   from {
     transform: scaleX(1) translateZ(0);
@@ -170,9 +170,11 @@ body {
 }
 
 @keyframes hamburger-line-wave-mid {
-  from,
+  from {
+    transform: translateY(-50%) scaleX(0.58) translateZ(0);
+  }
   to {
-    transform: translateY(-50%) scaleX(0.7) translateZ(0);
+    transform: translateY(-50%) scaleX(0.84) translateZ(0);
   }
 }
 
@@ -187,7 +189,7 @@ body {
 
 .hamburger-line-wave {
   transform-origin: left center;
-  animation-duration: 0.2s;
+  animation-duration: 0.25s;
   animation-timing-function: cubic-bezier(0.45, 0.05, 0.55, 0.95);
   animation-iteration-count: infinite;
   animation-direction: alternate;
