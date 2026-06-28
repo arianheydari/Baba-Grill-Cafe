@@ -1,9 +1,14 @@
 #!/usr/bin/env node
 /**
  * Build favicon + apple-touch icon from the white navbar logo on a dark green moody background.
- * Run: node scripts/generate-favicon.mjs
+ * Run: npm run generate:favicon
+ *
+ * Outputs:
+ *   src/app/icon.png       — 96×96 (Google recommends ≥48×48)
+ *   src/app/apple-icon.png — 180×180
+ *   src/app/favicon.ico    — multi-size ICO (16, 32, 48) for /favicon.ico crawlers
  */
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import sharp from 'sharp';
 
@@ -35,8 +40,7 @@ function moodyGreenBackground(size) {
   return sharp(Buffer.from(svg)).resize(size, size).png();
 }
 
-async function buildIcon(size, logoScale, outName) {
-  const padding = Math.round(size * 0.12);
+async function buildIconBuffer(size, logoScale) {
   const logoMaxWidth = Math.round(size * logoScale);
 
   const logo = await sharp(logoPath)
@@ -54,13 +58,66 @@ async function buildIcon(size, logoScale, outName) {
 
   const background = await moodyGreenBackground(size).png().toBuffer();
 
-  await sharp(background)
+  return sharp(background)
     .composite([{ input: logo, left, top }])
     .png()
-    .toFile(join(outDir, outName));
+    .toBuffer();
+}
 
+async function buildIcon(size, logoScale, outName) {
+  const buffer = await buildIconBuffer(size, logoScale);
+  writeFileSync(join(outDir, outName), buffer);
   console.log(`wrote ${outName} (${size}x${size})`);
 }
 
-await buildIcon(32, 0.88, 'icon.png');
+/** Pack PNG buffers into a single .ico (PNG-compressed entries — supported since Vista / modern crawlers). */
+async function encodeIco(pngBuffers) {
+  const count = pngBuffers.length;
+  const headerSize = 6;
+  const dirEntrySize = 16;
+  const metas = await Promise.all(
+    pngBuffers.map((png) => sharp(png).metadata()),
+  );
+
+  const header = Buffer.alloc(headerSize);
+  header.writeUInt16LE(0, 0);
+  header.writeUInt16LE(1, 2);
+  header.writeUInt16LE(count, 4);
+
+  const parts = [header];
+  let offset = headerSize + dirEntrySize * count;
+
+  for (let i = 0; i < count; i++) {
+    const png = pngBuffers[i];
+    const w = metas[i].width ?? 48;
+    const h = metas[i].height ?? 48;
+    const entry = Buffer.alloc(dirEntrySize);
+    entry[0] = w >= 256 ? 0 : w;
+    entry[1] = h >= 256 ? 0 : h;
+    entry.writeUInt16LE(1, 4);
+    entry.writeUInt16LE(32, 6);
+    entry.writeUInt32LE(png.length, 8);
+    entry.writeUInt32LE(offset, 12);
+    parts.push(entry);
+    offset += png.length;
+  }
+
+  for (const png of pngBuffers) {
+    parts.push(png);
+  }
+
+  return Buffer.concat(parts);
+}
+
+const ICON_SIZE = 96;
+const ICO_SIZES = [16, 32, 48];
+
+await buildIcon(ICON_SIZE, 0.88, 'icon.png');
 await buildIcon(180, 0.82, 'apple-icon.png');
+
+const icoImages = await Promise.all(
+  ICO_SIZES.map((size) => buildIconBuffer(size, 0.88)),
+);
+const icoBuffer = await encodeIco(icoImages);
+writeFileSync(join(outDir, 'favicon.ico'), icoBuffer);
+console.log(`wrote favicon.ico (${ICO_SIZES.join(', ')}px)`);
