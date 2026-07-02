@@ -23,10 +23,9 @@ export type DateAvailabilityRule =
 export const BOOKING_AVAILABILITY_RULES: readonly DateAvailabilityRule[] = [
   {
     date: '2026-07-03',
-    status: 'limited',
+    status: 'closed',
     notice:
-      'Friday 3 July — we are fully booked from 5:00 pm onwards. Reservations are available before 5:00 pm only.',
-    lastBookableTime: '16:30',
+      'Friday 3 July — we are fully booked. Please choose another date.',
   },
   // Fully closed days — add with status: 'closed':
   // { date: '2026-12-25', status: 'closed', notice: 'We are closed on Christmas Day.' },
