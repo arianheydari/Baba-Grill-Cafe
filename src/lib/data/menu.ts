@@ -272,10 +272,10 @@ export const menu: MenuCategory[] = [
         price: '£20.99',
       },
       {
-        id: 'mowtaz',
-        name: 'Mowtaz',
+        id: 'momtaz',
+        name: 'Momtaz',
         description: 'Koobideh and chicken fillet skewers. Served with choice of rice, naan, salad, or chips.',
-        price: '£15.99',
+        price: '£19.49',
       },
       {
         id: 'lamb-cubes',
