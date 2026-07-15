@@ -106,6 +106,17 @@ export default function Footer() {
             <MapPin size={18} className="mt-0.5 shrink-0 text-baba-gold" />
             {contactInfo.shortAddress}
           </p>
+          <p className="mt-4 font-inter text-sm text-baba-cream/70">
+            DESIGN :{' '}
+            <a
+              href="https://www.werkstudioo.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="transition-colors hover:text-baba-gold"
+            >
+              Werk Studio
+            </a>
+          </p>
         </div>
       </div>
 
