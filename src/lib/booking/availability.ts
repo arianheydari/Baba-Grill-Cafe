@@ -60,6 +60,8 @@ export function getBookableSlotsForDate(
   date: string,
   now: Date = new Date(),
 ): string[] {
+  // Same-day reservations are not accepted — today is fully booked.
+  if (isSameCalendarDate(date, now)) return [];
   const slots = filterBookableTimeSlots(date, getBookingSlotsForDate(date));
   return filterPastSlotsForToday(date, slots, now);
 }
