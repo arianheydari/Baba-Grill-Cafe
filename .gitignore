@@ -19,3 +19,6 @@ public/Hero-original.mp4
 # Mobile hero source (>100 MB). Run npm run optimize:hero-mobile → public/hero-mobile.mp4
 public/mobile hero/
 .env
+
+# Local availability-rules storage (dev fallback when no Redis is configured)
+/.data

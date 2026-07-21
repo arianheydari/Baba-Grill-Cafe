@@ -1,4 +1,7 @@
-import { isBookableTime } from '@/lib/booking/availability';
+import {
+  isBookableTime,
+  type AvailabilityRules,
+} from '@/lib/booking/availability';
 import { BOOKING_OCCASIONS } from '@/lib/booking/occasions';
 import type { BookingClientPayload } from '@/lib/booking/types';
 
@@ -29,6 +32,7 @@ function parseDateOnly(dateStr: string): Date | null {
 
 export function validateBookingPayload(
   body: unknown,
+  availabilityRules: AvailabilityRules,
 ): BookingValidationResult {
   if (!body || typeof body !== 'object') {
     return { ok: false, error: 'Invalid request body' };
@@ -65,7 +69,7 @@ export function validateBookingPayload(
     return { ok: false, error: 'A valid time is required' };
   }
 
-  if (!isBookableTime(date, time, new Date())) {
+  if (!isBookableTime(availabilityRules, date, time, new Date())) {
     return {
       ok: false,
       error: 'That time is no longer available on the selected date',

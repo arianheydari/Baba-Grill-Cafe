@@ -18,8 +18,10 @@ import {
   getBookableSlotsForDate,
   getDateAvailabilityStatus,
   isBookableTime,
+  type AvailabilityRules,
   type DateAvailabilityStatus,
 } from '@/lib/booking/availability';
+import { useAvailabilityRules } from '@/lib/hooks/useAvailabilityRules';
 import {
   findGroupForTime,
   groupBookingSlots,
@@ -208,19 +210,21 @@ function CalendarLegend() {
 }
 
 function TimeSlotPicker({
+  rules,
   selectedDate,
   selectedTime,
   onSelectTime,
   now,
 }: {
+  rules: AvailabilityRules;
   selectedDate: string;
   selectedTime: string;
   onSelectTime: (time: string) => void;
   now: Date;
 }) {
   const bookableSlots = useMemo(
-    () => getBookableSlotsForDate(selectedDate, now),
-    [selectedDate, now],
+    () => getBookableSlotsForDate(rules, selectedDate, now),
+    [rules, selectedDate, now],
   );
   const groups = useMemo(
     () => groupBookingSlots(bookableSlots),
@@ -238,10 +242,10 @@ function TimeSlotPicker({
     groups.find((group) => group.id === activeGroupId) ?? groups[0];
 
   const dateStatus = selectedDate
-    ? getDateAvailabilityStatus(selectedDate, now)
+    ? getDateAvailabilityStatus(rules, selectedDate, now)
     : 'normal';
   const dateNotice = selectedDate
-    ? getAvailabilityNotice(selectedDate, now)
+    ? getAvailabilityNotice(rules, selectedDate, now)
     : null;
 
   if (!selectedDate) {
@@ -334,10 +338,12 @@ function TimeSlotPicker({
 // ─── Step 1: When ────────────────────────────────────────────────────────────
 
 function Step1When({
+  rules,
   data,
   onChange,
   firstRef,
 }: {
+  rules: AvailabilityRules;
   data: WizardData;
   onChange: (patch: Partial<WizardData>) => void;
   firstRef: React.Ref<HTMLButtonElement>;
@@ -352,19 +358,19 @@ function Step1When({
 
   const grid  = useMemo(() => getDayGrid(data.calYear, data.calMonth), [data.calYear, data.calMonth]);
   const availabilityNotes = useMemo(
-    () => getAvailabilityNotesForMonth(data.calYear, data.calMonth),
-    [data.calYear, data.calMonth],
+    () => getAvailabilityNotesForMonth(rules, data.calYear, data.calMonth),
+    [rules, data.calYear, data.calMonth],
   );
 
   useEffect(() => {
     if (
       data.selectedDate &&
       data.selectedTime &&
-      !isBookableTime(data.selectedDate, data.selectedTime, now)
+      !isBookableTime(rules, data.selectedDate, data.selectedTime, now)
     ) {
       onChange({ selectedTime: '' });
     }
-  }, [data.selectedDate, data.selectedTime, now, onChange]);
+  }, [rules, data.selectedDate, data.selectedTime, now, onChange]);
 
   const shiftMonth = (delta: number) => {
     let m = data.calMonth + delta;
@@ -381,7 +387,7 @@ function Step1When({
     const patch: Partial<WizardData> = { selectedDate };
     if (
       data.selectedTime &&
-      !isBookableTime(selectedDate, data.selectedTime, now)
+      !isBookableTime(rules, selectedDate, data.selectedTime, now)
     ) {
       patch.selectedTime = '';
     }
@@ -447,7 +453,7 @@ function Step1When({
             const isSelected = data.selectedDate === dateStr;
             const dayStatus  = isPast
               ? 'normal'
-              : getDateAvailabilityStatus(dateStr, now);
+              : getDateAvailabilityStatus(rules, dateStr, now);
             const statusLabel =
               dayStatus === 'limited'
                 ? ', limited availability'
@@ -483,6 +489,7 @@ function Step1When({
           Select Time
         </p>
         <TimeSlotPicker
+          rules={rules}
           selectedDate={data.selectedDate}
           selectedTime={data.selectedTime}
           onSelectTime={(selectedTime) => onChange({ selectedTime })}
@@ -687,6 +694,7 @@ const stepVariants = {
 
 export default function BookingModal() {
   const { isOpen, closeModal } = useBooking();
+  const availabilityRules = useAvailabilityRules(isOpen);
 
   const [step,      setStep]      = useState<1 | 2 | 3>(1);
   const [direction, setDirection] = useState<1 | -1>(1);
@@ -939,7 +947,12 @@ export default function BookingModal() {
                       transition={{ duration: 0.3, ease: 'easeInOut' }}
                     >
                       {step === 1 && (
-                        <Step1When data={data} onChange={patch} firstRef={step1Ref} />
+                        <Step1When
+                          rules={availabilityRules}
+                          data={data}
+                          onChange={patch}
+                          firstRef={step1Ref}
+                        />
                       )}
                       {step === 2 && (
                         <Step2Who data={data} onChange={patch} firstRef={step2Ref} />

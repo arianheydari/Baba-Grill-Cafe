@@ -14,7 +14,7 @@ No test suite is configured.
 
 ## Architecture
 
-**Next.js 14 App Router** site for a Persian restaurant. All content is static — no database, no backend API. Forms are front-end only (success state on submit).
+**Next.js 14 App Router** site for a Persian restaurant. Site content (menu, testimonials, hours) is static TypeScript data — no database for content. Bookings POST to `/api/bookings`, which validates and forwards to an n8n webhook. Booking availability rules are runtime data (see below).
 
 ### Data layer
 
@@ -27,6 +27,17 @@ Menu tags: `'v'` (vegetarian), `'gf'`, `'spicy'`, `'new'`, `'popular'`.
 ### Booking modal
 
 Global booking state is managed by `BookingContext` (`src/lib/context/BookingContext.tsx`). `BookingProvider` wraps the root layout. Components open the modal via `useBooking()` → `openModal()`. The modal is rendered once in the root layout (`BookingModal`).
+
+### Booking availability & admin dashboard
+
+Availability rules (`closed` = fully booked day, `limited` = last-bookable-time cutoff) are managed at runtime via the `/admin` dashboard — do **not** hardcode date rules in code.
+
+- `src/lib/booking/availability.ts` — pure helpers; every function takes `rules` as its first argument. `parseAvailabilityRules` validates untrusted rule data.
+- `src/lib/booking/availabilityStore.ts` — server-only persistence: Upstash Redis REST (`UPSTASH_REDIS_REST_URL`/`TOKEN` or `KV_REST_API_*`) with a `.data/` JSON file fallback for local dev.
+- `GET /api/availability` — public; the modal loads rules via `useAvailabilityRules(isOpen)`. Fails open (empty rules) so bookings never hard-block on storage.
+- `/api/bookings` re-checks rules server-side, so closed days are enforced even if the UI is bypassed.
+- Admin: `/admin` (dashboard) + `/admin/login`. Auth = `ADMIN_USERNAME`/`ADMIN_PASSWORD` env vars, HMAC-signed cookie (`src/lib/admin/session.ts`, edge-safe Web Crypto), enforced by `src/middleware.ts` for `/admin` and `/api/admin/*`. Rules CRUD via `GET`/`PUT /api/admin/availability`.
+- Admin pages render without the public-site chrome — `SiteChrome` (`src/components/layout/SiteChrome.tsx`) hides navbar/footer/CTAs on `/admin` paths.
 
 ### Homepage sections (in order)
 

@@ -20,19 +20,68 @@ export type DateAvailabilityRule =
       notice: string;
     };
 
-export const BOOKING_AVAILABILITY_RULES: readonly DateAvailabilityRule[] = [
-  // Fully closed days — add with status: 'closed':
-  // { date: '2026-12-25', status: 'closed', notice: 'We are closed on Christmas Day.' },
-];
+export type AvailabilityRules = readonly DateAvailabilityRule[];
 
-const rulesByDate = new Map(
-  BOOKING_AVAILABILITY_RULES.map((rule) => [rule.date, rule]),
-);
+export const AVAILABILITY_NOTICE_MAX_LENGTH = 300;
+
+const RULE_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const RULE_TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+function isValidDateString(dateStr: string): boolean {
+  if (!RULE_DATE_RE.test(dateStr)) return false;
+  const [y, m, d] = dateStr.split('-').map(Number);
+  const date = new Date(y, m - 1, d);
+  return (
+    date.getFullYear() === y &&
+    date.getMonth() === m - 1 &&
+    date.getDate() === d
+  );
+}
+
+/**
+ * Validate an untrusted value (API payload, stored JSON) into a clean rules
+ * list. Returns null when the shape is invalid. Duplicate dates keep the last
+ * entry; results are sorted by date.
+ */
+export function parseAvailabilityRules(
+  input: unknown,
+): DateAvailabilityRule[] | null {
+  if (!Array.isArray(input)) return null;
+
+  const byDate = new Map<string, DateAvailabilityRule>();
+
+  for (const item of input) {
+    if (!item || typeof item !== 'object') return null;
+    const raw = item as Record<string, unknown>;
+
+    const date = typeof raw.date === 'string' ? raw.date.trim() : '';
+    const notice = typeof raw.notice === 'string' ? raw.notice.trim() : '';
+
+    if (!isValidDateString(date)) return null;
+    if (!notice || notice.length > AVAILABILITY_NOTICE_MAX_LENGTH) return null;
+
+    if (raw.status === 'closed') {
+      byDate.set(date, { date, status: 'closed', notice });
+    } else if (raw.status === 'limited') {
+      const lastBookableTime =
+        typeof raw.lastBookableTime === 'string'
+          ? raw.lastBookableTime.trim()
+          : '';
+      if (!RULE_TIME_RE.test(lastBookableTime)) return null;
+      byDate.set(date, { date, status: 'limited', notice, lastBookableTime });
+    } else {
+      return null;
+    }
+  }
+
+  return [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date));
+}
 
 export function getAvailabilityRule(
+  rules: AvailabilityRules,
   date: string,
 ): DateAvailabilityRule | undefined {
-  return rulesByDate.get(date);
+  return rules.find((rule) => rule.date === date);
 }
 
 function filterPastSlotsForToday(
@@ -45,10 +94,11 @@ function filterPastSlotsForToday(
 }
 
 export function filterBookableTimeSlots(
+  rules: AvailabilityRules,
   date: string,
   slots: readonly string[],
 ): string[] {
-  const rule = getAvailabilityRule(date);
+  const rule = getAvailabilityRule(rules, date);
   if (rule?.status === 'closed') return [];
   if (rule?.status === 'limited') {
     return slots.filter((slot) => slot <= rule.lastBookableTime);
@@ -57,21 +107,27 @@ export function filterBookableTimeSlots(
 }
 
 export function getBookableSlotsForDate(
+  rules: AvailabilityRules,
   date: string,
   now: Date = new Date(),
 ): string[] {
-  const slots = filterBookableTimeSlots(date, getBookingSlotsForDate(date));
+  const slots = filterBookableTimeSlots(
+    rules,
+    date,
+    getBookingSlotsForDate(date),
+  );
   return filterPastSlotsForToday(date, slots, now);
 }
 
 export function getDateAvailabilityStatus(
+  rules: AvailabilityRules,
   dateStr: string,
   now: Date = new Date(),
 ): DateAvailabilityStatus {
-  const rule = getAvailabilityRule(dateStr);
+  const rule = getAvailabilityRule(rules, dateStr);
   if (rule?.status === 'closed') return 'closed';
 
-  const bookable = getBookableSlotsForDate(dateStr, now);
+  const bookable = getBookableSlotsForDate(rules, dateStr, now);
   if (bookable.length === 0) return 'closed';
 
   const fullSchedule = getBookingSlotsForDate(dateStr);
@@ -86,12 +142,13 @@ export function getDateAvailabilityStatus(
 }
 
 export function getAvailabilityNotice(
+  rules: AvailabilityRules,
   dateStr: string,
   now: Date = new Date(),
 ): string | null {
-  const rule = getAvailabilityRule(dateStr);
+  const rule = getAvailabilityRule(rules, dateStr);
   if (rule?.notice) return rule.notice;
-  if (getDateAvailabilityStatus(dateStr, now) === 'closed') {
+  if (getDateAvailabilityStatus(rules, dateStr, now) === 'closed') {
     if (isSameCalendarDate(dateStr, now)) {
       return 'No more reservations are available for today.';
     }
@@ -107,23 +164,27 @@ export interface MonthAvailabilityNote {
 }
 
 export function getAvailabilityNotesForMonth(
+  rules: AvailabilityRules,
   year: number,
   month: number,
 ): MonthAvailabilityNote[] {
-  return BOOKING_AVAILABILITY_RULES.filter(({ date }) => {
-    const [y, m] = date.split('-').map(Number);
-    return y === year && m - 1 === month;
-  }).map((rule) => ({
-    date: rule.date,
-    notice: rule.notice,
-    status: rule.status,
-  }));
+  return rules
+    .filter(({ date }) => {
+      const [y, m] = date.split('-').map(Number);
+      return y === year && m - 1 === month;
+    })
+    .map((rule) => ({
+      date: rule.date,
+      notice: rule.notice,
+      status: rule.status,
+    }));
 }
 
 export function isBookableTime(
+  rules: AvailabilityRules,
   date: string,
   time: string,
   now: Date = new Date(),
 ): boolean {
-  return getBookableSlotsForDate(date, now).includes(time);
+  return getBookableSlotsForDate(rules, date, now).includes(time);
 }

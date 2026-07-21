@@ -17,6 +17,7 @@ import './globals.css';
 import { BookingProvider } from '@/lib/context/BookingContext';
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
+import SiteChrome from '@/components/layout/SiteChrome';
 
 const BookingModal = dynamic(() => import('@/components/ui/BookingModal'), {
   ssr: false,
@@ -107,14 +108,18 @@ export default function RootLayout({
       </head>
       <body className="font-inter bg-baba-black text-baba-cream antialiased">
         <BookingProvider>
-          <Navbar />
+          <SiteChrome>
+            <Navbar />
+          </SiteChrome>
           <main className="pb-20 md:pb-0">{children}</main>
-          <Footer />
-          <BookingModal />
-          <FloatingBookCTA />
-          <MobileBottomNav />
-          <BeeCursor />
-          <NavigationCurtain />
+          <SiteChrome>
+            <Footer />
+            <BookingModal />
+            <FloatingBookCTA />
+            <MobileBottomNav />
+            <BeeCursor />
+            <NavigationCurtain />
+          </SiteChrome>
         </BookingProvider>
       </body>
     </html>
