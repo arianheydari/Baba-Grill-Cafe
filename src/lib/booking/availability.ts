@@ -4,7 +4,13 @@ import {
   isSlotTimeInPast,
 } from '@/lib/booking/slots';
 
-export type DateAvailabilityStatus = 'normal' | 'limited' | 'closed';
+/**
+ * Computed display status for a date.
+ * - `closed`  — fully booked: an admin `closed` rule or genuinely no slots.
+ * - `ended`   — today only: the booking window has passed (all of today's
+ *               remaining slots are in the past). Not a capacity issue.
+ */
+export type DateAvailabilityStatus = 'normal' | 'limited' | 'closed' | 'ended';
 
 export type DateAvailabilityRule =
   | {
@@ -127,10 +133,19 @@ export function getDateAvailabilityStatus(
   const rule = getAvailabilityRule(rules, dateStr);
   if (rule?.status === 'closed') return 'closed';
 
-  const bookable = getBookableSlotsForDate(rules, dateStr, now);
-  if (bookable.length === 0) return 'closed';
-
   const fullSchedule = getBookingSlotsForDate(dateStr);
+  const bookable = getBookableSlotsForDate(rules, dateStr, now);
+  if (bookable.length === 0) {
+    // No slots left. If the day still had bookable slots before the
+    // past-time filter, the booking window has simply ended for today —
+    // that's "closed for the day", not "fully booked".
+    const slotsIgnoringTime = filterBookableTimeSlots(rules, dateStr, fullSchedule);
+    if (isSameCalendarDate(dateStr, now) && slotsIgnoringTime.length > 0) {
+      return 'ended';
+    }
+    return 'closed';
+  }
+
   if (
     rule?.status === 'limited' ||
     bookable.length < fullSchedule.length
@@ -148,7 +163,11 @@ export function getAvailabilityNotice(
 ): string | null {
   const rule = getAvailabilityRule(rules, dateStr);
   if (rule?.notice) return rule.notice;
-  if (getDateAvailabilityStatus(rules, dateStr, now) === 'closed') {
+  const status = getDateAvailabilityStatus(rules, dateStr, now);
+  if (status === 'ended') {
+    return 'Bookings for today have closed. Please choose another date.';
+  }
+  if (status === 'closed') {
     if (isSameCalendarDate(dateStr, now)) {
       return 'No more reservations are available for today.';
     }

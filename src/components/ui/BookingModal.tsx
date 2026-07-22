@@ -166,6 +166,9 @@ function getCalendarDayClasses({
     if (status === 'closed') {
       return `${base} bg-red-400 font-medium text-baba-black ring-2 ring-red-300`;
     }
+    if (status === 'ended') {
+      return `${base} bg-baba-cream/60 font-medium text-baba-black`;
+    }
     return `${base} bg-baba-gold font-medium text-baba-black`;
   }
 
@@ -179,6 +182,10 @@ function getCalendarDayClasses({
 
   if (status === 'closed') {
     return `${base} booking-day-pulse-red text-red-300 ring-1 ring-red-400/70 hover:bg-red-400/15`;
+  }
+
+  if (status === 'ended') {
+    return `${base} text-baba-cream/35 ring-1 ring-baba-cream/15 hover:bg-baba-cream/5`;
   }
 
   if (isToday) {
@@ -204,6 +211,13 @@ function CalendarLegend() {
           className="h-2 w-2 rounded-full bg-red-400 booking-day-pulse-red"
         />
         Fully booked
+      </span>
+      <span className="flex items-center gap-1.5 font-inter text-[10px] text-baba-cream/45">
+        <span
+          aria-hidden="true"
+          className="h-2 w-2 rounded-full bg-baba-cream/40"
+        />
+        Bookings closed
       </span>
     </div>
   );
@@ -257,10 +271,15 @@ function TimeSlotPicker({
   }
 
   if (groups.length === 0) {
+    const hasEnded = dateStatus === 'ended';
     return (
       <BookingNotice
-        variant="closed"
-        title="No times available for this date"
+        variant={hasEnded ? 'waiting' : 'closed'}
+        title={
+          hasEnded
+            ? 'Bookings closed for today'
+            : 'No times available for this date'
+        }
       >
         {dateNotice ?? 'Please choose another date or contact us for assistance.'}
       </BookingNotice>
@@ -459,6 +478,8 @@ function Step1When({
                 ? ', limited availability'
                 : dayStatus === 'closed'
                 ? ', fully booked'
+                : dayStatus === 'ended'
+                ? ', bookings closed for today'
                 : '';
             return (
               <button
