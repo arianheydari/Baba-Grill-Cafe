@@ -230,12 +230,12 @@ export default function AdminDashboardPage() {
   return (
     <main className="mx-auto max-w-3xl px-4 py-10 md:py-14">
       {/* Header */}
-      <div className="mb-8 flex items-start justify-between gap-4">
+      <div className="mb-8 flex items-start justify-between gap-3">
         <div>
           <p className="font-inter text-[10px] uppercase tracking-widest text-baba-gold">
             Baba Cafe &amp; Grill
           </p>
-          <h1 className="mt-1 font-cormorant text-4xl italic text-baba-cream">
+          <h1 className="mt-1 font-cormorant text-3xl italic text-baba-cream sm:text-4xl">
             Booking Availability
           </h1>
           <p className="mt-2 max-w-md font-inter text-sm text-baba-cream/60">
@@ -246,7 +246,7 @@ export default function AdminDashboardPage() {
         <button
           type="button"
           onClick={handleLogout}
-          className="flex min-h-[44px] items-center gap-2 border border-baba-gold/40 px-4 py-2 font-inter text-sm text-baba-cream/70 transition-colors hover:border-baba-gold hover:text-baba-cream focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-baba-gold"
+          className="flex min-h-[44px] shrink-0 items-center gap-2 whitespace-nowrap border border-baba-gold/40 px-3 py-2 font-inter text-sm text-baba-cream/70 transition-colors hover:border-baba-gold hover:text-baba-cream focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-baba-gold sm:px-4"
         >
           <LogOut size={14} />
           Log out
@@ -271,7 +271,7 @@ export default function AdminDashboardPage() {
           {/* Quick action */}
           <div className="mb-8 border border-baba-gold/25 bg-baba-charcoal p-5">
             {todayRule?.status === 'closed' ? (
-              <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <p className="font-inter text-sm text-baba-cream/80">
                   <span className="text-red-300">Today is marked as fully
                   booked.</span>{' '}
@@ -281,13 +281,13 @@ export default function AdminDashboardPage() {
                   type="button"
                   onClick={() => removeRule(today)}
                   disabled={isSaving}
-                  className="min-h-[44px] border border-baba-gold/40 px-4 py-2 font-inter text-sm text-baba-cream/70 transition-colors hover:border-baba-gold hover:text-baba-cream disabled:opacity-50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-baba-gold"
+                  className="min-h-[44px] w-full shrink-0 border border-baba-gold/40 px-4 py-2 font-inter text-sm text-baba-cream/70 transition-colors hover:border-baba-gold hover:text-baba-cream disabled:opacity-50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-baba-gold sm:w-auto"
                 >
                   Reopen today
                 </button>
               </div>
             ) : (
-              <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <p className="font-inter text-sm text-baba-cream/80">
                   Busy night? Stop taking reservations for the rest of today.
                 </p>
@@ -295,7 +295,7 @@ export default function AdminDashboardPage() {
                   type="button"
                   onClick={markTodayFullyBooked}
                   disabled={isSaving}
-                  className="flex min-h-[44px] items-center gap-2 bg-baba-gold px-5 py-2 font-cormorant text-lg italic text-baba-black transition-colors hover:bg-baba-gold-light disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-baba-gold focus-visible:ring-offset-2 focus-visible:ring-offset-baba-charcoal"
+                  className="flex min-h-[44px] w-full shrink-0 items-center justify-center gap-2 bg-baba-gold px-5 py-2 font-cormorant text-lg italic text-baba-black transition-colors hover:bg-baba-gold-light disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-baba-gold focus-visible:ring-offset-2 focus-visible:ring-offset-baba-charcoal sm:w-auto"
                 >
                   <CalendarX2 size={16} />
                   Mark today fully booked
@@ -464,7 +464,7 @@ export default function AdminDashboardPage() {
                     onClick={() => removeRule(rule.date)}
                     disabled={isSaving}
                     aria-label={`Remove rule for ${rule.date}`}
-                    className="flex h-9 w-9 shrink-0 items-center justify-center border border-baba-gold/25 text-baba-cream/50 transition-colors hover:border-red-400/60 hover:text-red-300 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-baba-gold"
+                    className="flex h-11 w-11 shrink-0 items-center justify-center border border-baba-gold/25 text-baba-cream/50 transition-colors hover:border-red-400/60 hover:text-red-300 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-baba-gold"
                   >
                     <Trash2 size={14} />
                   </button>
@@ -499,7 +499,7 @@ export default function AdminDashboardPage() {
                         onClick={() => removeRule(rule.date)}
                         disabled={isSaving}
                         aria-label={`Remove rule for ${rule.date}`}
-                        className="flex h-9 w-9 shrink-0 items-center justify-center border border-baba-gold/25 text-baba-cream/50 transition-colors hover:border-red-400/60 hover:text-red-300 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-baba-gold"
+                        className="flex h-11 w-11 shrink-0 items-center justify-center border border-baba-gold/25 text-baba-cream/50 transition-colors hover:border-red-400/60 hover:text-red-300 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-baba-gold"
                       >
                         <Trash2 size={14} />
                       </button>
