@@ -3,7 +3,7 @@
  * Last bookable slot is always 30 minutes before close.
  */
 
-export const BOOKING_FIRST_SLOT = '08:30';
+export const BOOKING_FIRST_SLOT = '11:30';
 export const BOOKING_SLOT_INTERVAL_MINUTES = 30;
 
 /** Door close by JS day index (0 = Sunday). */

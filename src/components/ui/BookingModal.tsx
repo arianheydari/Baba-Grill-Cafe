@@ -265,7 +265,7 @@ function TimeSlotPicker({
   if (!selectedDate) {
     return (
       <BookingNotice variant="waiting" title="Choose a date above">
-        Times from 8:30 am will appear here — morning, afternoon & evening.
+        Times from 11:30 am will appear here — morning, afternoon & evening.
       </BookingNotice>
     );
   }

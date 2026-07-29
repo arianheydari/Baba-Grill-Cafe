@@ -28,13 +28,13 @@ function getRestaurantStatus(): RestaurantStatus {
     const totalMinutes = hrs * 60 + mins;
 
     const isWeekendRange = [5, 6, 0].includes(day); // Friday, Saturday, Sunday
-    const startMinutes = 8 * 60; // 8:00 AM
+    const startMinutes = 11 * 60; // 11:00 AM
     const endMinutes = isWeekendRange ? 23 * 60 : 22 * 60 + 30; // 11:00 PM or 10:30 PM
 
     const isOpen = totalMinutes >= startMinutes && totalMinutes < endMinutes;
     
     const closingTimeStr = isWeekendRange ? '11:00 PM' : '10:30 PM';
-    const nextOpeningStr = '8:00 AM';
+    const nextOpeningStr = '11:00 AM';
 
     return {
       isOpen,
@@ -46,7 +46,7 @@ function getRestaurantStatus(): RestaurantStatus {
     return {
       isOpen: true,
       closingTime: '10:30 PM',
-      nextOpening: '8:00 AM',
+      nextOpening: '11:00 AM',
     };
   }
 }

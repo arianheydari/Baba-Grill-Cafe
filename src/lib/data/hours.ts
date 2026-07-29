@@ -6,8 +6,8 @@ export interface HoursRow {
 }
 
 export const hours: HoursRow[] = [
-  { label: 'Monday – Thursday', hours: '8am – 10:30 pm', days: [1, 2, 3, 4] },
-  { label: 'Friday – Sunday', hours: '8am – 11 pm', days: [5, 6, 0] },
+  { label: 'Monday – Thursday', hours: '11am – 10:30 pm', days: [1, 2, 3, 4] },
+  { label: 'Friday – Sunday', hours: '11am – 11 pm', days: [5, 6, 0] },
 ];
 
 export const contactInfo = {

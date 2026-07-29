@@ -33,7 +33,7 @@ function parseHoursRange(hoursText: string): { opens: string; closes: string } {
 
   const to24h = (value: string): string => {
     const match = value.match(/^(\d{1,2})(?::(\d{2}))?\s*(am|pm)?$/i);
-    if (!match) return '08:00';
+    if (!match) return '11:00';
 
     let hour = Number.parseInt(match[1], 10);
     const minutes = match[2] ?? '00';
