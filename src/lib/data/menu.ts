@@ -1076,8 +1076,9 @@ export const menu: MenuCategory[] = [
     id: 'bar',
     name: 'Bar',
     persianName: 'بار',
+    // Previous URL (photo-1514362545857) 404s on Unsplash.
     heroImage:
-      'https://images.unsplash.com/photo-1514362545857-3bc16c4c7d66?w=800&q=80',
+      'https://images.unsplash.com/photo-1517620430776-0ec904756579?w=800&q=80',
     featuredItemIds: ['espresso-martini', 'aperol-spritz', 'old-fashioned', 'draught-beer'],
     items: [
       {
