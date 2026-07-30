@@ -23,6 +23,7 @@ import {
 } from '@/lib/booking/availability';
 import { useAvailabilityRules } from '@/lib/hooks/useAvailabilityRules';
 import {
+  BOOKING_FIRST_SLOT,
   findGroupForTime,
   groupBookingSlots,
   type TimeSlotGroupId,
@@ -59,6 +60,18 @@ function formatDateDisplay(dateStr: string) {
     weekday: 'long', day: 'numeric', month: 'long',
   });
 }
+
+/** "11:00" → "11 am" · "08:30" → "8:30 am" — keeps copy in step with the slot schedule. */
+function formatSlotDisplay(slot: string) {
+  const [h, m] = slot.split(':').map(Number);
+  const meridiem = h < 12 ? 'am' : 'pm';
+  const hour12 = h % 12 === 0 ? 12 : h % 12;
+  return m === 0
+    ? `${hour12} ${meridiem}`
+    : `${hour12}:${String(m).padStart(2, '0')} ${meridiem}`;
+}
+
+const FIRST_SLOT_DISPLAY = formatSlotDisplay(BOOKING_FIRST_SLOT);
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -265,7 +278,7 @@ function TimeSlotPicker({
   if (!selectedDate) {
     return (
       <BookingNotice variant="waiting" title="Choose a date above">
-        Times from 11:30 am will appear here — morning, afternoon & evening.
+        Times from {FIRST_SLOT_DISPLAY} will appear here — morning, afternoon & evening.
       </BookingNotice>
     );
   }

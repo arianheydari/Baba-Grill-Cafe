@@ -14,6 +14,8 @@ export interface MenuCategory {
   persianName: string;
   heroImage?: string;
   featuredItemIds?: string[];
+  /** Optional service-window note shown under the category header (e.g. brunch hours). */
+  note?: string;
   items: MenuItem[];
 }
 
@@ -38,6 +40,7 @@ export const menu: MenuCategory[] = [
         name: 'Sabzi O Panir',
         description: 'Fresh mixed herbs, feta cheese and walnuts. Add Naan Bread £1.99',
         price: '£6.49',
+        tags: ['v'],
       },
       {
         id: 'olivieh',
@@ -50,21 +53,28 @@ export const menu: MenuCategory[] = [
         id: 'mast-o-moosir',
         name: 'Mast-o-Moosir',
         description: 'Persian wild shallot mixed with thick, strained homemade yoghurt. Add Naan Bread £1.99',
-        price: '£5.49',
+        price: '£4.49',
+        tags: ['v'],
+      },
+      {
+        id: 'mast-o-khiar',
+        name: 'Mast-o-Khiar',
+        description: 'Cucumber and mint mixed with thick, strained homemade yoghurt.',
+        price: '£4.49',
         tags: ['v'],
       },
       {
         id: 'marinated-olives',
         name: 'Marinated Olives',
         description: 'Olives marinated with walnuts, garlic, and pomegranate sauce.',
-        price: '£6.99',
+        price: '£5.99',
         tags: ['v'],
       },
       {
         id: 'baba-ghanoush',
         name: 'Baba Ghanoush',
         description:
-          'Smoky roasted aubergine blended with tahini, garlic, and yoghurt, mixed with fresh tomatoes, parsley, and a touch of pomegranate molasses.',
+          'Smoky roasted aubergine blended with tahini, garlic, and yoghurt, mixed with fresh tomatoes, onions, parsley, and a touch of pomegranate molasses.',
         price: '£6.49',
       },
       {
@@ -77,33 +87,14 @@ export const menu: MenuCategory[] = [
         id: 'torshi',
         name: 'Torshi',
         description: 'Homemade mixed pickled vegetables and herbs.',
-        price: '£5.49',
-        tags: ['v'],
-      },
-      {
-        id: 'borani-esfenaj',
-        name: 'Borani Esfenaj',
-        description: 'Homemade spinach with yogurt and garlic.',
-        price: '£5.99',
-      },
-      {
-        id: 'borani-bademjan',
-        name: 'Borani Bademjan',
-        description: 'Homemade smoked aubergine with yogurt and garlic.',
-        price: '£5.99',
-      },
-      {
-        id: 'mast-o-khiar',
-        name: 'Mast-o-Khiar',
-        description: 'Cucumber and mint mixed with thick, strained homemade yoghurt.',
-        price: '£5.49',
+        price: '£4.49',
         tags: ['v'],
       },
       {
         id: 'gherkins',
         name: 'Gherkins',
         description: 'Traditional Persian pickled baby cucumbers.',
-        price: '£4.99',
+        price: '£3.49',
         tags: ['v'],
       },
     ],
@@ -113,19 +104,33 @@ export const menu: MenuCategory[] = [
     name: 'Hot Mezze',
     persianName: 'مزه گرم',
     heroImage: '/images/hot-meze.jpg',
-    featuredItemIds: ['starter-platter', 'lamb-chops-starter', 'falafel', 'chicken-wings'],
+    featuredItemIds: ['starter-platter', 'lamb-chops-starter', 'grilled-halloumi', 'chicken-wings'],
     items: [
+      {
+        id: 'kashk-e-bademjan-starter',
+        name: 'Kashk-e Bademjan',
+        description: 'Sautéed aubergine blended with walnuts, garlic, whey, and mint. Add Naan Bread £1.99',
+        price: '£5.99',
+        tags: ['v'],
+      },
+      {
+        id: 'mirza-ghasemi-starter',
+        name: 'Mirza Ghasemi',
+        description: 'Smoked aubergine with tomatoes, egg, and garlic. Add Naan Bread £1.99',
+        price: '£5.49',
+        tags: ['v'],
+      },
       {
         id: 'soup-of-the-day',
         name: 'Soup of the Day',
-        description: "Chef's daily creation. Please enquire about today's flavour.",
-        price: '£4.99',
+        description: "Chef's daily creation. Please enquire about today's flavour. Served with butter and toast.",
+        price: '£5.99',
       },
       {
         id: 'lamb-chops-starter',
         name: 'Lamb Chops',
         description: 'Three pieces of tender marinated lamb chops.',
-        price: '£12.99',
+        price: '£13.99',
       },
       {
         id: 'sujuk',
@@ -134,16 +139,16 @@ export const menu: MenuCategory[] = [
         price: '£5.49',
       },
       {
-        id: 'chicken-burak',
-        name: 'Chicken Burak (3 pcs)',
-        description: 'Light, crispy pastry filled with minced chicken, onions, and aromatic spices.',
-        price: '£7.49',
-      },
-      {
         id: 'meat-burak',
         name: 'Meat Burak (3 pcs)',
         description: 'Crispy fried pastry parcels filled with minced lamb, onions, and aromatic spices.',
         price: '£7.99',
+      },
+      {
+        id: 'chicken-burak',
+        name: 'Chicken Burak (3 pcs)',
+        description: 'Light, crispy pastry filled with minced chicken, onions, and aromatic spices.',
+        price: '£7.49',
       },
       {
         id: 'cheese-burak',
@@ -166,20 +171,6 @@ export const menu: MenuCategory[] = [
         price: '£6.99',
       },
       {
-        id: 'kashk-e-bademjan-starter',
-        name: 'Kashk-e Bademjan',
-        description: 'Sautéed aubergine blended with walnuts, garlic, whey, and mint. Add Naan Bread £1.99',
-        price: '£5.49',
-        tags: ['v'],
-      },
-      {
-        id: 'mirza-ghasemi-starter',
-        name: 'Mirza Ghasemi',
-        description: 'Smoked aubergine with tomatoes, egg, and garlic. Add Naan Bread £1.99',
-        price: '£5.49',
-        tags: ['v'],
-      },
-      {
         id: 'chicken-wings',
         name: 'Chicken Wings',
         description: 'Chicken wings marinated in lemon juice, chilli flakes, and saffron.',
@@ -193,37 +184,36 @@ export const menu: MenuCategory[] = [
         price: '£7.49',
       },
       {
-        id: 'chicken-liver',
-        name: 'Chicken Liver',
-        description: 'Pan fried Persian-style chicken liver. Add Naan Bread £1.99',
-        price: '£5.99',
+        id: 'garlic-bread',
+        name: 'Garlic Bread',
+        description: 'Freshly baked garlic bread brushed with rich garlic butter and mixed herbs.',
+        price: '£3.99',
+      },
+      {
+        id: 'garlic-bread-cheese',
+        name: 'Garlic Bread Cheese',
+        description: 'Freshly baked garlic bread topped with melted mozzarella, garlic butter and mixed herbs.',
+        price: '£4.99',
       },
       {
         id: 'chips',
         name: 'Chips',
         description: 'Crispy golden chips.',
-        price: '£5.49',
-        tags: ['v'],
-      },
-      {
-        id: 'falafel',
-        name: 'Falafel',
-        description: 'Crispy golden falafel made from crushed chickpeas, onions, and herbs, served with a creamy tahini sauce.',
-        price: '£5.99',
+        price: '£4.99',
         tags: ['v'],
       },
       {
         id: 'grilled-halloumi',
         name: 'Grilled Halloumi',
         description: 'Three pieces of grilled halloumi cheese.',
-        price: '£5.49',
+        price: '£5.99',
         tags: ['v'],
       },
       {
         id: 'starter-platter',
         name: 'Starter Platter',
         description:
-          'Selection of five starters: Mirza Ghasemi, Mast-o-Moosir, Kashk-e Bademjan, Hummous and Olivieh. Add Naan Bread £1.99',
+          'Selection of five starters: Mutabel, Mast-o-Moosir, Kashk-e Bademjan, Hummous and Olivieh. Add Naan Bread £1.99',
         price: '£21.99',
         tags: ['popular'],
       },
@@ -239,92 +229,126 @@ export const menu: MenuCategory[] = [
       {
         id: 'koobideh',
         name: 'Koobideh',
-        description: 'Two skewers of finely minced lamb kebab. Served with choice of rice, naan, salad, or chips.',
-        price: '£14.99',
+        description:
+          'Two skewers of finely minced lamb kebab, served with grilled tomato and your choice of rice, naan, salad, or chips.',
+        price: '£15.99',
         tags: ['popular'],
       },
       {
         id: 'joojeh-kebab',
         name: 'Joojeh Kebab',
-        description: 'Succulent chicken breast marinated with saffron. Served with choice of rice, naan, salad, or chips.',
-        price: '£14.99',
-        tags: ['popular'],
-      },
-      {
-        id: 'mixed-grill-one',
-        name: 'Mixed Grill for One',
         description:
-          'Full lamb cube skewer, half koobideh skewer, half chicken thigh. Served with choice of rice, naan, salad, or chips.',
-        price: '£20.99',
-      },
-      {
-        id: 'mixed-grill-two',
-        name: 'Mixed Grill for Two',
-        description:
-          'Full lamb cube skewer, two koobideh skewers, full chicken thigh. Served with choice of rice, naan, salad, or chips.',
-        price: '£40.99',
+          'Chicken fillet marinated with saffron and lemon juice, served with grilled tomato and your choice of rice, naan, salad, or chips.',
+        price: '£15.99',
         tags: ['popular'],
-      },
-      {
-        id: 'baba-special',
-        name: 'Baba Special',
-        description: 'Marinated lamb cube and chicken thigh. Served with choice of rice, naan, salad, or chips.',
-        price: '£20.99',
       },
       {
         id: 'momtaz',
         name: 'Momtaz',
-        description: 'Koobideh and chicken fillet skewers. Served with choice of rice, naan, salad, or chips.',
-        price: '£19.49',
+        description:
+          'One skewer of Koobideh and one skewer of chicken fillet, served with grilled tomato and your choice of rice, naan, salad, or chips.',
+        price: '£19.99',
       },
       {
         id: 'lamb-cubes',
         name: 'Lamb Cubes',
-        description: 'Tender marinated lamb cubes basted in butter. Served with choice of rice, naan, salad, or chips.',
+        description:
+          'Tender marinated lamb cubes basted in butter, with grilled tomato and your choice of rice, naan, salad, or chips.',
         price: '£18.99',
       },
       {
         id: 'lamb-fillet',
         name: 'Lamb Fillet',
-        description: 'Tender marinated lamb fillet. Served with choice of rice, naan, salad, or chips.',
-        price: '£19.49',
+        description:
+          'Tender marinated lamb fillet, served with grilled tomato and your choice of rice, naan, salad, or chips.',
+        price: '£19.99',
       },
       {
         id: 'joojeh-torsh',
         name: 'Joojeh Torsh',
-        description: 'Marinated chicken thigh. Served with choice of rice, naan, salad, or chips.',
+        description:
+          'Chicken fillet marinated with walnuts, herbs, and pomegranate paste, served with grilled tomato and your choice of rice, naan, salad, or chips.',
         price: '£16.99',
       },
       {
         id: 'lamb-chops-main',
         name: 'Lamb Chops',
-        description: 'Tender marinated lamb chops. Served with choice of rice, naan, salad, or chips.',
+        description:
+          'Tender marinated lamb chops, served with grilled tomato and your choice of rice, naan, salad, or chips.',
         price: '£24.99',
       },
       {
         id: 'kebab-torsh',
         name: 'Kebab Torsh',
         description:
-          'Marinated lamb fillet with ground pistachio and pomegranate sauce. Served with choice of rice, naan, salad, or chips.',
-        price: '£20.99',
+          'Marinated lamb fillet mixed with ground walnuts, herbs, and pomegranate paste, served with grilled tomato and your choice of rice, naan, salad, or chips.',
+        price: '£21.99',
       },
       {
         id: 'chicken-on-the-bone',
         name: 'Chicken on the Bone',
-        description: 'Spring chickens marinated in lemon juice and saffron. Served with choice of rice, naan, salad, or chips.',
+        description:
+          'Spring chicken marinated in lemon juice and saffron, served with grilled tomato and your choice of rice, naan, salad, or chips.',
         price: '£17.49',
       },
       {
         id: 'grilled-seabass',
         name: 'Grilled Seabass',
-        description: 'Whole grilled seabass marinated in a special sauce. Served with choice of rice and grilled tomatoes.',
+        description:
+          'Boneless filleted grilled seabass marinated in a special sauce, served with saffron rice and grilled tomatoes.',
         price: '£20.99',
       },
       {
         id: 'soltani',
         name: 'Soltani',
-        description: 'Tender lamb fillet paired with koobideh. Served with choice of rice, naan, salad, or chips.',
+        description:
+          'Tender marinated lamb fillet paired with koobideh, served with grilled tomato and your choice of rice, naan, salad, or chips.',
         price: '£22.99',
+      },
+      {
+        id: 'mixed-grill-one',
+        name: 'Mixed Grill for One',
+        description:
+          'One koobideh skewer, half a joojeh skewer, half a lamb cube skewer. Served with grilled tomato and your choice of rice, naan, salad, or chips.',
+        price: '£20.99',
+      },
+      {
+        id: 'mixed-grill-two',
+        name: 'Mixed Grill for Two',
+        description:
+          'Full lamb cube skewer, full joojeh skewer, two koobideh skewers. Served with grilled tomato and a choice of two rice portions, naan, salad, or chips.',
+        price: '£39.99',
+        tags: ['popular'],
+      },
+      {
+        id: 'baba-special',
+        name: 'Baba Special',
+        description:
+          'One marinated lamb cube skewer, one chicken skewer, one koobideh skewer. Served with grilled tomato and your choice of rice, naan, salad, or chips.',
+        price: '£30.99',
+      },
+      {
+        id: 'spicy-joojeh-kebab',
+        name: 'Spicy Joojeh Kebab',
+        description:
+          'Spicy chicken fillet marinated with saffron, lemon juice, and chilli flakes, served with grilled tomato and your choice of rice, naan, salad, or chips.',
+        price: '£14.99',
+        tags: ['spicy'],
+      },
+      {
+        id: 'baal-kebab',
+        name: 'Baal Kebab',
+        description:
+          'Two chicken wing skewers, marinated in lemon juice, chilli flakes, and saffron, served with grilled tomato and your choice of rice, naan, salad, or chips.',
+        price: '£17.49',
+        tags: ['spicy'],
+      },
+      {
+        id: 'grilled-salmon',
+        name: 'Grilled Salmon',
+        description:
+          'Salmon fillet marinated in garlic, olive oil, lime, and saffron, served with your choice of rice, naan, or salad.',
+        price: '£20.99',
       },
     ],
   },
@@ -339,46 +363,51 @@ export const menu: MenuCategory[] = [
         id: 'gheymeh',
         name: 'Gheymeh',
         description:
-          'Chunks of tenderloin lamb leg with split yellow peas, aubergine, and dried lime, slow cooked in a saffron and tomato sauce. Served with steamed rice.',
-        price: '£15.49',
+          'Chunks of boneless lamb leg with split peas, fried aubergine, and dried lime, slow cooked in a saffron and tomato sauce, served with saffron rice.',
+        price: '£16.49',
       },
       {
         id: 'fesenjan',
         name: 'Fesenjan',
-        description: 'A rich Persian stew made with ground walnuts, chicken, and pomegranate sauce, slow cooked. Served with steamed rice.',
-        price: '£15.49',
+        description:
+          'A rich Persian stew made with ground walnuts, chicken, and pomegranate sauce, served with saffron rice.',
+        price: '£17.99',
       },
       {
         id: 'ghormeh-sabzi',
         name: 'Ghormeh Sabzi',
-        description: 'Aromatic mixed herbs slow cooked with lamb, kidney beans, and dried limes. Served with steamed rice.',
-        price: '£15.49',
+        description:
+          'Aromatic mixed herbs slow cooked with lamb, red kidney beans, and dried limes, served with saffron rice.',
+        price: '£16.49',
         tags: ['popular'],
       },
       {
         id: 'okra-stew',
         name: 'Okra Stew',
-        description: 'Okra cooked in a rich tomato and saffron sauce, with diced lamb. Served with rice.',
-        price: '£25.49',
+        description:
+          'Okra cooked in a rich tomato and saffron sauce, with diced lamb, served with saffron rice.',
+        price: '£15.99',
       },
       {
         id: 'mahiche',
         name: 'Mahiche',
         description:
-          'Slow cooked lamb shank served with white saffron rice. Add: Zereshk Polo (Berry Rice) £3 · Baghali Polo (Broad Bean and Dill Rice) £3',
+          'Slow cooked lamb shank served with white saffron rice. Add: Zereshk Polo (Barberry Rice) £1.99 · Baghali Polo (Broad Beans and Dill Rice) £2.99',
         price: '£19.99',
       },
       {
         id: 'zereshk-polo-ba-morgh',
         name: 'Zereshk Polo Ba Morgh',
-        description: 'Saffron infused chicken with mixed berry rice, served with chicken thigh.',
-        price: '£15.49',
+        description:
+          'Steamed rice mixed with ruby-red barberries and slivered pistachios, served with chicken thigh.',
+        price: '£15.99',
       },
       {
         id: 'abgoosht',
         name: 'Abgoosht',
-        description: 'Traditional Persian stew made with lamb, red barberries and dried pomegranate, tomatoes. Served with fresh naan bread.',
-        price: '£15.49',
+        description:
+          'Traditional Persian stew made with slow cooked lamb chunks, mixed peas, grains, potatoes, and tomatoes, served with fresh naan bread.',
+        price: '£17.49',
       },
     ],
   },
@@ -399,34 +428,44 @@ export const menu: MenuCategory[] = [
         id: 'kashk-e-bademjan-veggie',
         name: 'Kashk-e Bademjan',
         description: 'Sautéed aubergine blended with walnuts, garlic, whey, and mint.',
-        price: '£5.49',
+        price: '£11.99',
         tags: ['v'],
       },
       {
         id: 'mirza-ghasemi-veggie',
         name: 'Mirza Ghasemi',
-        description: 'Smoked aubergine with tomatoes, egg, and garlic.',
-        price: '£5.99',
+        description: 'Smoked aubergines with tomatoes, egg, and garlic.',
+        price: '£11.95',
         tags: ['v'],
       },
       {
         id: 'gheymeh-veggie',
         name: 'Gheymeh',
-        description: 'Split peas and aubergine, slow cooked in a saffron and tomato sauce. Served with steamed rice.',
-        price: '£15.49',
+        description:
+          'Split peas, fried aubergine, and dried lime slow cooked in a saffron tomato sauce, served with saffron rice.',
+        price: '£12.99',
         tags: ['v'],
       },
       {
         id: 'fesenjan-veggie',
         name: 'Fesenjan',
-        description: 'Ground walnuts and pomegranate sauce, slow cooked. Served with steamed rice.',
+        description:
+          'Ground walnuts cooked in a rich pomegranate sauce, served with saffron rice and freshly fried aubergine.',
         price: '£15.49',
+        tags: ['v'],
+      },
+      {
+        id: 'ghormeh-sabzi-veggie',
+        name: 'Ghormeh Sabzi',
+        description:
+          'Aromatic mixed herbs cooked with red kidney beans and dried limes, served with saffron rice and freshly fried aubergine.',
+        price: '£13.49',
         tags: ['v'],
       },
       {
         id: 'okra-stew-veggie',
         name: 'Okra Stew',
-        description: 'Okra cooked in a rich tomato and saffron sauce, with mixed vegetables. Served with rice.',
+        description: 'Okra cooked in a rich tomato and saffron sauce, served with saffron rice.',
         price: '£13.49',
         tags: ['v'],
       },
@@ -444,29 +483,29 @@ export const menu: MenuCategory[] = [
         id: 'caesar-salad',
         name: 'Roman Heritage Caesar Salad',
         description:
-          'Air flown romaine lettuce with herbs and grilled chicken, garlic cheese bruschetta, and hard boiled egg, tossed in a rich Caesar dressing and finished with freshly grated Parmesan. Add: Bacon or Turkey Bacon £3 · Grilled Halloumi £3',
-        price: '£11.99',
+          'Air flown romaine lettuce with herbs and chicken strips and croutons, all tossed in a rich Caesar dressing and finished with freshly grated Parmesan.',
+        price: '£12.99',
       },
       {
         id: 'greek-salad',
         name: 'Greek Salad',
         description:
-          'Crisp baby gem lettuce, olives, feta cheese, cherry tomatoes, red onion, cucumber, and mixed herbs, finished with a bright lemon vinaigrette and oregano dressing. Add: Chicken Breast £3 · Smoked Salmon £4 · Grilled Halloumi £3',
+          'Crisp baby gem lettuce, olives, feta cheese, cherry tomatoes, red onion, cucumber, and mixed peppers, finished with a bright lemon and oregano dressing. Add: Chicken Strips £3 · Grilled Halloumi £3',
         price: '£9.99',
         tags: ['v'],
       },
       {
         id: 'salad-e-shirazi',
         name: 'Salad-e Shirazi',
-        description: 'Finely chopped cucumber, tomato and onion, dressed with fresh lemon juice and a touch of mint.',
-        price: '£5.99',
+        description: 'Finely chopped cucumber, tomato, and onion, dressed with fresh lemon juice and a touch of mint.',
+        price: '£5.49',
         tags: ['v'],
       },
       {
         id: 'mix-salad',
-        name: 'Mix Salad',
-        description: 'Tomato, cucumber, onion, mixed herbs and house dressing.',
-        price: '£4.49',
+        name: 'Mixed Salad',
+        description: 'Tomato, cucumber, onion, mix leaves, and house dressing.',
+        price: '£6.49',
         tags: ['v'],
       },
     ],
@@ -475,193 +514,119 @@ export const menu: MenuCategory[] = [
     id: 'brunch',
     name: 'Brunch',
     persianName: 'برانچ',
-    heroImage:
-      'https://images.unsplash.com/photo-1568901347635-c0230d796eb8?w=800&q=80',
-    featuredItemIds: [
-      'gourmet-burger',
-      'koobideh-kebab-wrap',
-      'chicken-kebab-wrap',
-      'club-sandwich',
-    ],
-    items: [
-      {
-        id: 'club-sandwich',
-        name: 'Club Sandwich',
-        description:
-          'A classic club sandwich with slow-cooked chicken breast, crispy bacon, egg mayonnaise, lettuce, and tomato, layered between two slices of white or brown bread. Served with chips and coleslaw. Halal option available.',
-        price: '£10.99',
-      },
-      {
-        id: 'artisan-grilled-panini',
-        name: 'Artisan Grilled Panini',
-        description:
-          'Served with salad garnish and coleslaw. Choose from: Ham, Mixed Leaves & Cheese · Tuna Mayo, Spring Onion & Cheddar · Green Pesto, Tomato & Mozzarella',
-        price: '£10.49',
-      },
-      {
-        id: 'grilled-chicken-caesar-wrap',
-        name: 'Grilled Chicken Caesar Wrap',
-        description: 'Crisp romaine lettuce dressed in Caesar sauce with grilled chicken. Served with chips and coleslaw.',
-        price: '£10.49',
-      },
-      {
-        id: 'chicken-kebab-wrap',
-        name: 'Chicken Kebab Wrap',
-        description:
-          'Packed with marinated chicken, garlic mayo, lettuce, red onion, tomato, and fresh basil. Served with chips and coleslaw.',
-        price: '£11.99',
-      },
-      {
-        id: 'koobideh-kebab-wrap',
-        name: 'Koobideh Kebab Wrap',
-        description:
-          'Packed with seasoned minced lamb koobideh, garlic mayo, lettuce, red onion, tomato, and fresh basil. Served with chips and coleslaw.',
-        price: '£12.99',
-      },
-      {
-        id: 'gourmet-burger',
-        name: 'Homemade Gourmet Burger',
-        description:
-          'Juicy beef patty served in a toasted brioche bun with melted cheddar cheese, crispy bacon or turkey bacon, crispy lettuce, tomato, red onion, and homemade burger sauce. Served with creamy coleslaw and chunky chips. Double up on beef and cheese for £3.00',
-        price: '£13.99',
-      },
-      {
-        id: 'chicken-burger',
-        name: 'Homemade Chicken Burger',
-        description:
-          'Grilled chicken breast served in a toasted brioche bun with fresh lettuce, tomato, red onion, cheese, and homemade burger sauce. Served with our signature chips and coleslaw.',
-        price: '£12.99',
-      },
-    ],
-  },
-  {
-    id: 'breakfast',
-    name: 'All Day Breakfast',
-    persianName: 'صبحانه',
+    // Reuses the old All Day Breakfast hero — the previous brunch image 404s on Unsplash.
     heroImage:
       'https://images.unsplash.com/photo-1525351484163-7529414344d8?w=800&q=80',
-    featuredItemIds: ['baba-breakfast', 'turkish-eggs', 'persian-omelette', 'nargesi'],
+    featuredItemIds: [
+      'baba-breakfast',
+      'persian-platter',
+      'koobideh-kebab-wrap',
+      'chops-and-eggs-royal',
+    ],
+    note: 'Served 11am – 3pm',
     items: [
       {
-        id: 'english-breakfast',
-        name: 'English Breakfast',
-        description:
-          'A hearty selection of Cumberland sausages, grilled bacon, roasted tomato, earthy Portobello mushroom, baked beans, hash brown potato, and your choice of free range eggs, served with artisan sourdough toast. Halal option available.',
-        price: '£13.49',
+        id: 'soup-of-the-day-brunch',
+        name: 'Soup of the Day',
+        description: "Chef's daily creation. Please enquire about today's flavour. Served with butter and toast.",
+        price: '£5.99',
       },
       {
-        id: 'veggie-english',
-        name: 'Veggie English',
+        id: 'caesar-salad-brunch',
+        name: 'Roman Heritage Caesar Salad',
         description:
-          'A delicious vegetarian breakfast featuring vegetarian sausages, hash brown, grilled tomato, Portobello mushroom, baked beans, and your choice of free range eggs, served with artisan sourdough toast.',
-        price: '£12.95',
-        tags: ['v'],
+          'Air flown romaine lettuce with herbs and chicken strips and croutons, all tossed in a rich Caesar dressing and finished with freshly grated Parmesan.',
+        price: '£12.99',
       },
       {
         id: 'baba-breakfast',
         name: 'Baba Breakfast for One',
         description:
-          'A generous Persian Mediterranean breakfast plate with 2 fried eggs, grilled halloumi, Turkish sujuk, feta cheese, fresh avocado, cucumber, tomato, mixed olives, butter, and fresh bread of your choice. Also available for two £29.99',
+          'A generous Turkish-Mediterranean breakfast platter with 2 fried eggs, grilled halloumi cheese, Turkish sujuk, feta cheese, fresh avocado, cucumber, tomatoes, mixed olives, clotted cream, honey, and butter, served with simit bread.',
         price: '£15.99',
       },
       {
-        id: 'smashed-avocado',
-        name: 'Smashed Avocado',
+        id: 'persian-platter',
+        name: 'Persian Platter for One',
         description:
-          'Crushed avocado on toasted sourdough bread, topped with grilled Portobello mushrooms, crispy beef or turkey bacon, and halloumi cheese, finished with a perfectly poached free range egg.',
-        price: '£11.49',
-        tags: ['v'],
-      },
-      {
-        id: 'nargesi',
-        name: 'Nargesi',
-        description: 'Fresh spinach and caramelised onion with free range eggs, cooked in the traditional Persian style. Served with bread of your choice.',
-        price: '£10.95',
-        tags: ['v'],
-      },
-      {
-        id: 'mirza-ghasemi-breakfast',
-        name: 'Mirza Ghasemi',
-        description: 'Smoked aubergine, tomatoes, egg, and garlic, served with bread of your choice.',
-        price: '£10.95',
+          'A generous Persian-Mediterranean breakfast platter with 2 fried eggs, feta cheese, fresh avocado, cucumber, tomatoes, mixed olives, clotted cream, honey, butter, jam, and walnuts, served with fresh taftoon bread.',
+        price: '£15.99',
       },
       {
         id: 'persian-omelette',
         name: 'Persian Omelette',
         description:
-          'Traditional Persian-style shakshuka, prepared with slow-cooked plum tomatoes, onions, and free range eggs, delicately seasoned with aromatic spices. Served with bread of your choice.',
+          'Traditional Persian-style shakshuka, prepared with slow cooked plum tomatoes, onions, and free range eggs, delicately seasoned with aromatic spices and served with fresh taftoon bread.',
         price: '£10.95',
       },
       {
-        id: 'benedict-classic',
-        name: 'The Benedict Classic',
-        description:
-          'English muffin topped with poached eggs and crispy bacon with hollandaise sauce. Choose from: Bacon · Ham · Wilted Spinach · Smashed Avocado · Smoked Salmon',
-        price: '£10.99',
-      },
-      {
-        id: 'turkish-eggs',
-        name: 'Turkish Eggs',
-        description:
-          'Two poached eggs served on creamy strained garlic yoghurt, topped with grilled sujuk, warm chilli butter, and fresh herbs. Served with Barbari bread.',
-        price: '£12.49',
-        tags: ['spicy'],
-      },
-      {
-        id: 'steak-and-eggs-royal',
-        name: 'Steak and Eggs Royal',
-        description: "A champion's breakfast featuring an 8oz sirloin steak paired with poached eggs, herb potatoes, and vine ripened tomatoes.",
-        price: '£19.99',
-      },
-      {
-        id: 'acai-bowl',
-        name: 'Tropical Açaí Bowl',
-        description: 'A delightful blend of granola, chia seeds, almond milk, açaí, coconut yoghurt, toasted nuts, fresh berries, and mango compote.',
-        price: '£8.49',
-        tags: ['v'],
-      },
-      {
-        id: 'yoghurt-bowl',
-        name: 'Homemade Yoghurt Bowl',
-        description: 'Creamy yoghurt bowl served with a delightful berry compote.',
-        price: '£8.49',
-        tags: ['v', 'gf'],
-      },
-      {
-        id: 'hot-porridge',
-        name: 'Hot Porridge',
-        description:
-          'A comforting bowl of porridge topped with mixed berries and honey. Alternative milk options available for £1: Soya · Oat · Almond',
-        price: '£7.99',
-        tags: ['v'],
+        id: 'mirza-ghasemi-breakfast',
+        name: 'Mirza Ghasemi',
+        description: 'Smoked aubergine, tomatoes, egg, and garlic, served with fresh taftoon bread.',
+        price: '£9.49',
       },
       {
         id: 'panir-bereshteh',
         name: 'Panir Bereshteh',
-        description: 'Traditional Persian style dish cooked with creamy white cheese and fragrant fresh dill. Served with bread of your choice.',
-        price: '£10.49',
+        description:
+          'Traditional Persian-style eggs cooked with creamy white cheese and fragrant fresh dill, served with fresh taftoon bread.',
+        price: '£9.99',
         tags: ['v'],
       },
       {
-        id: 'eggs-made-your-way',
-        name: 'Eggs Made Your Way',
+        id: 'nargesi',
+        name: 'Nargesi',
         description:
-          'Simple and satisfying, featuring two free range eggs, toasted sourdough, grilled tomatoes, and salad garnish. Add: Bacon £3 · Sausages £3 · Grilled Mushrooms £3 · Grilled Halloumi £4',
-        price: '£9.49',
+          'Fresh spinach and caramelised onion with free range eggs, cooked in the traditional Persian style and served with fresh taftoon bread.',
+        price: '£9.99',
+        tags: ['v'],
       },
       {
-        id: 'create-your-own-omelette',
-        name: 'Create Your Own Omelette',
+        id: 'club-sandwich',
+        name: 'Club Sandwich',
         description:
-          'Choose any 3 fillings: Ham, Cheese, Feta Cheese, Onion, Peppers, Tomato, Mushrooms, Chilli, Spinach, Kale. Additional fillings £1.49 each.',
-        price: '£11.49',
-        tags: ['v', 'gf'],
+          'A classic club sandwich with breaded chicken breast, turkey rasher, egg mayonnaise, lettuce, and tomato, layered between your choice of white or brown bread. Served with chips.',
+        price: '£10.99',
+      },
+      {
+        id: 'gourmet-burger',
+        name: 'Beef Burger',
+        description:
+          'A succulent, flame grilled premium gourmet beef patty served in a soft toasted bun with crisp lettuce, tomato, sliced red onion, crunchy pickles, and our signature house burger sauce. Served with chips.',
+        price: '£9.99',
+      },
+      {
+        id: 'chicken-burger',
+        name: 'Chicken Burger',
+        description:
+          'A tender, breaded chicken fillet served in a soft toasted bun with crisp lettuce, fresh tomato, sliced red onion, crunchy pickles, and creamy mayonnaise. Served with chips.',
+        price: '£9.99',
+      },
+      {
+        id: 'chops-and-eggs-royal',
+        name: 'Chops and Eggs Royal',
+        description: '3 lamb chops paired with fried eggs, chips, and grilled tomatoes.',
+        price: '£19.99',
+      },
+      {
+        id: 'chicken-kebab-wrap',
+        name: 'Crispy Chicken Wrap',
+        description:
+          'Packed with breaded chicken, garlic mayo, lettuce, red onion, tomato, and fresh basil. Served with chips and tzatziki sauce.',
+        price: '£11.99',
+      },
+      {
+        id: 'koobideh-kebab-wrap',
+        name: 'Kebab Wrap',
+        description:
+          'Packed with seasoned minced lamb koobideh, garlic mayo, lettuce, red onion, tomato, and fresh basil. Served with chips and tzatziki sauce.',
+        price: '£12.99',
       },
       {
         id: 'pancakes',
-        name: 'Deluxe French Toast or Pancakes',
+        name: 'Homemade American Pancakes',
         description:
-          'Homemade American pancakes or French toast. Choose from: Maple Syrup £10.99 · Nutella £11.99 · Fresh Mixed Berries, Raspberry Coulis & Chantilly Cream £12.99. Extra toppings: Nutella £1.99 · Mixed Berries £2.99 · Chantilly Cream £1.99 · Banana £2.49',
+          'Choose from: Maple Syrup £10.99 · Nutella £11.99 · Fresh Mixed Berries, Raspberry Coulis & Chantilly Cream £12.99. Extra toppings: Nutella £1.99 · Mixed Berries £2.99 · Chantilly Cream £1.99',
         price: '£10.99',
         tags: ['v'],
       },
@@ -673,19 +638,13 @@ export const menu: MenuCategory[] = [
     persianName: 'کودکان و افزودنی',
     heroImage:
       'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=800&q=80',
-    featuredItemIds: ['chicken-nugget', 'naan-bread', 'crispy-rice', 'basmati-rice'],
+    featuredItemIds: ['chicken-strips-kids', 'naan-bread', 'crispy-rice', 'basmati-rice'],
     items: [
       {
-        id: 'chicken-nugget',
-        name: 'Chicken Nugget with Chips & Peas',
-        description: "Kids' favourite — crispy chicken nuggets served with chips and peas.",
-        price: '£7.49',
-      },
-      {
-        id: 'fish-finger',
-        name: 'Fish Finger with Chips & Peas',
-        description: 'Golden fish fingers served with chips and peas.',
-        price: '£7.49',
+        id: 'chicken-strips-kids',
+        name: 'Chicken Strips with Chips',
+        description: "Kids' favourite — crispy chicken strips served with chips.",
+        price: '£5.99',
       },
       {
         id: 'naan-bread',
@@ -698,7 +657,7 @@ export const menu: MenuCategory[] = [
         id: 'extra-koobideh-skewer',
         name: 'Extra Koobideh Skewer',
         description: 'An additional skewer of minced lamb koobideh.',
-        price: '£6.49',
+        price: '£5.49',
       },
       {
         id: 'extra-grilled-tomato-skewer',
@@ -711,69 +670,69 @@ export const menu: MenuCategory[] = [
         id: 'sabzi-extra',
         name: 'Sabzi',
         description: 'A plate of fresh herbs.',
-        price: '£2.99',
+        price: '£4.49',
         tags: ['v'],
       },
       {
         id: 'basmati-rice',
         name: 'Basmati Rice',
         description: 'Steamed basmati rice.',
-        price: '£3.49',
+        price: '£4.99',
         tags: ['v'],
       },
       {
         id: 'broad-beans-rice',
         name: 'Broad Beans Rice',
         description: 'Baghali polo — dill and broad bean rice.',
-        price: '£3.99',
+        price: '£5.99',
         tags: ['v'],
       },
       {
         id: 'barberry-rice',
         name: 'Barberry Rice',
         description: 'Zereshk polo — barberry and saffron rice.',
-        price: '£3.99',
+        price: '£5.99',
         tags: ['v'],
       },
       {
         id: 'greek-yoghurt',
         name: 'Greek Yoghurt',
         description: 'A side of thick Greek yoghurt.',
-        price: '£2.99',
+        price: '£4.49',
         tags: ['v'],
       },
       {
         id: 'extra-boneless-chicken',
         name: 'Extra Boneless Chicken',
         description: 'An additional portion of grilled boneless chicken.',
-        price: '£6.49',
+        price: '£8.99',
       },
       {
         id: 'crispy-rice',
         name: 'Crispy Rice',
         description: 'Tahdig — the golden, crispy bottom layer of saffron rice.',
-        price: '£3.49',
+        price: '£6.49',
         tags: ['v'],
       },
       {
         id: 'grilled-onion',
         name: 'Grilled Onion',
         description: 'Charcoal-grilled onion.',
-        price: '£2.49',
+        price: '£3.49',
         tags: ['v'],
       },
       {
         id: 'grilled-chilli',
-        name: 'Grilled Chilli',
+        name: 'Grilled Chilli (Hot)',
         description: 'Charcoal-grilled hot chilli pepper.',
-        price: '£2.49',
+        price: '£3.49',
         tags: ['v', 'spicy'],
       },
       {
         id: 'fried-egg-extra',
         name: 'Fried Egg',
         description: 'A side of fried egg.',
-        price: '£2.99',
+        price: '£1.99',
         tags: ['v'],
       },
       {

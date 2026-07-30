@@ -27,6 +27,11 @@ export default function MenuCategory({
         <p dir="rtl" lang="fa" className="mt-1 font-nastaliq text-lg text-baba-gold/80">
           {category.persianName}
         </p>
+        {category.note && (
+          <p className="mt-2 font-inter text-xs uppercase tracking-widest text-baba-gold/70">
+            {category.note}
+          </p>
+        )}
         {isFiltering && (
           <p className="mt-1 font-inter text-xs text-baba-cream/40">
             {items.length} {items.length === 1 ? 'item' : 'items'}

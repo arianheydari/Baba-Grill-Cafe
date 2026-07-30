@@ -32,7 +32,7 @@ function getRestaurantStatus(): RestaurantStatus {
     const endMinutes = isWeekendRange ? 23 * 60 : 22 * 60 + 30; // 11:00 PM or 10:30 PM
 
     const isOpen = totalMinutes >= startMinutes && totalMinutes < endMinutes;
-    
+
     const closingTimeStr = isWeekendRange ? '11:00 PM' : '10:30 PM';
     const nextOpeningStr = '11:00 AM';
 
