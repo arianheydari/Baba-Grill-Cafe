@@ -1,3 +1,4 @@
+import { BOOKINGS_PHONE_ONLY } from '@/lib/booking/mode';
 import { contactInfo, hours } from './hours';
 
 export interface FaqItem {
@@ -14,8 +15,10 @@ export const faqs: FaqItem[] = [
   {
     id: 'book-table',
     question: 'Do I need to book a table at Baba Cafe & Grill?',
-    answer:
-      'Booking is recommended, especially for evenings, weekends, and group visits. You can reserve a table through the booking button on the website, or contact the restaurant directly by phone or email.',
+    // Phone-only while the client's email is down — see RESTORE_ONLINE_BOOKING.md.
+    answer: BOOKINGS_PHONE_ONLY
+      ? `Booking is recommended, especially for evenings, weekends, and group visits. Online booking is temporarily unavailable, so please call the restaurant on ${contactInfo.phone} and our team will arrange your table.`
+      : 'Booking is recommended, especially for evenings, weekends, and group visits. You can reserve a table through the booking button on the website, or contact the restaurant directly by phone or email.',
   },
   {
     id: 'walk-ins',

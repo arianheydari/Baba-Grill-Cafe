@@ -1,10 +1,24 @@
 import type { DateAvailabilityRule } from '@/lib/booking/availability';
 import { getAvailabilityRules } from '@/lib/booking/availabilityStore';
+import { BOOKINGS_PHONE_ONLY } from '@/lib/booking/mode';
 import { buildN8nPayload, forwardBookingToN8n } from '@/lib/booking/n8n';
 import { validateBookingPayload } from '@/lib/booking/validateBooking';
+import { contactInfo } from '@/lib/data/hours';
 import { NextResponse } from 'next/server';
 
 export async function POST(request: Request) {
+  // Bookings are taken by phone while the client's email is down. Refuse before
+  // anything else, so a stale tab, cached page or bot can't file a reservation
+  // nobody would ever see. See RESTORE_ONLINE_BOOKING.md.
+  if (BOOKINGS_PHONE_ONLY) {
+    return NextResponse.json(
+      {
+        error: `Online booking is temporarily unavailable. Please call us on ${contactInfo.phone} to reserve a table.`,
+      },
+      { status: 503 },
+    );
+  }
+
   let body: unknown;
 
   try {

@@ -11,6 +11,8 @@ import {
 } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Check, CheckCircle, ChevronLeft, ChevronRight, Minus, Plus, X } from 'lucide-react';
+import BookingCallPanel from '@/components/ui/BookingCallPanel';
+import { BOOKINGS_PHONE_ONLY } from '@/lib/booking/mode';
 import { BOOKING_OCCASIONS } from '@/lib/booking/occasions';
 import {
   getAvailabilityNotesForMonth,
@@ -728,7 +730,7 @@ const stepVariants = {
 
 export default function BookingModal() {
   const { isOpen, closeModal } = useBooking();
-  const availabilityRules = useAvailabilityRules(isOpen);
+  const availabilityRules = useAvailabilityRules(isOpen && !BOOKINGS_PHONE_ONLY);
 
   const [step,      setStep]      = useState<1 | 2 | 3>(1);
   const [direction, setDirection] = useState<1 | -1>(1);
@@ -741,6 +743,7 @@ export default function BookingModal() {
   const step1Ref  = useRef<HTMLButtonElement>(null);
   const step2Ref  = useRef<HTMLButtonElement>(null);
   const step3Ref  = useRef<HTMLInputElement>(null);
+  const callRef   = useRef<HTMLAnchorElement>(null);
   const baseId    = useId();
   const formId    = `${baseId}-form`;
 
@@ -759,7 +762,8 @@ export default function BookingModal() {
   useEffect(() => {
     if (!isOpen) return;
     const focusRefs = [step1Ref, step2Ref, step3Ref];
-    const t = window.setTimeout(() => focusRefs[step - 1].current?.focus(), 340);
+    const target = BOOKINGS_PHONE_ONLY ? callRef : focusRefs[step - 1];
+    const t = window.setTimeout(() => target.current?.focus(), 340);
     return () => window.clearTimeout(t);
   }, [step, isOpen]);
 
@@ -890,8 +894,12 @@ export default function BookingModal() {
               <X size={22} />
             </button>
 
-            {/* ── Success state ── */}
-            {submitted ? (
+            {BOOKINGS_PHONE_ONLY ? (
+              /* Bookings are taken by phone — see RESTORE_ONLINE_BOOKING.md.
+                 The wizard below is intact and returns when the flag flips. */
+              <BookingCallPanel ref={callRef} titleId={`${baseId}-title`} />
+            ) : submitted ? (
+              /* ── Success state ── */
               <div className="flex flex-col items-center py-10 text-center">
                 <CheckCircle className="text-baba-gold" size={56} />
                 <h2 className="mt-5 font-cormorant text-3xl italic text-baba-cream">
