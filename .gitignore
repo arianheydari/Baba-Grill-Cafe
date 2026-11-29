@@ -22,3 +22,5 @@ public/mobile hero/
 
 # Local availability-rules storage (dev fallback when no Redis is configured)
 /.data
+# Cloudflare static build
+/.static-aside
