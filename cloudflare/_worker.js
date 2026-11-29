@@ -83,7 +83,8 @@ export default {
     const ours = url.hostname === CANONICAL || url.hostname === APEX;
 
     // Same as on Vercel: http -> https and bare domain -> www (308).
-    if (ours && (url.protocol === 'http:' || url.hostname === APEX)) {
+    // (except ACME/.well-known, so Cloudflare can validate the domain certificate).
+    if (ours && !url.pathname.startsWith('/.well-known/') && (url.protocol === 'http:' || url.hostname === APEX)) {
       return Response.redirect(`https://${CANONICAL}${url.pathname}${url.search}`, 308);
     }
 
