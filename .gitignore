@@ -24,3 +24,4 @@ public/mobile hero/
 /.data
 # Cloudflare static build
 /.static-aside
+/.wrangler
