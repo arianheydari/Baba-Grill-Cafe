@@ -59,7 +59,10 @@ export default {
       return new Response('Method not allowed', { status: 405, headers: { Allow: 'GET, HEAD' } });
     }
     const url = new URL(request.url);
-    // Same as on Vercel: bare domain 308 -> www.
+    // Same as on Vercel: http -> https, bare domain 308 -> www.
+    if (url.protocol === 'http:' && url.hostname.endsWith('babacafegrill.co.uk')) {
+      return Response.redirect(`https://www.babacafegrill.co.uk${url.pathname}${url.search}`, 308);
+    }
     if (url.hostname === 'babacafegrill.co.uk') {
       return Response.redirect(`https://www.babacafegrill.co.uk${url.pathname}${url.search}`, 308);
     }
@@ -113,6 +116,12 @@ export default {
     headers.set('Content-Length', String(end - start + 1));
     if (request.method === 'HEAD') return new Response(null, { status, headers });
     const body = readRange(env, key, info, start, end);
+    if (body instanceof ReadableStream && typeof FixedLengthStream !== 'undefined') {
+      // Keep Content-Length on streamed responses so the CDN cache can serve Range requests (206).
+      const { readable, writable } = new FixedLengthStream(end - start + 1);
+      body.pipeTo(writable);
+      return new Response(readable, { status, headers });
+    }
     return new Response(body, { status, headers });
   },
 };
