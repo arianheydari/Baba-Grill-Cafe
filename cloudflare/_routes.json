@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "include": ["/*"],
+  "exclude": [
+    "/_next/static/*",
+    "/images/*",
+    "/Bottom/*",
+    "/og/*",
+    "/fonts/*",
+    "/hero.mp4",
+    "/hero-mobile.mp4",
+    "/hero-poster.webp",
+    "/hero-mobile-poster.webp",
+    "/logo.webp",
+    "/icon.png",
+    "/apple-icon.png",
+    "/favicon.ico"
+  ]
+}
