@@ -59,6 +59,10 @@ export default {
       return new Response('Method not allowed', { status: 405, headers: { Allow: 'GET, HEAD' } });
     }
     const url = new URL(request.url);
+    // Same as on Vercel: bare domain 308 -> www.
+    if (url.hostname === 'babacafegrill.co.uk') {
+      return Response.redirect(`https://www.babacafegrill.co.uk${url.pathname}${url.search}`, 308);
+    }
     let path;
     try { path = decodeURIComponent(url.pathname); } catch { path = url.pathname; }
     if (path.includes('::') || path === '/__parts') path = '/__nope';
