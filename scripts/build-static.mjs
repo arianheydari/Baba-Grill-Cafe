@@ -8,11 +8,12 @@
  * 2. The hero videos in public/ are masters (31 MB / 10 MB). Pages rejects
  *    files over 25 MiB and they were the main bandwidth cost, so the copies in
  *    out/ are re-encoded with ffmpeg-static (~8 MB / ~5 MB).
- * 3. cloudflare/_worker.js, _routes.json and _headers are copied into out/.
+ * 3. cloudflare/_worker.js (with the video sizes filled in), _routes.json and
+ *    _headers are copied into out/.
  *
  * Run: npm run build:static   (output: out/)
  */
-import { existsSync, renameSync, mkdirSync, copyFileSync, statSync, readdirSync, rmSync } from 'node:fs';
+import { existsSync, renameSync, mkdirSync, copyFileSync, statSync, readdirSync, rmSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
@@ -64,8 +65,17 @@ for (const [name, quality] of videos) {
   console.log(`${name}: ${(statSync(src).size / 1e6).toFixed(1)} MB -> ${(statSync(dest).size / 1e6).toFixed(1)} MB`);
 }
 
-// 3. Cloudflare Pages config files
-for (const f of ['_worker.js', '_routes.json', '_headers']) copyFileSync(join('cloudflare', f), join('out', f));
+// 3. Cloudflare Pages config files. The worker needs each video's size to
+// answer Range requests while streaming.
+const sizes = {};
+for (const [name] of videos) {
+  const p = join('out', name);
+  if (existsSync(p)) sizes[`/${name}`] = statSync(p).size;
+}
+const worker = readFileSync(join('cloudflare', '_worker.js'), 'utf8');
+if (!worker.includes('__VIDEO_SIZES__')) throw new Error('_worker.js is missing the __VIDEO_SIZES__ placeholder');
+writeFileSync(join('out', '_worker.js'), worker.replace('__VIDEO_SIZES__', JSON.stringify(sizes)));
+for (const f of ['_routes.json', '_headers']) copyFileSync(join('cloudflare', f), join('out', f));
 
 // Pages rejects files over 25 MiB: fail the build here rather than at upload.
 const tooBig = [];

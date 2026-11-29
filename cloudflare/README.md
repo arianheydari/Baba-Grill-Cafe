@@ -27,9 +27,12 @@ it to production automatically (pushes to other branches get preview URLs).
 - `_worker.js` (Pages advanced mode) serves pages from the static assets
   (`env.ASSETS`), redirects http -> https and the bare domain -> www (308),
   returns the 404 page for `/admin*` and `/api*`, and adds security headers.
-- `_routes.json` keeps videos, images and `/_next/static` off the worker, so
-  they are served straight from the Pages asset server and don't count
-  towards the free plan's 100k worker requests a day.
+- The hero videos go through the worker because the Pages asset server ignores
+  Range requests (Safari needs 206 replies). The build bakes each video's size
+  into the worker so it can stream just the requested bytes.
+- `_routes.json` keeps images and `/_next/static` off the worker, so they are
+  served straight from the Pages asset server and don't count towards the
+  free plan's 100k worker requests a day.
 - `_headers` sets security headers and cache lifetimes for those files.
 
 ## Going back to Vercel / online booking
