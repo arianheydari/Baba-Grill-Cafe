@@ -1,6 +1,7 @@
 'use client';
 
-import { motion, useReducedMotion, type Variants } from 'framer-motion';
+import { usePrefersReducedMotion } from '@/lib/hooks/usePrefersReducedMotion';
+import { motion, type Variants } from 'framer-motion';
 import type { MenuItem as MenuItemType, MenuTag } from '@/lib/data/menu';
 import { staggerItem } from '@/components/ui/StaggerContainer';
 
@@ -22,7 +23,7 @@ interface MenuItemProps {
 }
 
 export default function MenuItem({ item, instant = false }: MenuItemProps) {
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = usePrefersReducedMotion();
   const snappy = instant || prefersReducedMotion;
 
   const cardVariants: Variants = snappy

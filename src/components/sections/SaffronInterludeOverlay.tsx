@@ -25,40 +25,29 @@ export default function SaffronInterludeOverlay({
   revealComplete,
   firstInteraction,
 }: SaffronInterludeOverlayProps) {
-  const [hintEligible, setHintEligible] = useState(false);
-  const [hintVisible, setHintVisible] = useState(false);
-  const [coarsePointer, setCoarsePointer] = useState(false);
+  const [hint, setHint] = useState<string | null>(null);
 
-  // Read sessionStorage + pointer type on client — safe from SSR
   useEffect(() => {
-    const alreadyDismissed = sessionStorage.getItem(HINT_SESSION_KEY) === '1';
-    setHintEligible(!alreadyDismissed);
-    setCoarsePointer(window.matchMedia('(pointer: coarse)').matches);
-  }, []);
-
-  // Delay hint until after copy finishes animating in
-  useEffect(() => {
-    if (!revealComplete || !hintEligible) return;
-    const t = setTimeout(() => setHintVisible(true), COPY_TO_HINT_DELAY_MS);
-    return () => clearTimeout(t);
-  }, [revealComplete, hintEligible]);
-
-  // Auto-dismiss after display duration
-  useEffect(() => {
-    if (!hintVisible) return;
-    const t = setTimeout(() => {
-      setHintVisible(false);
+    if (firstInteraction) {
       sessionStorage.setItem(HINT_SESSION_KEY, '1');
-    }, HINT_AUTOHIDE_MS);
-    return () => clearTimeout(t);
-  }, [hintVisible]);
+      return;
+    }
+    if (!revealComplete || sessionStorage.getItem(HINT_SESSION_KEY) === '1') return;
 
-  // Dismiss immediately on first pointer / touch
-  useEffect(() => {
-    if (!firstInteraction) return;
-    setHintVisible(false);
-    sessionStorage.setItem(HINT_SESSION_KEY, '1');
-  }, [firstInteraction]);
+    const show = setTimeout(() => {
+      const coarse = window.matchMedia('(pointer: coarse)').matches;
+      setHint(coarse ? 'Tap to scatter' : 'Drag to scatter');
+    }, COPY_TO_HINT_DELAY_MS);
+    const hide = setTimeout(() => {
+      setHint(null);
+      sessionStorage.setItem(HINT_SESSION_KEY, '1');
+    }, COPY_TO_HINT_DELAY_MS + HINT_AUTOHIDE_MS);
+
+    return () => {
+      clearTimeout(show);
+      clearTimeout(hide);
+    };
+  }, [revealComplete, firstInteraction]);
 
   return (
     <div
@@ -92,7 +81,7 @@ export default function SaffronInterludeOverlay({
 
       {/* Whisper hint — single session, coarse / fine pointer aware */}
       <AnimatePresence>
-        {hintVisible && (
+        {hint && !firstInteraction && (
           <motion.p
             key="saffron-whisper"
             initial={{ opacity: 0 }}
@@ -101,7 +90,7 @@ export default function SaffronInterludeOverlay({
             transition={{ duration: 0.5 }}
             className="mt-5 font-inter text-xs uppercase tracking-[0.2em] text-baba-cream/30"
           >
-            {coarsePointer ? 'Tap to scatter' : 'Drag to scatter'}
+            {hint}
           </motion.p>
         )}
       </AnimatePresence>

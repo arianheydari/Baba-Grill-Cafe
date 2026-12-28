@@ -32,7 +32,7 @@ const BookingCallPanel = forwardRef<HTMLAnchorElement, { titleId: string }>(
           ref={ref}
           href={`tel:${contactInfo.phone.replace(/\s/g, '')}`}
           aria-label={`Call Baba on ${contactInfo.phone} to book a table`}
-          className="mt-6 flex min-h-[56px] w-full items-center justify-center gap-3 bg-baba-gold px-6 py-3 font-cormorant text-2xl italic text-baba-black transition-colors hover:bg-baba-gold-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-baba-gold focus-visible:ring-offset-2 focus-visible:ring-offset-baba-charcoal"
+          className="mt-6 flex min-h-[56px] w-full items-center justify-center gap-3 bg-baba-gold px-6 py-3 font-cormorant text-2xl italic text-baba-black transition-colors hover:bg-baba-gold-light focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-baba-gold focus-visible:ring-offset-2 focus-visible:ring-offset-baba-charcoal"
         >
           <Phone size={20} aria-hidden="true" />
           {contactInfo.phone}

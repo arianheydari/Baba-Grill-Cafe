@@ -5,13 +5,9 @@ import { BeeMark } from '@/components/layout/Logo';
 
 export default function BeeCursor() {
   const beeRef = useRef<HTMLDivElement>(null);
-  const isTouch = useRef(false);
 
   useEffect(() => {
-    if (window.matchMedia('(pointer: coarse)').matches) {
-      isTouch.current = true;
-      return;
-    }
+    if (window.matchMedia('(pointer: coarse)').matches) return;
 
     const bee = beeRef.current;
     if (!bee) return;
@@ -37,8 +33,6 @@ export default function BeeCursor() {
       document.documentElement.style.cursor = '';
     };
   }, []);
-
-  if (isTouch.current) return null;
 
   return (
     <div

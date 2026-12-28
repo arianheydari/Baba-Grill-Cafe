@@ -1,7 +1,8 @@
 'use client';
 
+import { usePrefersReducedMotion } from '@/lib/hooks/usePrefersReducedMotion';
 import Image from 'next/image';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import type { MenuCategory as MenuCategoryType, MenuItem as MenuItemType } from '@/lib/data/menu';
 import MenuItem from './MenuItem';
 
@@ -16,7 +17,7 @@ export default function MenuCategory({
   items,
   isFiltering = false,
 }: MenuCategoryProps) {
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = usePrefersReducedMotion();
 
   return (
     <section id={category.id} className="scroll-mt-32">
@@ -40,11 +41,11 @@ export default function MenuCategory({
       </div>
 
       {category.heroImage && (
-        <div className="mb-8 overflow-hidden rounded-sm">
+        <div className="mb-8 overflow-hidden rounded-xs">
           <motion.div
             whileHover={prefersReducedMotion ? undefined : { rotate: 1.5, scale: 1.02 }}
             transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-            className="relative aspect-[21/6] w-full overflow-hidden"
+            className="relative aspect-21/6 w-full overflow-hidden"
           >
             <Image
               src={category.heroImage}
@@ -53,7 +54,7 @@ export default function MenuCategory({
               sizes="(max-width: 1024px) 100vw, 832px"
               className="object-cover object-center"
             />
-            <div className="absolute inset-0 bg-gradient-to-r from-baba-black/60 via-transparent to-baba-black/60" />
+            <div className="absolute inset-0 bg-linear-to-r from-baba-black/60 via-transparent to-baba-black/60" />
           </motion.div>
         </div>
       )}

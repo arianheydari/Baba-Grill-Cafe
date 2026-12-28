@@ -13,9 +13,7 @@ import {
 import { buildPageMetadata } from '@/lib/metadata/pages';
 
 interface ArticlePageProps {
-  params: {
-    slug: string;
-  };
+  params: Promise<{ slug: string }>;
 }
 
 export function generateStaticParams() {
@@ -24,8 +22,9 @@ export function generateStaticParams() {
   }));
 }
 
-export function generateMetadata({ params }: ArticlePageProps): Metadata {
-  const article = getArticleBySlug(params.slug);
+export async function generateMetadata({ params }: ArticlePageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const article = getArticleBySlug(slug);
 
   if (!article) {
     return {};
@@ -40,8 +39,9 @@ export function generateMetadata({ params }: ArticlePageProps): Metadata {
   });
 }
 
-export default function ArticlePage({ params }: ArticlePageProps) {
-  const article = getArticleBySlug(params.slug);
+export default async function ArticlePage({ params }: ArticlePageProps) {
+  const { slug } = await params;
+  const article = getArticleBySlug(slug);
 
   if (!article) {
     notFound();
@@ -70,7 +70,7 @@ export default function ArticlePage({ params }: ArticlePageProps) {
       />
       <PageTransition>
         <article>
-          <section className="relative flex min-h-[20rem] items-center justify-center overflow-hidden bg-baba-charcoal px-6 py-24 text-center">
+          <section className="relative flex min-h-80 items-center justify-center overflow-hidden bg-baba-charcoal px-6 py-24 text-center">
             <PersianPattern opacity={0.06} />
             <div className="relative z-10 mx-auto max-w-4xl">
               <p

@@ -32,10 +32,7 @@ export function useSequentialGlow(
   const [activeIndex, setActiveIndex] = useState(-1);
 
   useEffect(() => {
-    if (!enabled || itemCount <= 0) {
-      setActiveIndex(-1);
-      return;
-    }
+    if (!enabled || itemCount <= 0) return;
 
     let cancelled = false;
     let timeoutId: ReturnType<typeof setTimeout>;
@@ -75,5 +72,5 @@ export function useSequentialGlow(
     itemGapMs,
   ]);
 
-  return activeIndex;
+  return enabled && activeIndex < itemCount ? activeIndex : -1;
 }

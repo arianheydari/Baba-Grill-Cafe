@@ -1,6 +1,7 @@
 'use client';
 
-import { motion, useReducedMotion } from 'framer-motion';
+import { usePrefersReducedMotion } from '@/lib/hooks/usePrefersReducedMotion';
+import { motion } from 'framer-motion';
 
 interface SectionDividerProps {
   className?: string;
@@ -12,7 +13,7 @@ interface SectionDividerProps {
  * The central diamond spins once when it enters the viewport.
  */
 export default function SectionDivider({ className = '' }: SectionDividerProps) {
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = usePrefersReducedMotion();
 
   return (
     <div className={`flex items-center justify-center py-6 md:py-8 ${className}`}>

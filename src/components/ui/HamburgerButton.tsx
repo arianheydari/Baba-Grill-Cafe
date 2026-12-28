@@ -16,7 +16,7 @@ export default function HamburgerButton({
   className = '',
 }: HamburgerButtonProps) {
   const lineBase =
-    'absolute inset-x-0 h-0.5 rounded-full bg-current transition-[transform,opacity,top] duration-[280ms] ease-[cubic-bezier(0.4,0,0.2,1)]';
+    'absolute inset-x-0 h-0.5 rounded-full bg-current transition-[transform,opacity,top] duration-280 ease-in-out';
 
   return (
     <button
@@ -28,7 +28,7 @@ export default function HamburgerButton({
       className={[
         'relative flex h-11 w-11 items-center justify-center',
         'text-baba-cream transition-colors hover:text-baba-gold',
-        'focus-visible:outline-none focus-visible:ring-2',
+        'focus-visible:outline-hidden focus-visible:ring-2',
         'focus-visible:ring-baba-gold focus-visible:ring-offset-2',
         'focus-visible:ring-offset-baba-black',
         className,

@@ -206,7 +206,7 @@ export default function MenuPage() {
       {/* Menu sections */}
       <div className="mx-auto max-w-5xl px-6 py-16">
         {isFiltering && totalVisibleItems === 0 ? (
-          <div className="rounded-sm border border-baba-gold/20 bg-baba-charcoal/50 px-8 py-16 text-center">
+          <div className="rounded-xs border border-baba-gold/20 bg-baba-charcoal/50 px-8 py-16 text-center">
             <p className="font-cormorant text-2xl italic text-baba-cream">
               No items match these filters
             </p>

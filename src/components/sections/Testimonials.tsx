@@ -1,7 +1,8 @@
 'use client';
 
+import { usePrefersReducedMotion } from '@/lib/hooks/usePrefersReducedMotion';
 import { useRef } from 'react';
-import { motion, useInView, useReducedMotion } from 'framer-motion';
+import { motion, useInView } from 'framer-motion';
 import { Star } from 'lucide-react';
 import PersianPattern from '@/components/ui/PersianPattern';
 import SectionHeader from '@/components/ui/SectionHeader';
@@ -12,7 +13,7 @@ import { testimonials } from '@/lib/data/testimonials';
 function AnimatedStars({ rating }: { rating: number }) {
   const ref = useRef<HTMLDivElement>(null);
   const isInView = useInView(ref, { once: true });
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = usePrefersReducedMotion();
 
   return (
     <div ref={ref} className="flex gap-1">
@@ -87,7 +88,7 @@ export default function Testimonials() {
             rel="noopener noreferrer"
             whileHover={{ scale: 1.04 }}
             whileTap={{ scale: 0.98 }}
-            className="inline-flex min-h-[44px] items-center justify-center border border-baba-cream/30 px-8 py-3 font-cormorant text-lg italic tracking-wide text-baba-cream transition-colors duration-300 hover:border-baba-gold hover:bg-baba-gold hover:text-baba-black focus:outline-none focus-visible:ring-2 focus-visible:ring-baba-gold-light"
+            className="inline-flex min-h-[44px] items-center justify-center border border-baba-cream/30 px-8 py-3 font-cormorant text-lg italic tracking-wide text-baba-cream transition-colors duration-300 hover:border-baba-gold hover:bg-baba-gold hover:text-baba-black focus:outline-hidden focus-visible:ring-2 focus-visible:ring-baba-gold-light"
           >
             See all reviews on Google
           </motion.a>

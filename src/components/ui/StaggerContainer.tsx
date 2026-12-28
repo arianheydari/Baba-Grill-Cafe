@@ -1,6 +1,6 @@
 'use client';
 
-import { motion } from 'framer-motion';
+import { motion, type Variants } from 'framer-motion';
 import type { ReactNode } from 'react';
 
 interface StaggerContainerProps {
@@ -9,7 +9,7 @@ interface StaggerContainerProps {
   staggerChildren?: number;
 }
 
-export const staggerItem = {
+export const staggerItem: Variants = {
   hidden: { opacity: 0, y: 40 },
   show: {
     opacity: 1,

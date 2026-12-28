@@ -5,6 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { menu, type MenuCategory, type MenuItem } from '@/lib/data/menu';
 import { getTeaserItems } from '@/lib/menu/getTeaserItems';
+import { usePrefersReducedMotion } from '@/lib/hooks/usePrefersReducedMotion';
 
 function CategoryTabs({
   selectedCategory,
@@ -51,7 +52,7 @@ function CategoryTabs({
                 focusTab(nextId);
               }
             }}
-            className={`inline-flex min-h-[44px] shrink-0 items-center border-b-2 px-3 py-2 font-inter text-xs uppercase tracking-widest transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-baba-gold focus-visible:ring-offset-2 focus-visible:ring-offset-baba-black ${
+            className={`inline-flex min-h-[44px] shrink-0 items-center border-b-2 px-3 py-2 font-inter text-xs uppercase tracking-widest transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-baba-gold focus-visible:ring-offset-2 focus-visible:ring-offset-baba-black ${
               selected
                 ? 'border-baba-gold text-baba-gold'
                 : 'border-transparent text-baba-cream/50 hover:text-baba-cream/75'
@@ -72,15 +73,15 @@ function CategoryHero({ category }: { category: MenuCategory }) {
 
   return (
     <div className="relative mt-4 overflow-hidden border border-baba-gold/20 bg-baba-charcoal sm:mt-5">
-      <div className="relative aspect-[16/10] w-full">
+      <div className="relative aspect-16/10 w-full">
         <Image
           src={heroImage}
           alt={`${category.name} — signature dish`}
           fill
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 100vw, 50vw"
-          className="object-cover grayscale-[15%]"
+          className="object-cover grayscale-15"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-baba-black/80 via-baba-black/20 to-transparent" />
+        <div className="absolute inset-0 bg-linear-to-t from-baba-black/80 via-baba-black/20 to-transparent" />
         <div className="absolute bottom-0 left-0 p-4">
           <h3 className="font-cormorant text-2xl italic text-baba-cream md:text-3xl">
             {category.name}
@@ -155,27 +156,19 @@ export default function MenuExplorerPanel({
   visible: boolean;
 }) {
   const [renderedCategory, setRenderedCategory] = useState(selectedCategory);
-  const [fade, setFade] = useState(1);
-  const prefersReducedMotion =
-    typeof window !== 'undefined' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const prefersReducedMotion = usePrefersReducedMotion();
+  const fade = selectedCategory === renderedCategory ? 1 : 0;
 
   useEffect(() => {
     if (selectedCategory === renderedCategory) return;
-    if (prefersReducedMotion) {
-      setRenderedCategory(selectedCategory);
-      return;
-    }
-    setFade(0);
     const t = window.setTimeout(() => {
       setRenderedCategory(selectedCategory);
-      setFade(1);
-    }, 180);
+    }, prefersReducedMotion ? 0 : 180);
     return () => window.clearTimeout(t);
   }, [selectedCategory, renderedCategory, prefersReducedMotion]);
 
-  const category =
-    menu.find((c) => c.id === renderedCategory) ?? menu[0];
+  const visibleCategory = prefersReducedMotion ? selectedCategory : renderedCategory;
+  const category = menu.find((c) => c.id === visibleCategory) ?? menu[0];
   const teaserItems = getTeaserItems(category);
 
   return (

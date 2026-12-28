@@ -7,14 +7,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ```bash
 npm run dev      # start dev server at http://localhost:3000
 npm run build    # production build
-npm run lint     # ESLint via next lint
+npm run lint     # ESLint CLI
+npm run typecheck # generate route types and run TypeScript 7
 ```
 
 No test suite is configured.
 
 ## Architecture
 
-**Next.js 14 App Router** site for a Persian restaurant. Site content (menu, testimonials, hours) is static TypeScript data — no database for content. Bookings POST to `/api/bookings`, which validates and forwards to an n8n webhook. Booking availability rules are runtime data (see below).
+**Next.js 16 App Router with React 19** site for a Persian restaurant. Site content (menu, testimonials, hours) is static TypeScript data. Bookings are currently phone-only. When online booking is enabled, `/api/bookings` validates submissions and forwards them to an n8n webhook. Booking availability rules are runtime data (see below).
 
 ### Data layer
 
@@ -36,18 +37,18 @@ Availability rules (`closed` = fully booked day, `limited` = last-bookable-time 
 - `src/lib/booking/availabilityStore.ts` — server-only persistence: Upstash Redis REST (`UPSTASH_REDIS_REST_URL`/`TOKEN` or `KV_REST_API_*`) with a `.data/` JSON file fallback for local dev.
 - `GET /api/availability` — public; the modal loads rules via `useAvailabilityRules(isOpen)`. Fails open (empty rules) so bookings never hard-block on storage.
 - `/api/bookings` re-checks rules server-side, so closed days are enforced even if the UI is bypassed.
-- Admin: `/admin` (dashboard) + `/admin/login`. Auth = `ADMIN_USERNAME`/`ADMIN_PASSWORD` env vars, HMAC-signed cookie (`src/lib/admin/session.ts`, edge-safe Web Crypto), enforced by `src/middleware.ts` for `/admin` and `/api/admin/*`. Rules CRUD via `GET`/`PUT /api/admin/availability`.
+- `src/proxy.ts` protects `/admin` and `/api/admin/*` with an HMAC-signed session cookie (`src/lib/admin/session.ts`). The login page at `/admin/login` uses `ADMIN_USERNAME` and `ADMIN_PASSWORD`. The dashboard reads and updates rules via `GET` and `PUT /api/admin/availability`.
 - Admin pages render without the public-site chrome — `SiteChrome` (`src/components/layout/SiteChrome.tsx`) hides navbar/footer/CTAs on `/admin` paths.
 
 ### Homepage sections (in order)
 
-`Hero` → `OurStoryJourney` → `MenuGrillSection` → `SaffronInterlude` → `FeaturedDishes` → `GalleryStrip` → `Testimonials` → `HoursLocation`
+`Hero` → `OurStoryJourney` → `MenuGrillSection` → `SaffronInterlude` → `FeaturedDishes` → `Testimonials` → `HoursLocation`
 
-`MenuGrillSection` contains `MenuExplorerPanel` — a 2D interactive category browser with keyboard-navigable tabs (roving `tabindex`). It renders teaser items via `getTeaserItems` (`src/lib/menu/getTeaserItems.ts`), which respects `featuredItemIds` or falls back to the first 4 items. Category links deep-link to `/menu#category-id`.
+`MenuGrillSection` uses `Menu3DScrollShowcase` with GSAP ScrollTrigger. Visitors who prefer reduced motion see a grid. Category links point to `/menu#category-id`.
 
 ### Design tokens (Tailwind theme)
 
-Brand colours in `tailwind.config.ts`:
+Tailwind 4 defines the brand colours in the `@theme` block in `src/app/globals.css`.
 - `baba-black` `#09080A` · `baba-charcoal` `#1A1518` · `baba-burgundy` `#3D1020`
 - `baba-gold` `#C4973A` · `baba-gold-light` `#E8C87A` · `baba-cream` `#F0E3C8`
 

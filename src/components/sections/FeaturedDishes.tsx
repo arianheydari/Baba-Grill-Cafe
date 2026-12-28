@@ -1,7 +1,8 @@
 'use client';
 
+import { usePrefersReducedMotion } from '@/lib/hooks/usePrefersReducedMotion';
 import Image from 'next/image';
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import StaggerContainer, { staggerItem } from '@/components/ui/StaggerContainer';
 import Button from '@/components/ui/Button';
 import SectionHeader from '@/components/ui/SectionHeader';
@@ -44,7 +45,7 @@ const dishes: Dish[] = [
 ];
 
 function DishCard({ dish }: { dish: Dish }) {
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = usePrefersReducedMotion();
 
   if (prefersReducedMotion) {
     return (
@@ -52,13 +53,13 @@ function DishCard({ dish }: { dish: Dish }) {
         variants={staggerItem}
         className="group relative overflow-hidden border-b-2 border-transparent bg-baba-charcoal transition-colors duration-300 hover:border-baba-gold"
       >
-        <div className="relative aspect-[4/3] overflow-hidden">
+        <div className="relative aspect-4/3 overflow-hidden">
           <Image
             src={dish.image}
             alt={dish.name}
             fill
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-            className="object-cover grayscale-[20%] transition-all duration-500 group-hover:scale-105 group-hover:grayscale-0"
+            className="object-cover grayscale-20 transition-all duration-500 group-hover:scale-105 group-hover:grayscale-0"
           />
           <span className="absolute left-3 top-3 bg-baba-gold px-3 py-1 font-inter text-xs uppercase tracking-widest text-baba-black">
             {dish.tag}
@@ -83,19 +84,19 @@ function DishCard({ dish }: { dish: Dish }) {
       style={{ perspective: '800px' }}
     >
       <motion.div
-        className="relative [transform-style:preserve-3d] will-change-transform"
+        className="relative transform-3d will-change-transform"
         whileHover={{ rotateY: 180 }}
         transition={{ duration: 0.5, ease: 'easeInOut' }}
       >
         {/* Front face */}
-        <div className="overflow-hidden border-b-2 border-baba-gold bg-baba-charcoal [backface-visibility:hidden]">
-          <div className="relative aspect-[4/3] overflow-hidden">
+        <div className="overflow-hidden border-b-2 border-baba-gold bg-baba-charcoal backface-hidden">
+          <div className="relative aspect-4/3 overflow-hidden">
             <Image
               src={dish.image}
               alt={dish.name}
               fill
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-              className="object-cover grayscale-[20%]"
+              className="object-cover grayscale-20"
             />
             <span className="absolute left-3 top-3 bg-baba-gold px-3 py-1 font-inter text-xs uppercase tracking-widest text-baba-black">
               {dish.tag}
@@ -116,7 +117,7 @@ function DishCard({ dish }: { dish: Dish }) {
           className={[
             'absolute inset-0 flex flex-col items-center justify-center',
             'border-t-2 border-baba-gold bg-baba-charcoal p-6 text-center',
-            '[backface-visibility:hidden] [transform:rotateY(180deg)]',
+            'backface-hidden transform-[rotateY(180deg)]',
           ].join(' ')}
         >
           <span className="mb-4 rounded-full border border-baba-gold/40 bg-baba-gold/10 px-3 py-1 font-inter text-xs uppercase tracking-widest text-baba-gold">

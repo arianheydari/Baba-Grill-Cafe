@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { usePrefersReducedMotion } from '@/lib/hooks/usePrefersReducedMotion';
+import { useSyncExternalStore } from 'react';
+import { motion } from 'framer-motion';
 import { Mail, MapPin, Phone } from 'lucide-react';
 import FadeInUp from '@/components/ui/FadeInUp';
 import SectionHeader from '@/components/ui/SectionHeader';
@@ -11,14 +12,20 @@ import { useBooking } from '@/lib/hooks/useBooking';
 import { contactInfo, hours } from '@/lib/data/hours';
 
 interface RestaurantStatus {
+  day: number;
   isOpen: boolean;
   closingTime: string;
   nextOpening: string;
 }
 
-function getRestaurantStatus(): RestaurantStatus {
+function subscribeToClock(update: () => void) {
+  const interval = setInterval(update, 60_000);
+  return () => clearInterval(interval);
+}
+
+function getRestaurantStatus(minute: number): RestaurantStatus {
   try {
-    const now = new Date();
+    const now = new Date(minute * 60_000);
     // Convert to UK time to handle timezone differences safely
     const ukTimeString = now.toLocaleString('en-US', { timeZone: 'Europe/London' });
     const ukDate = new Date(ukTimeString);
@@ -37,6 +44,7 @@ function getRestaurantStatus(): RestaurantStatus {
     const nextOpeningStr = '11:00 AM';
 
     return {
+      day,
       isOpen,
       closingTime: closingTimeStr,
       nextOpening: nextOpeningStr,
@@ -44,6 +52,7 @@ function getRestaurantStatus(): RestaurantStatus {
   } catch {
     // Fallback in case of locale or timezone calculation errors
     return {
+      day: -1,
       isOpen: true,
       closingTime: '10:30 PM',
       nextOpening: '11:00 AM',
@@ -53,26 +62,14 @@ function getRestaurantStatus(): RestaurantStatus {
 
 export default function HoursLocation() {
   const { openModal } = useBooking();
-  const prefersReducedMotion = useReducedMotion();
-  const [today, setToday] = useState<number>(-1);
-  const [status, setStatus] = useState<RestaurantStatus | null>(null);
-
-  useEffect(() => {
-    // Set today's day index on the client side to avoid hydration mismatches
-    const now = new Date();
-    const ukTimeString = now.toLocaleString('en-US', { timeZone: 'Europe/London' });
-    const ukDate = new Date(ukTimeString);
-    setToday(ukDate.getDay());
-
-    setStatus(getRestaurantStatus());
-    
-    // Check status every minute
-    const interval = setInterval(() => {
-      setStatus(getRestaurantStatus());
-    }, 60000);
-
-    return () => clearInterval(interval);
-  }, []);
+  const prefersReducedMotion = usePrefersReducedMotion();
+  const minute = useSyncExternalStore(
+    subscribeToClock,
+    () => Math.floor(Date.now() / 60_000),
+    () => null,
+  );
+  const status = minute === null ? null : getRestaurantStatus(minute);
+  const today = status?.day ?? -1;
 
   return (
     <section
@@ -84,7 +81,7 @@ export default function HoursLocation() {
       <PersianPattern opacity={0.03} size={80} />
 
       {/* Warm ember radial glow radiating from bottom-center */}
-      <div className="pointer-events-none absolute bottom-0 left-1/2 h-[350px] w-[600px] -translate-x-1/2 bg-[radial-gradient(ellipse_at_bottom,_var(--tw-gradient-stops))] from-baba-ember/10 via-baba-ember/3 to-transparent blur-3xl" />
+      <div className="pointer-events-none absolute bottom-0 left-1/2 h-[350px] w-[600px] -translate-x-1/2 bg-[radial-gradient(ellipse_at_bottom,var(--tw-gradient-stops))] from-baba-ember/10 via-baba-ember/3 to-transparent blur-3xl" />
 
       <div className="relative z-10 mx-auto max-w-6xl px-6">
         <FadeInUp>
@@ -95,7 +92,7 @@ export default function HoursLocation() {
       <div className="relative z-10 mx-auto grid max-w-5xl gap-10 px-6 md:grid-cols-2 md:gap-12">
         {/* Opening Hours Card */}
         <FadeInUp>
-          <div className="relative flex h-full flex-col items-center rounded-t-[100px] border border-baba-gold/15 bg-baba-black/40 p-8 text-center backdrop-blur-sm shadow-2xl transition-all duration-500 hover:border-baba-gold/25 md:rounded-t-[140px] md:p-12">
+          <div className="relative flex h-full flex-col items-center rounded-t-[100px] border border-baba-gold/15 bg-baba-black/40 p-8 text-center backdrop-blur-xs shadow-2xl transition-all duration-500 hover:border-baba-gold/25 md:rounded-t-[140px] md:p-12">
             {/* Arch decorative top element */}
             <div className="absolute top-6 h-8 w-16 rounded-t-full border-t border-x border-baba-gold/20 opacity-40" />
 
@@ -194,7 +191,7 @@ export default function HoursLocation() {
 
         {/* Location / Find Us Card */}
         <FadeInUp delay={0.15}>
-          <div className="relative flex h-full flex-col rounded-t-[100px] border border-baba-gold/15 bg-baba-black/40 p-8 backdrop-blur-sm shadow-2xl transition-all duration-500 hover:border-baba-gold/25 md:rounded-t-[140px] md:p-12">
+          <div className="relative flex h-full flex-col rounded-t-[100px] border border-baba-gold/15 bg-baba-black/40 p-8 backdrop-blur-xs shadow-2xl transition-all duration-500 hover:border-baba-gold/25 md:rounded-t-[140px] md:p-12">
             {/* Arch decorative top element */}
             <div className="absolute top-6 left-1/2 h-8 w-16 -translate-x-1/2 rounded-t-full border-t border-x border-baba-gold/20 opacity-40" />
 
@@ -251,7 +248,7 @@ export default function HoursLocation() {
               <iframe
                 src={contactInfo.mapsEmbedUrl}
                 title="Baba Cafe & Grill location on Google Maps"
-                className="block w-full border-0 aspect-[4/3] md:aspect-[16/10] lg:aspect-[16/9]"
+                className="block w-full border-0 aspect-4/3 md:aspect-16/10 lg:aspect-video"
                 loading="lazy"
                 referrerPolicy="strict-origin-when-cross-origin"
                 allowFullScreen

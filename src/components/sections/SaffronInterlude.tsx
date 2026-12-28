@@ -45,14 +45,14 @@ export default function SaffronInterlude() {
       {/* Top gradient — blends from MenuGrillSection's baba-black (#09080A) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 z-[15] h-[22%]"
+        className="pointer-events-none absolute inset-x-0 top-0 z-15 h-[22%]"
         style={{ background: 'linear-gradient(to bottom, #09080A 0%, transparent 100%)' }}
       />
 
       {/* Bottom gradient — blends into FeaturedDishes / SectionDivider baba-black */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-[15] h-[22%]"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-15 h-[22%]"
         style={{ background: 'linear-gradient(to top, #09080A 0%, transparent 100%)' }}
       />
 

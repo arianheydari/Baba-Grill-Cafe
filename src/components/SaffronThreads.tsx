@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { SaffronParticleEngine } from '@/lib/saffron/SaffronParticleEngine';
 import { prefetchSaffronAssets } from '@/lib/saffron/prefetchSaffronAssets';
 
@@ -23,14 +23,10 @@ export default function SaffronThreads({
 }: SaffronThreadsProps) {
   const mountRef = useRef<HTMLDivElement>(null);
   const engineRef = useRef<SaffronParticleEngine | null>(null);
-  const onErrorRef = useRef(onError);
-  const onFirstTouchRef = useRef(onFirstTouch);
-  const onRevealCompleteRef = useRef(onRevealComplete);
+  const handleError = useEffectEvent(() => onError?.());
+  const handleFirstTouch = useEffectEvent(() => onFirstTouch?.());
+  const handleRevealComplete = useEffectEvent(() => onRevealComplete?.());
   const [engineReady, setEngineReady] = useState(false);
-
-  onErrorRef.current = onError;
-  onFirstTouchRef.current = onFirstTouch;
-  onRevealCompleteRef.current = onRevealComplete;
 
   // Mount / unmount engine.
   useEffect(() => {
@@ -46,24 +42,24 @@ export default function SaffronThreads({
       if (cancelled || loggedError) return;
       loggedError = true;
       console.error('Saffron particle engine failed:', err);
-      onErrorRef.current?.();
+      handleError();
     };
 
-    setEngineReady(false);
     void prefetchSaffronAssets();
 
     // Double-rAF: skips React Strict Mode's throwaway mount so only one WebGL context is created.
     raf1 = requestAnimationFrame(() => {
       raf2 = requestAnimationFrame(() => {
         if (cancelled || !mountRef.current) return;
+        setEngineReady(false);
 
         const engine = new SaffronParticleEngine(mountRef.current, {
           interactive,
           onReady: () => {
             if (!cancelled) setEngineReady(true);
           },
-          onFirstTouch: () => onFirstTouchRef.current?.(),
-          onRevealComplete: () => onRevealCompleteRef.current?.(),
+          onFirstTouch: () => handleFirstTouch(),
+          onRevealComplete: () => handleRevealComplete(),
           onError: reportError,
         });
 
@@ -87,7 +83,7 @@ export default function SaffronThreads({
   return (
     <div
       ref={mountRef}
-      className={`absolute inset-0 z-10 h-full w-full touch-none overscroll-none overflow-hidden [transform:translateZ(0)] [backface-visibility:hidden] [&>canvas]:pointer-events-none [&>canvas]:block [&>canvas]:h-full [&>canvas]:w-full ${
+      className={`absolute inset-0 z-10 h-full w-full touch-none overscroll-none overflow-hidden transform-[translateZ(0)] backface-hidden [&>canvas]:pointer-events-none [&>canvas]:block [&>canvas]:h-full [&>canvas]:w-full ${
         interactive ? 'md:cursor-crosshair' : ''
       } ${className}`}
     >
@@ -96,7 +92,7 @@ export default function SaffronThreads({
       </p>
       {!engineReady && (
         <div
-          className="pointer-events-none absolute inset-0 z-0 animate-pulse bg-gradient-to-br from-baba-burgundy via-baba-charcoal/40 to-baba-burgundy"
+          className="pointer-events-none absolute inset-0 z-0 animate-pulse bg-linear-to-br from-baba-burgundy via-baba-charcoal/40 to-baba-burgundy"
           aria-hidden="true"
         />
       )}

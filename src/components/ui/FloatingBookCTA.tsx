@@ -39,13 +39,13 @@ export default function FloatingBookCTA() {
             'fixed bottom-8 right-8 z-50',
             'items-center gap-2.5',
             'rounded-full',
-            'bg-baba-gold/90 backdrop-blur-sm',
+            'bg-baba-gold/90 backdrop-blur-xs',
             'px-6 py-3.5',
             'font-inter text-sm font-medium uppercase tracking-widest text-baba-black',
             'shadow-[0_4px_24px_rgba(196,151,58,0.35)]',
             'min-h-[44px]',
             'transition-shadow hover:shadow-[0_6px_32px_rgba(196,151,58,0.55)]',
-            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-baba-gold focus-visible:ring-offset-2 focus-visible:ring-offset-baba-black',
+            'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-baba-gold focus-visible:ring-offset-2 focus-visible:ring-offset-baba-black',
           ].join(' ')}
         >
           <CalendarCheck size={16} strokeWidth={2} aria-hidden />

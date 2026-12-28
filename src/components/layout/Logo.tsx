@@ -65,7 +65,7 @@ export default function Logo({
         alt="Baba Cafe & Grill"
         width={200}
         height={80}
-        priority
+        preload
         className={`${heightClass} w-auto object-contain object-left`}
       />
     </Link>

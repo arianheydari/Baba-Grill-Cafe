@@ -1,6 +1,32 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss' source('../');
+
+@theme {
+  --color-baba-black: #09080a;
+  --color-baba-charcoal: #1a1518;
+  --color-baba-gold: #c4973a;
+  --color-baba-gold-light: #e8c87a;
+  --color-baba-cream: #f0e3c8;
+  --color-baba-burgundy: #3d1020;
+  --color-baba-ember: #ff6b2b;
+  --color-baba-ember-soft: #ff8c42;
+  --color-baba-ember-glow: rgba(255, 107, 43, 0.12);
+  --color-baba-ember-glow-strong: rgba(255, 140, 66, 0.08);
+  --tracking-widest: 0.2em;
+  --font-cormorant: var(--next-font-cormorant), serif;
+  --font-nastaliq: var(--next-font-nastaliq), serif;
+  --font-inter: var(--next-font-inter), sans-serif;
+  --font-trajan: var(--next-font-trajan), serif;
+}
+
+@layer base {
+  *, ::before, ::after, ::backdrop, ::file-selector-button {
+    border-color: var(--color-gray-200, currentColor);
+  }
+
+  button:enabled, [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+}
 
 html {
   scroll-behavior: smooth;

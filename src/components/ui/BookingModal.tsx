@@ -3,7 +3,6 @@
 import {
   useEffect,
   useId,
-  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -148,7 +147,7 @@ function BookingNotice({
   return (
     <div
       role={variant === 'waiting' ? 'status' : 'alert'}
-      className={`rounded border px-4 py-4 text-center ${styles[variant]}`}
+      className={`rounded-sm border px-4 py-4 text-center ${styles[variant]}`}
     >
       <p className={titleStyles[variant]}>{title}</p>
       {children && (
@@ -172,7 +171,7 @@ function getCalendarDayClasses({
   status: DateAvailabilityStatus;
 }): string {
   const base =
-    'mx-auto flex h-7 w-7 items-center justify-center rounded-full font-inter text-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-baba-gold';
+    'mx-auto flex h-7 w-7 items-center justify-center rounded-full font-inter text-xs transition-colors focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-baba-gold';
 
   if (isSelected) {
     if (status === 'limited') {
@@ -259,13 +258,9 @@ function TimeSlotPicker({
     () => groupBookingSlots(bookableSlots),
     [bookableSlots],
   );
-  const [activeGroupId, setActiveGroupId] = useState<TimeSlotGroupId>('morning');
-
-  useLayoutEffect(() => {
-    if (groups.length === 0) return;
-    const groupWithSelection = findGroupForTime(groups, selectedTime);
-    setActiveGroupId(groupWithSelection ?? groups[0].id);
-  }, [selectedDate, groups, selectedTime]);
+  const [activeGroupId, setActiveGroupId] = useState<TimeSlotGroupId | undefined>(
+    () => findGroupForTime(groups, selectedTime) ?? groups[0]?.id,
+  );
 
   const activeGroup =
     groups.find((group) => group.id === activeGroupId) ?? groups[0];
@@ -313,11 +308,11 @@ function TimeSlotPicker({
       <div
         role="tablist"
         aria-label="Time of day"
-        className="mb-3 grid gap-1 rounded border border-baba-gold/20 bg-baba-black/30 p-1"
+        className="mb-3 grid gap-1 rounded-sm border border-baba-gold/20 bg-baba-black/30 p-1"
         style={{ gridTemplateColumns: `repeat(${groups.length}, minmax(0, 1fr))` }}
       >
         {groups.map((group) => {
-          const isActive = activeGroupId === group.id;
+          const isActive = activeGroup?.id === group.id;
           return (
             <button
               key={group.id}
@@ -328,7 +323,7 @@ function TimeSlotPicker({
               id={`time-tab-${group.id}`}
               onClick={() => setActiveGroupId(group.id)}
               className={[
-                'rounded px-2 py-2 font-inter text-[11px] tracking-wide transition-colors duration-100 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-baba-gold',
+                'rounded-sm px-2 py-2 font-inter text-[11px] tracking-wide transition-colors duration-100 focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-baba-gold',
                 isActive
                   ? 'bg-baba-gold font-medium text-baba-black'
                   : 'text-baba-cream/65 hover:bg-baba-gold/10 hover:text-baba-cream',
@@ -354,7 +349,7 @@ function TimeSlotPicker({
               onClick={() => onSelectTime(time)}
               aria-pressed={selectedTime === time}
               className={[
-                'rounded border py-1.5 font-inter text-[11px] transition-colors duration-100 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-baba-gold',
+                'rounded-sm border py-1.5 font-inter text-[11px] transition-colors duration-100 focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-baba-gold',
                 selectedTime === time
                   ? 'border-baba-gold bg-baba-gold font-medium text-baba-black'
                   : 'border-baba-gold/20 text-baba-cream/70 hover:border-baba-gold/60',
@@ -457,14 +452,14 @@ function Step1When({
         {/* Month nav */}
         <div className="mb-2 flex items-center justify-between">
           <button ref={firstRef} type="button" onClick={() => shiftMonth(-1)} aria-label="Previous month"
-            className="flex h-7 w-7 items-center justify-center text-baba-cream/60 transition-colors hover:text-baba-gold focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-baba-gold">
+            className="flex h-7 w-7 items-center justify-center text-baba-cream/60 transition-colors hover:text-baba-gold focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-baba-gold">
             <ChevronLeft size={14} />
           </button>
           <span className="font-inter text-xs tracking-wide text-baba-cream">
             {MONTH_NAMES[data.calMonth]} {data.calYear}
           </span>
           <button type="button" onClick={() => shiftMonth(1)} aria-label="Next month"
-            className="flex h-7 w-7 items-center justify-center text-baba-cream/60 transition-colors hover:text-baba-gold focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-baba-gold">
+            className="flex h-7 w-7 items-center justify-center text-baba-cream/60 transition-colors hover:text-baba-gold focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-baba-gold">
             <ChevronRight size={14} />
           </button>
         </div>
@@ -525,6 +520,7 @@ function Step1When({
           Select Time
         </p>
         <TimeSlotPicker
+          key={data.selectedDate}
           rules={rules}
           selectedDate={data.selectedDate}
           selectedTime={data.selectedTime}
@@ -568,11 +564,11 @@ function Step2Who({
             onClick={() => onChange({ partySize: Math.max(1, data.partySize - 1) })}
             disabled={data.partySize <= 1}
             aria-label="Decrease party size"
-            className="flex h-10 w-10 items-center justify-center border border-baba-gold/40 text-baba-cream transition-colors hover:bg-baba-gold/20 disabled:opacity-30 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-baba-gold"
+            className="flex h-10 w-10 items-center justify-center border border-baba-gold/40 text-baba-cream transition-colors hover:bg-baba-gold/20 disabled:opacity-30 focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-baba-gold"
           >
             <Minus size={14} />
           </button>
-          <div className="min-w-[4rem] text-center">
+          <div className="min-w-16 text-center">
             <span className="font-cormorant text-5xl italic text-baba-gold">
               {data.partySize >= 12 ? '12+' : data.partySize}
             </span>
@@ -585,7 +581,7 @@ function Step2Who({
             onClick={() => onChange({ partySize: Math.min(12, data.partySize + 1) })}
             disabled={data.partySize >= 12}
             aria-label="Increase party size"
-            className="flex h-10 w-10 items-center justify-center border border-baba-gold/40 text-baba-cream transition-colors hover:bg-baba-gold/20 disabled:opacity-30 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-baba-gold"
+            className="flex h-10 w-10 items-center justify-center border border-baba-gold/40 text-baba-cream transition-colors hover:bg-baba-gold/20 disabled:opacity-30 focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-baba-gold"
           >
             <Plus size={14} />
           </button>
@@ -608,7 +604,7 @@ function Step2Who({
                 onClick={() => toggleOccasion(id)}
                 aria-pressed={active}
                 className={[
-                  'flex items-center gap-2.5 border px-3 py-2.5 font-inter text-xs transition-all focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-baba-gold',
+                  'flex items-center gap-2.5 border px-3 py-2.5 font-inter text-xs transition-all focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-baba-gold',
                   active
                     ? 'border-baba-gold bg-baba-gold/15 text-baba-cream'
                     : 'border-baba-gold/20 text-baba-cream/60 hover:border-baba-gold/50',
@@ -846,7 +842,7 @@ export default function BookingModal() {
   const step1Valid = !!data.selectedDate && !!data.selectedTime;
 
   const fieldClass =
-    'w-full min-h-[44px] bg-baba-black text-baba-cream border border-baba-gold/30 px-4 py-2 font-inter text-sm placeholder:text-baba-cream/30 focus:outline-none focus:border-baba-gold transition-colors';
+    'w-full min-h-[44px] bg-baba-black text-baba-cream border border-baba-gold/30 px-4 py-2 font-inter text-sm placeholder:text-baba-cream/30 focus:outline-hidden focus:border-baba-gold transition-colors';
   const labelClass =
     'block font-inter text-xs uppercase tracking-widest text-baba-cream/60 mb-1.5';
 
@@ -854,7 +850,7 @@ export default function BookingModal() {
     <AnimatePresence>
       {isOpen && (
         <motion.div
-          className="fixed inset-0 z-[100] flex items-start justify-center overflow-y-auto px-4 py-8"
+          className="fixed inset-0 z-100 flex items-start justify-center overflow-y-auto px-4 py-8"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -862,7 +858,7 @@ export default function BookingModal() {
         >
           {/* Backdrop */}
           <div
-            className="fixed inset-0 bg-baba-black/95 backdrop-blur-[4px]"
+            className="fixed inset-0 bg-baba-black/95 backdrop-blur-xs"
             onClick={closeModal}
             aria-hidden="true"
           />
@@ -1044,7 +1040,7 @@ export default function BookingModal() {
                     <button
                       type="button"
                       onClick={goBack}
-                      className="min-h-[44px] border border-baba-gold/40 px-5 py-2 font-inter text-sm text-baba-cream/70 transition-colors hover:border-baba-gold hover:text-baba-cream focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-baba-gold"
+                      className="min-h-[44px] border border-baba-gold/40 px-5 py-2 font-inter text-sm text-baba-cream/70 transition-colors hover:border-baba-gold hover:text-baba-cream focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-baba-gold"
                     >
                       ← Back
                     </button>
@@ -1055,7 +1051,7 @@ export default function BookingModal() {
                       type="button"
                       onClick={goNext}
                       disabled={step === 1 && !step1Valid}
-                      className="min-h-[44px] flex-1 bg-baba-gold py-2 font-cormorant text-xl italic text-baba-black transition-colors hover:bg-baba-gold-light disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-baba-gold focus-visible:ring-offset-2 focus-visible:ring-offset-baba-charcoal"
+                      className="min-h-[44px] flex-1 bg-baba-gold py-2 font-cormorant text-xl italic text-baba-black transition-colors hover:bg-baba-gold-light disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-baba-gold focus-visible:ring-offset-2 focus-visible:ring-offset-baba-charcoal"
                     >
                       Next →
                     </button>
@@ -1065,7 +1061,7 @@ export default function BookingModal() {
                       form={formId}
                       disabled={isSubmitting}
                       aria-busy={isSubmitting}
-                      className="min-h-[44px] flex-1 bg-baba-gold py-3 font-cormorant text-xl italic text-baba-black transition-colors hover:bg-baba-gold-light disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-baba-gold focus-visible:ring-offset-2 focus-visible:ring-offset-baba-charcoal"
+                      className="min-h-[44px] flex-1 bg-baba-gold py-3 font-cormorant text-xl italic text-baba-black transition-colors hover:bg-baba-gold-light disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-baba-gold focus-visible:ring-offset-2 focus-visible:ring-offset-baba-charcoal"
                     >
                       {isSubmitting ? 'Reserving…' : 'Reserve Table'}
                     </button>

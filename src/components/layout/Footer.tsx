@@ -1,7 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { Facebook, Instagram, MapPin } from 'lucide-react';
+import { MapPin } from 'lucide-react';
+import { Facebook, Instagram } from '@/components/ui/SocialIcons';
 import { useBooking } from '@/lib/hooks/useBooking';
 import { contactInfo } from '@/lib/data/hours';
 import { BeeMark } from './Logo';

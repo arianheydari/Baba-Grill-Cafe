@@ -11,7 +11,7 @@ import {
 import { getBookingSlotsForDate } from '@/lib/booking/slots';
 
 const fieldClass =
-  'w-full min-h-[44px] bg-baba-black text-baba-cream border border-baba-gold/30 px-4 py-2 font-inter text-sm placeholder:text-baba-cream/30 focus:outline-none focus:border-baba-gold transition-colors [color-scheme:dark]';
+  'w-full min-h-[44px] bg-baba-black text-baba-cream border border-baba-gold/30 px-4 py-2 font-inter text-sm placeholder:text-baba-cream/30 focus:outline-hidden focus:border-baba-gold transition-colors scheme-dark';
 const labelClass =
   'block font-inter text-xs uppercase tracking-widest text-baba-cream/60 mb-1.5';
 
@@ -246,7 +246,7 @@ export default function AdminDashboardPage() {
         <button
           type="button"
           onClick={handleLogout}
-          className="flex min-h-[44px] shrink-0 items-center gap-2 whitespace-nowrap border border-baba-gold/40 px-3 py-2 font-inter text-sm text-baba-cream/70 transition-colors hover:border-baba-gold hover:text-baba-cream focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-baba-gold sm:px-4"
+          className="flex min-h-[44px] shrink-0 items-center gap-2 whitespace-nowrap border border-baba-gold/40 px-3 py-2 font-inter text-sm text-baba-cream/70 transition-colors hover:border-baba-gold hover:text-baba-cream focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-baba-gold sm:px-4"
         >
           <LogOut size={14} />
           Log out
@@ -281,7 +281,7 @@ export default function AdminDashboardPage() {
                   type="button"
                   onClick={() => removeRule(today)}
                   disabled={isSaving}
-                  className="min-h-[44px] w-full shrink-0 border border-baba-gold/40 px-4 py-2 font-inter text-sm text-baba-cream/70 transition-colors hover:border-baba-gold hover:text-baba-cream disabled:opacity-50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-baba-gold sm:w-auto"
+                  className="min-h-[44px] w-full shrink-0 border border-baba-gold/40 px-4 py-2 font-inter text-sm text-baba-cream/70 transition-colors hover:border-baba-gold hover:text-baba-cream disabled:opacity-50 focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-baba-gold sm:w-auto"
                 >
                   Reopen today
                 </button>
@@ -295,7 +295,7 @@ export default function AdminDashboardPage() {
                   type="button"
                   onClick={markTodayFullyBooked}
                   disabled={isSaving}
-                  className="flex min-h-[44px] w-full shrink-0 items-center justify-center gap-2 bg-baba-gold px-5 py-2 font-cormorant text-lg italic text-baba-black transition-colors hover:bg-baba-gold-light disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-baba-gold focus-visible:ring-offset-2 focus-visible:ring-offset-baba-charcoal sm:w-auto"
+                  className="flex min-h-[44px] w-full shrink-0 items-center justify-center gap-2 bg-baba-gold px-5 py-2 font-cormorant text-lg italic text-baba-black transition-colors hover:bg-baba-gold-light disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-baba-gold focus-visible:ring-offset-2 focus-visible:ring-offset-baba-charcoal sm:w-auto"
                 >
                   <CalendarX2 size={16} />
                   Mark today fully booked
@@ -343,7 +343,7 @@ export default function AdminDashboardPage() {
                         onClick={() => setFormStatus(value)}
                         aria-pressed={formStatus === value}
                         className={[
-                          'min-h-[44px] border px-3 py-2 font-inter text-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-baba-gold',
+                          'min-h-[44px] border px-3 py-2 font-inter text-sm transition-colors focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-baba-gold',
                           formStatus === value
                             ? 'border-baba-gold bg-baba-gold/15 text-baba-cream'
                             : 'border-baba-gold/20 text-baba-cream/60 hover:border-baba-gold/50',
@@ -408,7 +408,7 @@ export default function AdminDashboardPage() {
                 type="submit"
                 disabled={isSaving || !formDate}
                 aria-busy={isSaving}
-                className="min-h-[44px] w-full bg-baba-gold py-2 font-cormorant text-xl italic text-baba-black transition-colors hover:bg-baba-gold-light disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-baba-gold focus-visible:ring-offset-2 focus-visible:ring-offset-baba-charcoal"
+                className="min-h-[44px] w-full bg-baba-gold py-2 font-cormorant text-xl italic text-baba-black transition-colors hover:bg-baba-gold-light disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-baba-gold focus-visible:ring-offset-2 focus-visible:ring-offset-baba-charcoal"
               >
                 {isSaving ? 'Saving…' : 'Save date'}
               </button>
@@ -464,7 +464,7 @@ export default function AdminDashboardPage() {
                     onClick={() => removeRule(rule.date)}
                     disabled={isSaving}
                     aria-label={`Remove rule for ${rule.date}`}
-                    className="flex h-11 w-11 shrink-0 items-center justify-center border border-baba-gold/25 text-baba-cream/50 transition-colors hover:border-red-400/60 hover:text-red-300 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-baba-gold"
+                    className="flex h-11 w-11 shrink-0 items-center justify-center border border-baba-gold/25 text-baba-cream/50 transition-colors hover:border-red-400/60 hover:text-red-300 disabled:opacity-50 focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-baba-gold"
                   >
                     <Trash2 size={14} />
                   </button>
@@ -499,7 +499,7 @@ export default function AdminDashboardPage() {
                         onClick={() => removeRule(rule.date)}
                         disabled={isSaving}
                         aria-label={`Remove rule for ${rule.date}`}
-                        className="flex h-11 w-11 shrink-0 items-center justify-center border border-baba-gold/25 text-baba-cream/50 transition-colors hover:border-red-400/60 hover:text-red-300 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-baba-gold"
+                        className="flex h-11 w-11 shrink-0 items-center justify-center border border-baba-gold/25 text-baba-cream/50 transition-colors hover:border-red-400/60 hover:text-red-300 disabled:opacity-50 focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-baba-gold"
                       >
                         <Trash2 size={14} />
                       </button>

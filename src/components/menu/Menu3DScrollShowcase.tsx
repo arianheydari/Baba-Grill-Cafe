@@ -1,5 +1,6 @@
 'use client';
 
+import { usePrefersReducedMotion } from '@/lib/hooks/usePrefersReducedMotion';
 import { useEffect, useMemo, useRef } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -49,10 +50,7 @@ export default function Menu3DScrollShowcase() {
   const watermarkRefs = useRef<Array<HTMLParagraphElement | null>>([]);
   const ctxRef = useRef<gsap.Context | null>(null);
 
-  const prefersReducedMotion = useMemo(() => {
-    if (typeof window === 'undefined') return false;
-    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  }, []);
+  const prefersReducedMotion = usePrefersReducedMotion();
 
   const categories = useMemo(() => {
     const picked = PREFERRED_CATEGORY_IDS.map((id) =>

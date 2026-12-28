@@ -1,6 +1,6 @@
 /**
  * Admin session tokens: HMAC-SHA256 signed expiry payloads via Web Crypto,
- * so the same code runs in Edge middleware and Node route handlers.
+ * shared by the Next.js proxy and route handlers.
  *
  * Signing secret: ADMIN_SESSION_SECRET, falling back to a value derived from
  * ADMIN_PASSWORD so a minimal setup (username + password only) still works.

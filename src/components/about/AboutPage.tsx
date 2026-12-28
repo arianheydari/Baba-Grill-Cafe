@@ -126,7 +126,7 @@ export default function AboutPage() {
                   alt={member.name}
                   fill
                   sizes="160px"
-                  className="object-cover grayscale-[20%]"
+                  className="object-cover grayscale-20"
                 />
               </div>
               <h3 className="mt-4 font-cormorant text-xl italic text-baba-cream">

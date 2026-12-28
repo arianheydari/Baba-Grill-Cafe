@@ -1,5 +1,4 @@
 import type { Viewport } from 'next';
-import dynamic from 'next/dynamic';
 import { buildDefaultMetadata } from '@/lib/metadata/defaults';
 import {
   buildOrganizationJsonLd,
@@ -17,51 +16,27 @@ import './globals.css';
 import { BookingProvider } from '@/lib/context/BookingContext';
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
-import SiteChrome from '@/components/layout/SiteChrome';
-
-const BookingModal = dynamic(() => import('@/components/ui/BookingModal'), {
-  ssr: false,
-});
-
-const FloatingBookCTA = dynamic(
-  () => import('@/components/ui/FloatingBookCTA'),
-  { ssr: false },
-);
-
-const MobileBottomNav = dynamic(
-  () => import('@/components/layout/MobileBottomNav'),
-  { ssr: false },
-);
-
-const BeeCursor = dynamic(
-  () => import('@/components/ui/BeeCursor'),
-  { ssr: false },
-);
-
-const NavigationCurtain = dynamic(
-  () => import('@/components/ui/NavigationCurtain'),
-  { ssr: false },
-);
+import SiteChrome, { SiteOverlays } from '@/components/layout/SiteChrome';
 
 const cormorant = Cormorant_Garamond({
   subsets: ['latin'],
   weight: ['300', '400', '500', '600'],
   style: ['normal', 'italic'],
-  variable: '--font-cormorant',
+  variable: '--next-font-cormorant',
   display: 'swap',
 });
 
 const nastaliq = Noto_Nastaliq_Urdu({
   subsets: ['arabic'],
   weight: ['400'],
-  variable: '--font-nastaliq',
+  variable: '--next-font-nastaliq',
   display: 'swap',
 });
 
 const inter = Inter({
   subsets: ['latin'],
   weight: ['400', '500'],
-  variable: '--font-inter',
+  variable: '--next-font-inter',
   display: 'swap',
 });
 
@@ -69,7 +44,7 @@ const inter = Inter({
 const trajan = Cinzel({
   subsets: ['latin'],
   weight: ['400', '500', '600'],
-  variable: '--font-trajan',
+  variable: '--next-font-trajan',
   display: 'swap',
 });
 
@@ -93,6 +68,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      data-scroll-behavior="smooth"
       className={`${cormorant.variable} ${nastaliq.variable} ${inter.variable} ${trajan.variable}`}
     >
       <head>
@@ -114,11 +90,7 @@ export default function RootLayout({
           <main className="pb-20 md:pb-0">{children}</main>
           <SiteChrome>
             <Footer />
-            <BookingModal />
-            <FloatingBookCTA />
-            <MobileBottomNav />
-            <BeeCursor />
-            <NavigationCurtain />
+            <SiteOverlays />
           </SiteChrome>
         </BookingProvider>
       </body>

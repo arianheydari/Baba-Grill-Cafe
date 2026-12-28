@@ -26,7 +26,7 @@ interface ButtonAsLink extends BaseProps {
 type ButtonProps = ButtonAsButton | ButtonAsLink;
 
 const base =
-  'inline-flex min-h-[44px] items-center justify-center gap-2 px-8 py-3 font-cormorant italic text-lg tracking-wide transition-colors duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-baba-gold-light';
+  'inline-flex min-h-[44px] items-center justify-center gap-2 px-8 py-3 font-cormorant italic text-lg tracking-wide transition-colors duration-300 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-baba-gold-light';
 
 const variants: Record<Variant, string> = {
   solid: 'bg-baba-gold text-baba-black hover:bg-baba-gold-light',

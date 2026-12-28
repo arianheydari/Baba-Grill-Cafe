@@ -1,7 +1,8 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import { CheckCircle, Instagram, Mail, MapPin, Phone } from 'lucide-react';
+import { CheckCircle, Mail, MapPin, Phone } from 'lucide-react';
+import { Instagram } from '@/components/ui/SocialIcons';
 import PageTransition from '@/components/ui/PageTransition';
 import PersianPattern from '@/components/ui/PersianPattern';
 import FadeInUp from '@/components/ui/FadeInUp';
@@ -17,7 +18,7 @@ export default function ContactPage() {
   };
 
   const fieldClass =
-    'w-full min-h-[44px] bg-baba-black text-baba-cream border border-baba-gold/30 px-4 py-2 font-inter text-sm placeholder:text-baba-cream/30 focus:outline-none focus:border-baba-gold transition-colors';
+    'w-full min-h-[44px] bg-baba-black text-baba-cream border border-baba-gold/30 px-4 py-2 font-inter text-sm placeholder:text-baba-cream/30 focus:outline-hidden focus:border-baba-gold transition-colors';
   const labelClass =
     'block font-inter text-xs uppercase tracking-widest text-baba-cream/60 mb-1.5';
 
@@ -110,7 +111,7 @@ export default function ContactPage() {
             <iframe
               src={contactInfo.mapsEmbedUrl}
               title="Baba Cafe & Grill location on Google Maps"
-              className="block w-full border-0 aspect-[4/3] md:aspect-[16/10] lg:aspect-[16/9]"
+              className="block w-full border-0 aspect-4/3 md:aspect-16/10 lg:aspect-video"
               loading="lazy"
               referrerPolicy="strict-origin-when-cross-origin"
               allowFullScreen

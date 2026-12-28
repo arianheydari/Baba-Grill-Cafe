@@ -45,16 +45,16 @@ function getRowFocusY(row: HTMLElement, viewportH: number) {
 
 function StoryPhotoFrame({
   image,
-  priority = false,
+  preload = false,
 }: {
   image: StoryPair['image'];
-  priority?: boolean;
+  preload?: boolean;
 }) {
   const rotate = image.rotate ?? '0deg';
 
   return (
     <div
-      className="relative w-[92vw] md:w-full md:max-w-[var(--story-img-max-desktop)]"
+      className="relative w-[92vw] md:w-full md:max-w-(--story-img-max-desktop)"
       style={{
         maxWidth: image.mobileMaxWidth,
         aspectRatio: image.aspectRatio,
@@ -62,27 +62,27 @@ function StoryPhotoFrame({
       }}
     >
       <div
-        className="story-photo-shadow absolute inset-0 rounded-sm bg-baba-charcoal/90"
+        className="story-photo-shadow absolute inset-0 rounded-xs bg-baba-charcoal/90"
         style={{
           transform: `${rotate} translate(7px, 11px)`,
         }}
         aria-hidden
       />
       <div
-        className="story-photo-frame relative h-full w-full overflow-hidden rounded-sm ring-1 ring-baba-gold/25"
+        className="story-photo-frame relative h-full w-full overflow-hidden rounded-xs ring-1 ring-baba-gold/25"
         style={{ transform: rotate }}
       >
         <Image
           src={image.src}
           alt={image.alt}
           fill
-          priority={priority}
-          loading={priority ? undefined : 'lazy'}
+          preload={preload}
+          loading={preload ? undefined : 'lazy'}
           sizes="(max-width: 767px) 92vw, 56vw"
           className="object-cover"
         />
         <div
-          className="pointer-events-none absolute inset-0 rounded-sm bg-[radial-gradient(ellipse_at_center,transparent_42%,rgba(9,8,10,0.5)_100%)]"
+          className="pointer-events-none absolute inset-0 rounded-xs bg-[radial-gradient(ellipse_at_center,transparent_42%,rgba(9,8,10,0.5)_100%)]"
           aria-hidden
         />
         <span
@@ -108,10 +108,10 @@ function StoryPhotoFrame({
 
 function StoryPairRow({
   pair,
-  priority = false,
+  preload = false,
 }: {
   pair: StoryPair;
-  priority?: boolean;
+  preload?: boolean;
 }) {
   const { image } = pair;
   const imageFirst = pair.imageSide === 'left';
@@ -132,14 +132,14 @@ function StoryPairRow({
           data-story-pic={pair.id}
           className="flex w-full shrink-0 justify-center md:w-[56%]"
         >
-          <StoryPhotoFrame image={image} priority={priority} />
+          <StoryPhotoFrame image={image} preload={preload} />
         </div>
 
         <div
           data-story-text={pair.id}
           className="w-full md:w-[45%]"
         >
-          <div className="story-reveal-card rounded-sm bg-baba-black/55 px-4 py-3 backdrop-blur-sm md:px-6 md:py-5">
+          <div className="story-reveal-card rounded-xs bg-baba-black/55 px-4 py-3 backdrop-blur-xs md:px-6 md:py-5">
             {pair.id === 1 && (
               <p className="font-cormorant text-base italic leading-relaxed text-baba-cream md:text-xl md:leading-relaxed">
                 The word{' '}
@@ -336,13 +336,13 @@ export default function OurStoryJourney() {
           src="/Bottom/IMG_7544.webp"
           alt=""
           fill
-          priority
+          preload
           sizes="100vw"
           className="z-0 object-cover object-center"
           aria-hidden
         />
         <div
-          className="absolute inset-0 z-0 bg-gradient-to-b from-baba-black/40 via-baba-burgundy/10 to-baba-black/60"
+          className="absolute inset-0 z-0 bg-linear-to-b from-baba-black/40 via-baba-burgundy/10 to-baba-black/60"
           aria-hidden
         />
         <div
@@ -422,7 +422,7 @@ export default function OurStoryJourney() {
               <StoryPairRow
                 key={pair.id}
                 pair={pair}
-                priority={index === 0}
+                preload={index === 0}
               />
             ))}
           </div>

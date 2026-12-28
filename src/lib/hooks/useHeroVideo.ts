@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { usePrefersReducedMotion } from './usePrefersReducedMotion';
 
 export const HERO_VIDEO_SRC_DESKTOP = '/hero.mp4';
 export const HERO_VIDEO_SRC_MOBILE = '/hero-mobile.mp4';
@@ -10,28 +11,23 @@ export const HERO_MOBILE_POSTER_SRC = '/hero-mobile-poster.webp';
 /** Matches Tailwind `md` — video swap at 768px and above uses desktop asset. */
 export const HERO_MOBILE_MAX_WIDTH = 767;
 
-export function pickHeroVideoSrc(): string {
-  if (typeof window === 'undefined') return HERO_VIDEO_SRC_DESKTOP;
-  return window.matchMedia(`(max-width: ${HERO_MOBILE_MAX_WIDTH}px)`).matches
-    ? HERO_VIDEO_SRC_MOBILE
-    : HERO_VIDEO_SRC_DESKTOP;
+const mobileQuery = `(max-width: ${HERO_MOBILE_MAX_WIDTH}px)`;
+
+function subscribeToViewport(onChange: () => void) {
+  const media = window.matchMedia(mobileQuery);
+  media.addEventListener('change', onChange);
+  return () => media.removeEventListener('change', onChange);
 }
 
-export function pickHeroPosterSrc(): string {
-  if (typeof window === 'undefined') return HERO_POSTER_SRC;
-  return window.matchMedia(`(max-width: ${HERO_MOBILE_MAX_WIDTH}px)`).matches
-    ? HERO_MOBILE_POSTER_SRC
-    : HERO_POSTER_SRC;
+function connection() {
+  return (navigator as Navigator & { connection?: EventTarget & { saveData?: boolean } })
+    .connection;
 }
 
-function shouldUseVideo() {
-  if (typeof window === 'undefined') return true;
-  const motionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const saveData =
-    'connection' in navigator &&
-    (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
-      ?.saveData === true;
-  return !motionMq.matches && !saveData;
+function subscribeToConnection(onChange: () => void) {
+  const network = connection();
+  network?.addEventListener('change', onChange);
+  return () => network?.removeEventListener('change', onChange);
 }
 
 /**
@@ -41,44 +37,27 @@ function shouldUseVideo() {
  */
 export function useHeroVideo() {
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [isReady, setIsReady] = useState(false);
-  const [useVideo, setUseVideo] = useState(true);
-  const [videoSrc, setVideoSrc] = useState(HERO_VIDEO_SRC_DESKTOP);
-  const [posterSrc, setPosterSrc] = useState(HERO_POSTER_SRC);
+  const [readySrc, setReadySrc] = useState<string | null>(null);
+  const reducedMotion = usePrefersReducedMotion();
+  const saveData = useSyncExternalStore(
+    subscribeToConnection,
+    () => connection()?.saveData === true,
+    () => false,
+  );
+  const mobile = useSyncExternalStore(
+    subscribeToViewport,
+    () => window.matchMedia(mobileQuery).matches,
+    () => false,
+  );
+  const useVideo = !reducedMotion && !saveData;
+  const videoSrc = mobile ? HERO_VIDEO_SRC_MOBILE : HERO_VIDEO_SRC_DESKTOP;
+  const posterSrc = mobile ? HERO_MOBILE_POSTER_SRC : HERO_POSTER_SRC;
+  const isReady = !useVideo || readySrc === videoSrc;
 
   useEffect(() => {
-    setUseVideo(shouldUseVideo());
-    const motionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const onPrefChange = () => setUseVideo(shouldUseVideo());
-    motionMq.addEventListener('change', onPrefChange);
-    return () => motionMq.removeEventListener('change', onPrefChange);
-  }, []);
-
-  useLayoutEffect(() => {
-    const mobileMq = window.matchMedia(
-      `(max-width: ${HERO_MOBILE_MAX_WIDTH}px)`,
-    );
-
-    const syncSources = () => {
-      setVideoSrc(pickHeroVideoSrc());
-      setPosterSrc(pickHeroPosterSrc());
-    };
-
-    syncSources();
-    mobileMq.addEventListener('change', syncSources);
-    return () => mobileMq.removeEventListener('change', syncSources);
-  }, []);
-
-  useEffect(() => {
-    if (!useVideo) {
-      setIsReady(true);
-      return;
-    }
-
     const video = videoRef.current;
-    if (!video) return;
+    if (!useVideo || !video) return;
 
-    setIsReady(false);
     video.load();
 
     const motionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -94,7 +73,7 @@ export function useHeroVideo() {
       void video.play().catch(() => {});
     };
 
-    const markReady = () => setIsReady(true);
+    const markReady = () => setReadySrc(videoSrc);
 
     const onCanPlay = () => {
       markReady();
@@ -142,5 +121,5 @@ export function useHeroVideo() {
     };
   }, [useVideo, videoSrc]);
 
-  return { videoRef, isReady, useVideo, videoSrc, posterSrc };
+  return { videoRef, isReady, useVideo, videoSrc, posterSrc, reducedMotion };
 }
