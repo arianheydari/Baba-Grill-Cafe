@@ -3,6 +3,7 @@ import PageTransition from '@/components/ui/PageTransition';
 import PersianPattern from '@/components/ui/PersianPattern';
 import SectionDivider from '@/components/ui/SectionDivider';
 import Button from '@/components/ui/Button';
+import ClosureNotice from '@/components/ui/ClosureNotice';
 import { faqs } from '@/lib/data/faq';
 import { buildBreadcrumbJsonLd, buildFaqJsonLd } from '@/lib/metadata/jsonLd';
 import { buildPageMetadata, PAGE_METADATA } from '@/lib/metadata/pages';
@@ -64,6 +65,7 @@ export default function FaqPage() {
               <p className="mt-3 font-inter text-sm leading-relaxed text-baba-cream/70">
                 {faq.answer}
               </p>
+              {faq.id === 'opening-hours' && <ClosureNotice />}
             </article>
           ))}
         </div>

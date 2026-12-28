@@ -4,8 +4,11 @@ import Image from 'next/image';
 import { motion, type Variants } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
 import Button from '@/components/ui/Button';
+import ClosureNotice from '@/components/ui/ClosureNotice';
 import { useBooking } from '@/lib/hooks/useBooking';
 import { useHeroVideo } from '@/lib/hooks/useHeroVideo';
+import { useRestaurantStatus } from '@/lib/hooks/useRestaurantStatus';
+import NewYearsEve from './NewYearsEve';
 
 /** Luxurious deceleration — matches our-story reveal curve */
 const silkEase = [0.22, 1, 0.36, 1] as const;
@@ -100,10 +103,10 @@ function PhraseTagline({
 
 export default function Hero() {
   const { videoRef, isReady, useVideo, videoSrc, posterSrc, reducedMotion } = useHeroVideo();
-  const { openModal } = useBooking();
+  const festive = useRestaurantStatus()?.showNewYearsEve;
 
   return (
-    <section className="relative flex h-screen h-dvh flex-col items-center justify-center overflow-hidden px-4 text-center sm:px-6">
+    <section className={`relative flex h-screen h-dvh flex-col items-center justify-center overflow-hidden px-4 text-center sm:px-6 ${festive ? 'min-h-[560px]' : ''}`}>
       {useVideo ? (
         <video
           ref={videoRef}
@@ -141,6 +144,20 @@ export default function Hero() {
         aria-hidden
       />
 
+      {festive ? (
+        <NewYearsEve animate={useVideo && isReady} />
+      ) : (
+        <StandardHero isReady={isReady} reducedMotion={reducedMotion} />
+      )}
+    </section>
+  );
+}
+
+function StandardHero({ isReady, reducedMotion }: { isReady: boolean; reducedMotion: boolean }) {
+  const { openModal } = useBooking();
+
+  return (
+    <>
       <div className="relative z-10 flex w-full max-w-3xl flex-col items-center justify-center text-center">
         <motion.h1
           className="pb-1 font-cormorant text-7xl font-light italic tracking-wide text-baba-cream sm:text-8xl md:pb-2 md:text-[10rem] backface-hidden transform-[translateZ(0)]"
@@ -148,7 +165,7 @@ export default function Hero() {
           animate={
             isReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }
           }
-          transition={babaReveal}
+          transition={reducedMotion ? { duration: 0 } : babaReveal}
         >
           Baba
         </motion.h1>
@@ -163,7 +180,7 @@ export default function Hero() {
           animate={
             isReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }
           }
-          transition={{ duration: 0.8, delay: CTA_DELAY, ease: silkEase }}
+          transition={reducedMotion ? { duration: 0 } : { duration: 0.8, delay: CTA_DELAY, ease: silkEase }}
         >
           <Button onClick={openModal} className="px-10 py-4 text-xl">
             Book a Table
@@ -173,14 +190,15 @@ export default function Hero() {
             {' · Rated on Google Reviews'}
           </p>
         </motion.div>
+        <ClosureNotice />
       </div>
 
-      <div className="hero-scroll-hint absolute bottom-8 z-10 flex flex-col items-center gap-2">
+      <div className="hero-scroll-hint absolute bottom-8 z-10 hidden flex-col items-center gap-2 md:flex">
         <span className="font-inter text-[10px] uppercase tracking-[0.34em] text-baba-cream/55">
           Scroll Down
         </span>
         <ChevronDown className="text-baba-cream/55" size={22} strokeWidth={1.5} />
       </div>
-    </section>
+    </>
   );
 }

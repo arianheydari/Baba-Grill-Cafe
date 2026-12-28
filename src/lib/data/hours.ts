@@ -10,6 +10,11 @@ export const hours: HoursRow[] = [
   { label: 'Friday – Sunday', hours: '11am – 11 pm', days: [5, 6, 0] },
 ];
 
+export const januaryClosure = {
+  from: '2027-01-04',
+  through: '2027-01-05',
+};
+
 export const contactInfo = {
   address: '579 Barlow Moor Rd, Chorlton-cum-Hardy, Manchester M21 8AE',
   shortAddress: '579 Barlow Moor Rd, Manchester M21 8AE',

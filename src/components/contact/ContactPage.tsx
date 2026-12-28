@@ -6,11 +6,13 @@ import { Instagram } from '@/components/ui/SocialIcons';
 import PageTransition from '@/components/ui/PageTransition';
 import PersianPattern from '@/components/ui/PersianPattern';
 import FadeInUp from '@/components/ui/FadeInUp';
+import ClosureNotice from '@/components/ui/ClosureNotice';
+import { useRestaurantStatus } from '@/lib/hooks/useRestaurantStatus';
 import { contactInfo, hours } from '@/lib/data/hours';
 
 export default function ContactPage() {
   const [sent, setSent] = useState(false);
-  const today = new Date().getDay();
+  const today = useRestaurantStatus()?.day ?? -1;
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -78,6 +80,7 @@ export default function ContactPage() {
           <h3 className="mt-8 font-cormorant text-2xl italic text-baba-cream">
             Opening Hours
           </h3>
+          <ClosureNotice />
           <ul className="mt-4">
             {hours.map((row) => {
               const isToday = row.days.includes(today);

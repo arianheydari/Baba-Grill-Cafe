@@ -1,7 +1,8 @@
 'use client';
 
 import { usePrefersReducedMotion } from '@/lib/hooks/usePrefersReducedMotion';
-import { useSyncExternalStore } from 'react';
+import { useRestaurantStatus } from '@/lib/hooks/useRestaurantStatus';
+import ClosureNotice from '@/components/ui/ClosureNotice';
 import { motion } from 'framer-motion';
 import { Mail, MapPin, Phone } from 'lucide-react';
 import FadeInUp from '@/components/ui/FadeInUp';
@@ -11,64 +12,10 @@ import Button from '@/components/ui/Button';
 import { useBooking } from '@/lib/hooks/useBooking';
 import { contactInfo, hours } from '@/lib/data/hours';
 
-interface RestaurantStatus {
-  day: number;
-  isOpen: boolean;
-  closingTime: string;
-  nextOpening: string;
-}
-
-function subscribeToClock(update: () => void) {
-  const interval = setInterval(update, 60_000);
-  return () => clearInterval(interval);
-}
-
-function getRestaurantStatus(minute: number): RestaurantStatus {
-  try {
-    const now = new Date(minute * 60_000);
-    // Convert to UK time to handle timezone differences safely
-    const ukTimeString = now.toLocaleString('en-US', { timeZone: 'Europe/London' });
-    const ukDate = new Date(ukTimeString);
-    const day = ukDate.getDay(); // 0 = Sunday, 1 = Monday, etc.
-    const hrs = ukDate.getHours();
-    const mins = ukDate.getMinutes();
-    const totalMinutes = hrs * 60 + mins;
-
-    const isWeekendRange = [5, 6, 0].includes(day); // Friday, Saturday, Sunday
-    const startMinutes = 11 * 60; // 11:00 AM
-    const endMinutes = isWeekendRange ? 23 * 60 : 22 * 60 + 30; // 11:00 PM or 10:30 PM
-
-    const isOpen = totalMinutes >= startMinutes && totalMinutes < endMinutes;
-
-    const closingTimeStr = isWeekendRange ? '11:00 PM' : '10:30 PM';
-    const nextOpeningStr = '11:00 AM';
-
-    return {
-      day,
-      isOpen,
-      closingTime: closingTimeStr,
-      nextOpening: nextOpeningStr,
-    };
-  } catch {
-    // Fallback in case of locale or timezone calculation errors
-    return {
-      day: -1,
-      isOpen: true,
-      closingTime: '10:30 PM',
-      nextOpening: '11:00 AM',
-    };
-  }
-}
-
 export default function HoursLocation() {
   const { openModal } = useBooking();
   const prefersReducedMotion = usePrefersReducedMotion();
-  const minute = useSyncExternalStore(
-    subscribeToClock,
-    () => Math.floor(Date.now() / 60_000),
-    () => null,
-  );
-  const status = minute === null ? null : getRestaurantStatus(minute);
+  const status = useRestaurantStatus();
   const today = status?.day ?? -1;
 
   return (
@@ -147,7 +94,8 @@ export default function HoursLocation() {
             <h3 className="font-cormorant text-3xl italic text-baba-cream">
               Opening Hours
             </h3>
-            
+            <ClosureNotice />
+
             <ul className="mt-8 w-full max-w-sm space-y-4">
               {hours.map((row) => {
                 const isToday = row.days.includes(today);

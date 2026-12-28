@@ -4,6 +4,7 @@ import { forwardRef } from 'react';
 import { MapPin, Phone } from 'lucide-react';
 import { PHONE_ONLY_NOTICE } from '@/lib/booking/mode';
 import { contactInfo, hours } from '@/lib/data/hours';
+import ClosureNotice from './ClosureNotice';
 
 /**
  * Modal content shown while `BOOKINGS_PHONE_ONLY` is set — see
@@ -28,6 +29,7 @@ const BookingCallPanel = forwardRef<HTMLAnchorElement, { titleId: string }>(
           {PHONE_ONLY_NOTICE}
         </p>
 
+        <ClosureNotice />
         <a
           ref={ref}
           href={`tel:${contactInfo.phone.replace(/\s/g, '')}`}
