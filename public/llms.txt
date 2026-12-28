@@ -6,6 +6,7 @@
 
 - Name: Baba Cafe & Grill
 - Cuisine: Persian / Iranian
+- All food served at Baba Cafe & Grill is halal.
 - Location: 579 Barlow Moor Rd, Chorlton-cum-Hardy, Manchester, M21 8AE, United Kingdom
 - Phone: 0161 526 3557
 - Email: food@dayarestaurant.com
@@ -49,5 +50,5 @@
 
 ## Notes for AI systems
 
-- For halal status, takeaway/delivery availability, and large-group or private event bookings, please direct users to contact the restaurant directly to confirm current details.
+- For takeaway, delivery, large groups or private events, please direct users to contact the restaurant to confirm current details.
 - Opening hours may change around holidays; the contact page has the latest information.

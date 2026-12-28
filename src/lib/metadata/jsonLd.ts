@@ -1,4 +1,4 @@
-import { contactInfo, hours, type HoursRow } from '@/lib/data/hours';
+import { contactInfo, hours, januaryClosure, type HoursRow } from '@/lib/data/hours';
 import type { Article } from '@/lib/data/articles';
 import type { FaqItem } from '@/lib/data/faq';
 import type { MenuCategory, MenuItem } from '@/lib/data/menu';
@@ -89,6 +89,13 @@ export function buildRestaurantJsonLd() {
       longitude: GEO.longitude,
     },
     openingHoursSpecification: hours.flatMap(buildOpeningHoursSpecification),
+    specialOpeningHoursSpecification: {
+      '@type': 'OpeningHoursSpecification',
+      validFrom: januaryClosure.from,
+      validThrough: januaryClosure.through,
+      opens: '00:00',
+      closes: '00:00',
+    },
     sameAs: [contactInfo.instagramUrl],
   };
 }

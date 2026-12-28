@@ -39,8 +39,7 @@ export const faqs: FaqItem[] = [
   {
     id: 'halal',
     question: 'Is the food at Baba Cafe & Grill halal?',
-    answer:
-      'Please contact the restaurant before visiting if halal status is important for your meal. The team can confirm the latest supplier and preparation details for specific dishes.',
+    answer: 'Yes, all the food we serve at Baba Cafe & Grill is halal.',
   },
   {
     id: 'dietary-options',

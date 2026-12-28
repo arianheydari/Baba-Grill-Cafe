@@ -110,8 +110,8 @@ export default function MenuPage() {
           <h1 className="mt-1 font-cormorant text-6xl italic text-baba-cream">
             Our Menu
           </h1>
-          <p className="mt-2 font-inter text-sm text-baba-cream/60">
-            Crafted with tradition, served with love.
+          <p className="mt-2 font-inter text-sm font-medium text-baba-gold">
+            All our food is halal.
           </p>
         </div>
       </section>
