@@ -46,7 +46,6 @@ export function useRestaurantStatus() {
 
   return {
     day: specialClosure ? -1 : day,
-    showNewYearsEve: date >= '2026-12-28' && date <= '2026-12-31',
     showNotice: date <= januaryClosure.through,
     isOpen: !specialClosure && time >= '11:00' && time < closes,
     closingTime: weekend ? '11:00 PM' : '10:30 PM',

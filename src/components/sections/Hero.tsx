@@ -7,8 +7,6 @@ import Button from '@/components/ui/Button';
 import ClosureNotice from '@/components/ui/ClosureNotice';
 import { useBooking } from '@/lib/hooks/useBooking';
 import { useHeroVideo } from '@/lib/hooks/useHeroVideo';
-import { useRestaurantStatus } from '@/lib/hooks/useRestaurantStatus';
-import NewYearsEve from './NewYearsEve';
 
 /** Luxurious deceleration — matches our-story reveal curve */
 const silkEase = [0.22, 1, 0.36, 1] as const;
@@ -103,10 +101,9 @@ function PhraseTagline({
 
 export default function Hero() {
   const { videoRef, isReady, useVideo, videoSrc, posterSrc, reducedMotion } = useHeroVideo();
-  const festive = useRestaurantStatus()?.showNewYearsEve;
 
   return (
-    <section className={`relative flex h-screen h-dvh flex-col items-center justify-center overflow-hidden px-4 text-center sm:px-6 ${festive ? 'min-h-[560px]' : ''}`}>
+    <section className="relative flex h-screen h-dvh flex-col items-center justify-center overflow-hidden px-4 text-center sm:px-6">
       {useVideo ? (
         <video
           ref={videoRef}
@@ -144,11 +141,7 @@ export default function Hero() {
         aria-hidden
       />
 
-      {festive ? (
-        <NewYearsEve animate={useVideo && isReady} />
-      ) : (
-        <StandardHero isReady={isReady} reducedMotion={reducedMotion} />
-      )}
+      <StandardHero isReady={isReady} reducedMotion={reducedMotion} />
     </section>
   );
 }
